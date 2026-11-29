@@ -174,6 +174,25 @@ export default function PortfolioPositionsTable({
     return raw || 'Other';
   };
 
+  const addMenuItems = [
+    onAddStock && { key: 'stock', label: t('portfolio.stockPosition'), run: onAddStock },
+    onAddCrypto && { key: 'crypto', label: t('portfolio.cryptoPosition'), run: onAddCrypto },
+    onImportWebull && { key: 'webull', label: t('webull.menu'), run: onImportWebull },
+  ]
+    .filter(Boolean)
+    .map((item) => (
+      <button
+        key={item.key}
+        type="button"
+        onClick={() => {
+          setShowAddMenu(false);
+          item.run();
+        }}
+      >
+        {item.label}
+      </button>
+    ));
+
   const tableHeaderRow = (
     <div className="tableHeaderRow">
       <h2>{t('portfolio.positions')}</h2>
@@ -191,39 +210,7 @@ export default function PortfolioPositionsTable({
             </button>
             {showAddMenu && (
               <div className="addMenuPopover">
-                {onAddStock && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddMenu(false);
-                      onAddStock();
-                    }}
-                  >
-                    {t('portfolio.stockPosition')}
-                  </button>
-                )}
-                {onAddCrypto && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddMenu(false);
-                      onAddCrypto();
-                    }}
-                  >
-                    {t('portfolio.cryptoPosition')}
-                  </button>
-                )}
-                {onImportWebull && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddMenu(false);
-                      onImportWebull();
-                    }}
-                  >
-                    {t('webull.menu')}
-                  </button>
-                )}
+                {addMenuItems}
               </div>
             )}
           </>
@@ -1143,28 +1130,7 @@ export default function PortfolioPositionsTable({
                 </button>
                 {showAddMenu && (
                   <div className="addMenuPopover">
-                    {onAddStock && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAddMenu(false);
-                          onAddStock();
-                        }}
-                      >
-                        {t('portfolio.stockPosition')}
-                      </button>
-                    )}
-                    {onAddCrypto && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAddMenu(false);
-                          onAddCrypto();
-                        }}
-                      >
-                        {t('portfolio.cryptoPosition')}
-                      </button>
-                    )}
+                    {addMenuItems}
                   </div>
                 )}
               </>
