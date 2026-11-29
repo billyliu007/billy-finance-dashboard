@@ -3971,3 +3971,106 @@ tbody tr.cashSubtotalRow:hover td {
     padding-left: 0;
   }
 }
+
+/* Webull CSV import */
+.webullImportCard {
+  max-width: 640px;
+  width: min(640px, calc(100vw - 32px));
+}
+.webullFileBtn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.webullFileName {
+  margin-left: 10px;
+  font-size: 0.85rem;
+  opacity: 0.75;
+  word-break: break-all;
+}
+.webullSummary {
+  margin: 14px 0 8px;
+  font-weight: 600;
+}
+.webullSelectAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.webullList {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  border-radius: 10px;
+}
+@media (min-width: 700px) {
+  .webullList {
+    max-height: 46vh;
+    overflow-y: auto;
+  }
+}
+.webullItem + .webullItem {
+  border-top: 1px solid rgba(127, 127, 127, 0.15);
+}
+.webullItemMain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.webullCheck {
+  width: 18px;
+  flex-shrink: 0;
+}
+.webullCheck input,
+.webullSelectAll input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.webullItemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.webullItemSub {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+.webullStatus {
+  font-size: 0.78rem;
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 40%;
+}
+.webullRowMuted {
+  opacity: 0.55;
+}
+.webullRowMuted .webullItemMain {
+  cursor: default;
+}
+.webullTag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(127, 127, 127, 0.15);
+}
+.webullRowError {
+  display: block;
+  font-size: 0.75rem;
+  white-space: normal;
+}
+
+/* Keep the floating AI button from covering open dialogs. */
+body:has(.modalOverlay) .aiFab {
+  visibility: hidden;
+}

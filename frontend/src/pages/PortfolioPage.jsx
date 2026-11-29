@@ -8,6 +8,7 @@ import AddStockPositionModal from '../components/portfolio/AddStockPositionModal
 import EditCryptoPositionModal from '../components/portfolio/EditCryptoPositionModal.jsx';
 import ExchangeSyncPanel from '../components/portfolio/ExchangeSyncPanel.jsx';
 import ArchivedHistory from '../components/portfolio/ArchivedHistory.jsx';
+import WebullImportModal from '../components/portfolio/WebullImportModal.jsx';
 import { useDashboard } from '../contexts/DashboardContext.jsx';
 import { useLanguage } from '../contexts/LanguageContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
@@ -19,6 +20,7 @@ export default function PortfolioPage({ hideValues }) {
   const { portfolio: data, netWorth, isLoading, error, refresh, mutate } = useDashboard();
   const [isAddCryptoOpen, setIsAddCryptoOpen] = useState(false);
   const [isAddStockOpen, setIsAddStockOpen] = useState(false);
+  const [isWebullOpen, setIsWebullOpen] = useState(false);
   const [editPosition, setEditPosition] = useState(null);
   const [holdingToDelete, setHoldingToDelete] = useState(null);
   const [isDeletingHolding, setIsDeletingHolding] = useState(false);
@@ -63,6 +65,9 @@ export default function PortfolioPage({ hideValues }) {
               <button type="button" className="modalBtn" onClick={() => setIsAddCryptoOpen(true)}>
                 + {t('portfolio.addCryptoHolding')}
               </button>
+              <button type="button" className="modalBtn secondary" onClick={() => setIsWebullOpen(true)}>
+                {t('webull.menu')}
+              </button>
             </div>
           </div>
         )}
@@ -83,11 +88,20 @@ export default function PortfolioPage({ hideValues }) {
               onRefresh={refresh}
               onAddCrypto={() => setIsAddCryptoOpen(true)}
               onAddStock={() => setIsAddStockOpen(true)}
+              onImportWebull={() => setIsWebullOpen(true)}
               onEditPosition={(position) => setEditPosition(position)}
               onDeletePosition={(position) => setHoldingToDelete(position)}
               onArchivePosition={(position) => setHoldingToArchive(position)}
             />
           </>
+        )}
+
+        {isWebullOpen && (
+          <WebullImportModal
+            cashComponents={netWorth?.overview?.cashComponents ?? []}
+            onClose={() => setIsWebullOpen(false)}
+            onImported={() => refresh?.({ mode: 'silent' })}
+          />
         )}
 
         {!isLoading && !error && data && (
