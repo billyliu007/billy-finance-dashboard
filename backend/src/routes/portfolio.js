@@ -27,9 +27,28 @@ import {
 } from '../repositories/financeRepository.js';
 import { parseRecurringBuyInput } from '../lib/recurringBuy.js';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { createBrokerImportService } from '../services/brokerImportService.js';
 
 const router = Router();
 router.use(requireAuth);
+const brokerImports = createBrokerImportService();
+
+// --- Broker CSV import (Webull) ----------------------------------------------------------------
+
+router.post(
+  '/import/webull/preview',
+  asyncHandler(async (req, res) => {
+    return res.json(await brokerImports.preview(req.auth.user.userId, req.body?.csv));
+  }),
+);
+
+router.post(
+  '/import/webull',
+  asyncHandler(async (req, res) => {
+    const { csv, keys, cashAccountId } = req.body || {};
+    return res.json(await brokerImports.importTrades(req.auth.user.userId, { csv, keys, cashAccountId }));
+  }),
+);
 
 // --- Archived rounds ---------------------------------------------------------------------------
 

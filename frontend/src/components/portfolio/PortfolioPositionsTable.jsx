@@ -39,6 +39,7 @@ export default function PortfolioPositionsTable({
   rows,
   onAddCrypto,
   onAddStock,
+  onImportWebull,
   onEditPosition,
   onDeletePosition,
   onArchivePosition,
@@ -210,6 +211,17 @@ export default function PortfolioPositionsTable({
                     }}
                   >
                     {t('portfolio.cryptoPosition')}
+                  </button>
+                )}
+                {onImportWebull && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddMenu(false);
+                      onImportWebull();
+                    }}
+                  >
+                    {t('webull.menu')}
                   </button>
                 )}
               </div>
