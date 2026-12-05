@@ -351,8 +351,15 @@
 }
 
 .whatIfHypoNestedLinesTableActionsCol {
-  width: 44px;
+  width: 80px;
   text-align: center;
+}
+
+.whatIfHypoLineActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .whatIfHypoAggPlCell {

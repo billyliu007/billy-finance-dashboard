@@ -749,6 +749,8 @@ export default function WhatIfScenariosPage({ hideValues }) {
   const [hypoSellAddMenuOpen, setHypoSellAddMenuOpen] = useState(false);
   const [hypoSellStockModalOpen, setHypoSellStockModalOpen] = useState(false);
   const [hypoSellCryptoModalOpen, setHypoSellCryptoModalOpen] = useState(false);
+  /** Edit one simulated buy/sell line: { kind: 'buy' | 'sell', id, index, symbol, quoteCcy, qty, price, comment, error }. */
+  const [hypoLineEdit, setHypoLineEdit] = useState(null);
   const hypoSellMenuWrapRef = useRef(null);
   const [stockSellForm, setStockSellForm] = useState(emptyStockSellForm());
   const [cryptoSellForm, setCryptoSellForm] = useState(emptyCryptoSellForm());
@@ -807,6 +809,7 @@ export default function WhatIfScenariosPage({ hideValues }) {
     setHypoSellAddMenuOpen(false);
     setHypoSellStockModalOpen(false);
     setHypoSellCryptoModalOpen(false);
+    setHypoLineEdit(null);
     setStockSellForm(emptyStockSellForm());
     setCryptoSellForm(emptyCryptoSellForm());
     setResults(null);
@@ -1634,7 +1637,8 @@ export default function WhatIfScenariosPage({ hideValues }) {
       !hypoBuyCsvModalOpen &&
       !hypoSellStockModalOpen &&
       !hypoSellCryptoModalOpen &&
-      !hypoSellCsvModalOpen
+      !hypoSellCsvModalOpen &&
+      !hypoLineEdit
     )
       return;
     function onKey(e) {
@@ -1645,6 +1649,7 @@ export default function WhatIfScenariosPage({ hideValues }) {
         setHypoSellStockModalOpen(false);
         setHypoSellCryptoModalOpen(false);
         setHypoSellCsvModalOpen(false);
+        setHypoLineEdit(null);
       }
     }
     document.addEventListener('keydown', onKey);
@@ -1656,6 +1661,7 @@ export default function WhatIfScenariosPage({ hideValues }) {
     hypoSellStockModalOpen,
     hypoSellCryptoModalOpen,
     hypoSellCsvModalOpen,
+    hypoLineEdit,
   ]);
 
   async function saveAfterHypotheticalChange(nextBuyRows, nextSellRows) {
@@ -2012,6 +2018,75 @@ export default function WhatIfScenariosPage({ hideValues }) {
   function resetCryptoSellForm() {
     setError('');
     setCryptoSellForm(emptyCryptoSellForm());
+  }
+
+  function openHypoLineEdit(kind, index) {
+    if (isBusy) return;
+    const row = (kind === 'sell' ? sellRows : buyRows)[index];
+    if (!row) return;
+    setError('');
+    setHypoLineEdit({
+      kind,
+      id: row.id,
+      index,
+      symbol: String(row.symbol || '').trim().toUpperCase(),
+      quoteCcy: hypotheticalBuyQuoteCurrency(row),
+      qty: String(num(row.qty)),
+      price: String(num(kind === 'sell' ? row.sellPrice : row.buyPrice)),
+      comment: String(row.comment ?? ''),
+      error: '',
+    });
+  }
+
+  /** Locate the edited line: by id, or by its index when a save in between re-keyed the rows. */
+  function findHypoLineEditIndex(rows, edit) {
+    const byId = rows.findIndex((r) => r.id === edit.id);
+    if (byId >= 0) return byId;
+    const atIndex = rows[edit.index];
+    if (atIndex && String(atIndex.symbol || '').trim().toUpperCase() === edit.symbol) return edit.index;
+    return -1;
+  }
+
+  /** Saves qty, price and comment of one simulated line in place (same position, filled flag kept). */
+  function saveHypoLineEdit() {
+    const edit = hypoLineEdit;
+    if (!edit || isBusy) return;
+    const fail = (message) => setHypoLineEdit((prev) => (prev ? { ...prev, error: message } : prev));
+    const qty = Number(edit.qty);
+    const price = Number(edit.price);
+    if (String(edit.qty).trim() === '' || !Number.isFinite(qty) || qty <= 0) {
+      fail(t('errors.quantityGreaterZero'));
+      return;
+    }
+    if (String(edit.price).trim() === '' || !Number.isFinite(price) || price < 0) {
+      fail(t(edit.kind === 'sell' ? 'errors.sellPricePerUnitNonNegative' : 'errors.avgCostNonNegative'));
+      return;
+    }
+    const comment = String(edit.comment ?? '').trim();
+    if (edit.kind === 'sell') {
+      const index = findHypoLineEditIndex(sellRows, edit);
+      if (index < 0) {
+        fail(t('whatif.hypoLineEditGone'));
+        return;
+      }
+      if (qty > sellFormAvailableQtyForSymbol(edit.symbol, sellRows[index].id) + 1e-9) {
+        fail(t('whatif.sellQtyExceedsAvailable'));
+        return;
+      }
+      const next = sellRows.map((row, i) => (i === index ? { ...row, qty, sellPrice: price, comment } : row));
+      setSellRows(next);
+      void saveAfterHypotheticalChange(buyRowsRef.current, next);
+    } else {
+      const index = findHypoLineEditIndex(buyRows, edit);
+      if (index < 0) {
+        fail(t('whatif.hypoLineEditGone'));
+        return;
+      }
+      const next = buyRows.map((row, i) => (i === index ? { ...row, qty, buyPrice: price, comment } : row));
+      setBuyRows(next);
+      void saveAfterHypotheticalChange(next, sellRowsRef.current);
+    }
+    setHypoLineEdit(null);
   }
 
   function removeSellRow(index) {
@@ -3057,15 +3132,27 @@ export default function WhatIfScenariosPage({ hideValues }) {
                                                         />
                                                       </td>
                                                       <td data-label={t('modals.remove')}>
-                                                        <button
-                                                          type="button"
-                                                          className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                                                          onClick={() => removeBuyRow(index)}
-                                                          aria-label={t('modals.remove')}
-                                                          title={t('modals.remove')}
-                                                        >
-                                                          ✕
-                                                        </button>
+                                                        <div className="whatIfHypoLineActions">
+                                                          <button
+                                                            type="button"
+                                                            className="headerIconBtn positionActionBtn"
+                                                            onClick={() => openHypoLineEdit('buy', index)}
+                                                            disabled={isBusy}
+                                                            aria-label={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                            title={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                          >
+                                                            ✎
+                                                          </button>
+                                                          <button
+                                                            type="button"
+                                                            className="headerIconBtn positionActionBtn positionActionBtnDanger"
+                                                            onClick={() => removeBuyRow(index)}
+                                                            aria-label={t('modals.remove')}
+                                                            title={t('modals.remove')}
+                                                          >
+                                                            ✕
+                                                          </button>
+                                                        </div>
                                                       </td>
                                                     </tr>
                                                   );
@@ -3211,15 +3298,27 @@ export default function WhatIfScenariosPage({ hideValues }) {
                                             >
                                               <div className="positionTxCardTitleRow">
                                                 <strong>{t('whatif.simulatedBuyLineLabel', { n: lineNo })}</strong>
-                                                <button
-                                                  type="button"
-                                                  className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                                                  onClick={() => removeBuyRow(index)}
-                                                  aria-label={t('modals.remove')}
-                                                  title={t('modals.remove')}
-                                                >
-                                                  ✕
-                                                </button>
+                                                <div className="whatIfHypoLineActions">
+                                                  <button
+                                                    type="button"
+                                                    className="headerIconBtn positionActionBtn"
+                                                    onClick={() => openHypoLineEdit('buy', index)}
+                                                    disabled={isBusy}
+                                                    aria-label={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                    title={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                  >
+                                                    ✎
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    className="headerIconBtn positionActionBtn positionActionBtnDanger"
+                                                    onClick={() => removeBuyRow(index)}
+                                                    aria-label={t('modals.remove')}
+                                                    title={t('modals.remove')}
+                                                  >
+                                                    ✕
+                                                  </button>
+                                                </div>
                                               </div>
                                               <div className="positionTxCardGrid">
                                                 <div>
@@ -3560,15 +3659,27 @@ export default function WhatIfScenariosPage({ hideValues }) {
                                                         />
                                                       </td>
                                                       <td data-label={t('modals.remove')}>
-                                                        <button
-                                                          type="button"
-                                                          className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                                                          onClick={() => removeSellRow(index)}
-                                                          aria-label={t('modals.remove')}
-                                                          title={t('modals.remove')}
-                                                        >
-                                                          ✕
-                                                        </button>
+                                                        <div className="whatIfHypoLineActions">
+                                                          <button
+                                                            type="button"
+                                                            className="headerIconBtn positionActionBtn"
+                                                            onClick={() => openHypoLineEdit('sell', index)}
+                                                            disabled={isBusy}
+                                                            aria-label={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                            title={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                          >
+                                                            ✎
+                                                          </button>
+                                                          <button
+                                                            type="button"
+                                                            className="headerIconBtn positionActionBtn positionActionBtnDanger"
+                                                            onClick={() => removeSellRow(index)}
+                                                            aria-label={t('modals.remove')}
+                                                            title={t('modals.remove')}
+                                                          >
+                                                            ✕
+                                                          </button>
+                                                        </div>
                                                       </td>
                                                     </tr>
                                                   );
@@ -3723,15 +3834,27 @@ export default function WhatIfScenariosPage({ hideValues }) {
                                             >
                                               <div className="positionTxCardTitleRow">
                                                 <strong>{t('whatif.simulatedSellLineLabel', { n: lineNo })}</strong>
-                                                <button
-                                                  type="button"
-                                                  className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                                                  onClick={() => removeSellRow(index)}
-                                                  aria-label={t('modals.remove')}
-                                                  title={t('modals.remove')}
-                                                >
-                                                  ✕
-                                                </button>
+                                                <div className="whatIfHypoLineActions">
+                                                  <button
+                                                    type="button"
+                                                    className="headerIconBtn positionActionBtn"
+                                                    onClick={() => openHypoLineEdit('sell', index)}
+                                                    disabled={isBusy}
+                                                    aria-label={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                    title={t('whatif.hypoLineEditAria', { n: lineNo })}
+                                                  >
+                                                    ✎
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    className="headerIconBtn positionActionBtn positionActionBtnDanger"
+                                                    onClick={() => removeSellRow(index)}
+                                                    aria-label={t('modals.remove')}
+                                                    title={t('modals.remove')}
+                                                  >
+                                                    ✕
+                                                  </button>
+                                                </div>
                                               </div>
                                               <div className="positionTxCardGrid">
                                                 <div>
@@ -4978,6 +5101,134 @@ export default function WhatIfScenariosPage({ hideValues }) {
                         </button>
                       </footer>
                       <p className="modalDisclaimer">{t('modals.disclaimerCrypto')}</p>
+                    </section>
+                  </div>
+                )}
+
+                {hypoLineEdit && (
+                  <div
+                    className="modalOverlay"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="hypo-line-edit-modal-title"
+                  >
+                    <section className="modalCard whatIfHypoBuyModalCard">
+                      <header className="modalHeader">
+                        <h2 id="hypo-line-edit-modal-title">
+                          {t(hypoLineEdit.kind === 'sell' ? 'whatif.hypoSellLineEditTitle' : 'whatif.hypoBuyLineEditTitle', {
+                            symbol: hypoLineEdit.symbol,
+                          })}
+                        </h2>
+                        <button
+                          type="button"
+                          className="modalCloseBtn"
+                          aria-label={t('modals.close')}
+                          onClick={() => setHypoLineEdit(null)}
+                        >
+                          ✕
+                        </button>
+                      </header>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          saveHypoLineEdit();
+                        }}
+                      >
+                        <div className="modalBody">
+                          <label className="modalLabel">
+                            {t('modals.asset')}
+                            <input
+                              className="modalInput"
+                              value={`${hypoLineEdit.symbol} (${hypoLineEdit.quoteCcy})`}
+                              readOnly
+                              disabled
+                            />
+                          </label>
+                          {hypoLineEdit.kind === 'sell' && !hideValues ? (
+                            <p className="modalHint">
+                              {t('whatif.hypoLineEditSellAvailableHint', {
+                                qty: formatQty(
+                                  sellFormAvailableQtyForSymbol(
+                                    hypoLineEdit.symbol,
+                                    sellRows[findHypoLineEditIndex(sellRows, hypoLineEdit)]?.id ?? hypoLineEdit.id,
+                                  ),
+                                ),
+                              })}
+                            </p>
+                          ) : null}
+                          <div className="modalGrid">
+                            <label className="modalLabel">
+                              {t('modals.quantity')}
+                              <input
+                                className="modalInput"
+                                type="text"
+                                inputMode="decimal"
+                                autoComplete="off"
+                                autoFocus
+                                value={hypoLineEdit.qty}
+                                onChange={(e) =>
+                                  setHypoLineEdit((prev) => ({
+                                    ...prev,
+                                    qty: sanitizeDecimalInput(e.target.value, { allowNegative: false }),
+                                    error: '',
+                                  }))
+                                }
+                              />
+                            </label>
+                            <label className="modalLabel">
+                              {hypoLineEdit.kind === 'sell' ? t('whatif.sellPricePerUnit') : t('modals.avgCostPerUnit')}
+                              <input
+                                className="modalInput"
+                                type="text"
+                                inputMode="decimal"
+                                autoComplete="off"
+                                value={hypoLineEdit.price}
+                                onChange={(e) =>
+                                  setHypoLineEdit((prev) => ({
+                                    ...prev,
+                                    price: sanitizeDecimalInput(e.target.value, { allowNegative: false }),
+                                    error: '',
+                                  }))
+                                }
+                              />
+                            </label>
+                          </div>
+                          {(() => {
+                            const total = num(hypoLineEdit.qty) * num(hypoLineEdit.price);
+                            return (
+                              <p className="modalHint">
+                                {hypoLineEdit.kind === 'sell'
+                                  ? t('modals.historyTableSaleAmount')
+                                  : t('portfolio.totalCostBasis')}
+                                : {hideValues ? '—' : formatCurrencyValue(total, hypoLineEdit.quoteCcy)}
+                              </p>
+                            );
+                          })()}
+                          <label className="modalLabel">
+                            {t('whatif.hypoModalCommentOptional')}
+                            <textarea
+                              className="modalInput whatIfHypoLineCommentInput"
+                              rows={2}
+                              value={hypoLineEdit.comment}
+                              onChange={(e) => setHypoLineEdit((prev) => ({ ...prev, comment: e.target.value }))}
+                              placeholder={t('whatif.hypoLineCommentPlaceholder')}
+                            />
+                          </label>
+                          {hypoLineEdit.error ? (
+                            <p className="error" role="alert">
+                              {hypoLineEdit.error}
+                            </p>
+                          ) : null}
+                        </div>
+                        <footer className="modalFooter whatIfHypoBuyModalFooter">
+                          <button type="button" className="modalBtn secondary" onClick={() => setHypoLineEdit(null)}>
+                            {t('modals.cancel')}
+                          </button>
+                          <button type="submit" className="modalBtn" disabled={isBusy}>
+                            {t('whatif.hypoLineEditSave')}
+                          </button>
+                        </footer>
+                      </form>
                     </section>
                   </div>
                 )}
