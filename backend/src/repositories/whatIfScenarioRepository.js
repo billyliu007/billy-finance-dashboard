@@ -11,6 +11,16 @@ function normalizeCurrency(currency) {
 
 const MAX_HYPOTHETICAL_COMMENT_LEN = 2000;
 
+/**
+ * Hypothetical buy/sell lines are replaced wholesale (DELETE + INSERT in one transaction), where NOW()
+ * is the same for every row. Offsetting created_at by the line's position keeps
+ * `ORDER BY created_at` equal to the order the client sent, so editing a line never reorders the list.
+ * @param {string} placeholder SQL parameter holding the 0-based line index, e.g. '$8'
+ */
+export function lineOrderCreatedAtSql(placeholder) {
+  return `NOW() + (${placeholder}::int * INTERVAL '1 microsecond')`;
+}
+
 function normalizeHypotheticalComment(raw) {
   const s = String(raw ?? '').trim();
   if (!s) return null;
@@ -38,7 +48,7 @@ function normalizeTargetPriceInputRows(resolvedRows) {
   return Array.from(bySymbol.values());
 }
 
-function normalizeHypotheticalPurchaseInputRows(resolvedRows) {
+export function normalizeHypotheticalPurchaseInputRows(resolvedRows) {
   return resolvedRows.map((item, index) => {
     if (item != null && item.sellPrice != null && item.sellPrice !== '') {
       throw new Error(
@@ -60,7 +70,7 @@ function normalizeHypotheticalPurchaseInputRows(resolvedRows) {
   });
 }
 
-function normalizeHypotheticalSaleInputRows(resolvedRows) {
+export function normalizeHypotheticalSaleInputRows(resolvedRows) {
   return resolvedRows.map((item, index) => {
     const symbol = normalizeSymbol(item?.symbol);
     const qty = Number(item?.qty);
@@ -219,10 +229,10 @@ export async function duplicateWhatIfScenario({ userId, sourceScenarioId, name, 
         ],
       );
     }
-    for (const row of purchases.rows) {
+    for (const [lineIndex, row] of purchases.rows.entries()) {
       await client.query(
-        `INSERT INTO whatif_hypothetical_purchases (scenario_id, symbol, qty, buy_price, currency, comment_text, is_filled)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        `INSERT INTO whatif_hypothetical_purchases (scenario_id, symbol, qty, buy_price, currency, comment_text, is_filled, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, ${lineOrderCreatedAtSql('$8')})`,
         [
           newId,
           normalizeSymbol(row.symbol),
@@ -231,13 +241,14 @@ export async function duplicateWhatIfScenario({ userId, sourceScenarioId, name, 
           normalizeCurrency(row.currency),
           row.comment_text == null || String(row.comment_text).trim() === '' ? null : String(row.comment_text).trim(),
           Boolean(row.is_filled),
+          lineIndex,
         ],
       );
     }
-    for (const row of sales.rows) {
+    for (const [lineIndex, row] of sales.rows.entries()) {
       await client.query(
-        `INSERT INTO whatif_hypothetical_sales (scenario_id, symbol, qty, sell_price, fee_flat, currency, comment_text)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        `INSERT INTO whatif_hypothetical_sales (scenario_id, symbol, qty, sell_price, fee_flat, currency, comment_text, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, ${lineOrderCreatedAtSql('$8')})`,
         [
           newId,
           normalizeSymbol(row.symbol),
@@ -246,6 +257,7 @@ export async function duplicateWhatIfScenario({ userId, sourceScenarioId, name, 
           row.fee_flat == null ? null : Number(row.fee_flat),
           normalizeCurrency(row.currency),
           row.comment_text == null || String(row.comment_text).trim() === '' ? null : String(row.comment_text).trim(),
+          lineIndex,
         ],
       );
     }
@@ -495,11 +507,11 @@ export async function replaceWhatIfHypotheticalPurchases({ userId, scenarioId, r
 
   return withTransaction(async (client) => {
     await client.query(`DELETE FROM whatif_hypothetical_purchases WHERE scenario_id = $1`, [scenarioId]);
-    for (const row of normalized) {
+    for (const [lineIndex, row] of normalized.entries()) {
       await client.query(
-        `INSERT INTO whatif_hypothetical_purchases (scenario_id, symbol, qty, buy_price, currency, comment_text, is_filled)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [scenarioId, row.symbol, row.qty, row.buyPrice, row.currency, row.comment, row.isFilled],
+        `INSERT INTO whatif_hypothetical_purchases (scenario_id, symbol, qty, buy_price, currency, comment_text, is_filled, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, ${lineOrderCreatedAtSql('$8')})`,
+        [scenarioId, row.symbol, row.qty, row.buyPrice, row.currency, row.comment, row.isFilled, lineIndex],
       );
     }
     await client.query(`UPDATE whatif_scenarios SET updated_at = NOW() WHERE id = $1`, [scenarioId]);
@@ -528,19 +540,19 @@ export async function replaceWhatIfScenarioInputs({ userId, scenarioId, targetRo
       );
     }
     await client.query(`DELETE FROM whatif_hypothetical_purchases WHERE scenario_id = $1`, [scenarioId]);
-    for (const row of normalizedPurchases) {
+    for (const [lineIndex, row] of normalizedPurchases.entries()) {
       await client.query(
-        `INSERT INTO whatif_hypothetical_purchases (scenario_id, symbol, qty, buy_price, currency, comment_text, is_filled)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [scenarioId, row.symbol, row.qty, row.buyPrice, row.currency, row.comment, row.isFilled],
+        `INSERT INTO whatif_hypothetical_purchases (scenario_id, symbol, qty, buy_price, currency, comment_text, is_filled, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, ${lineOrderCreatedAtSql('$8')})`,
+        [scenarioId, row.symbol, row.qty, row.buyPrice, row.currency, row.comment, row.isFilled, lineIndex],
       );
     }
     await client.query(`DELETE FROM whatif_hypothetical_sales WHERE scenario_id = $1`, [scenarioId]);
-    for (const row of normalizedSales) {
+    for (const [lineIndex, row] of normalizedSales.entries()) {
       await client.query(
-        `INSERT INTO whatif_hypothetical_sales (scenario_id, symbol, qty, sell_price, fee_flat, currency, comment_text)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [scenarioId, row.symbol, row.qty, row.sellPrice, row.feeFlat, row.currency, row.comment],
+        `INSERT INTO whatif_hypothetical_sales (scenario_id, symbol, qty, sell_price, fee_flat, currency, comment_text, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, ${lineOrderCreatedAtSql('$8')})`,
+        [scenarioId, row.symbol, row.qty, row.sellPrice, row.feeFlat, row.currency, row.comment, lineIndex],
       );
     }
     await client.query(`UPDATE whatif_scenarios SET updated_at = NOW() WHERE id = $1`, [scenarioId]);
@@ -587,11 +599,11 @@ export async function replaceWhatIfHypotheticalSales({ userId, scenarioId, rows 
 
   return withTransaction(async (client) => {
     await client.query(`DELETE FROM whatif_hypothetical_sales WHERE scenario_id = $1`, [scenarioId]);
-    for (const row of normalized) {
+    for (const [lineIndex, row] of normalized.entries()) {
       await client.query(
-        `INSERT INTO whatif_hypothetical_sales (scenario_id, symbol, qty, sell_price, fee_flat, currency, comment_text)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [scenarioId, row.symbol, row.qty, row.sellPrice, row.feeFlat, row.currency, row.comment],
+        `INSERT INTO whatif_hypothetical_sales (scenario_id, symbol, qty, sell_price, fee_flat, currency, comment_text, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, ${lineOrderCreatedAtSql('$8')})`,
+        [scenarioId, row.symbol, row.qty, row.sellPrice, row.feeFlat, row.currency, row.comment, lineIndex],
       );
     }
     await client.query(`UPDATE whatif_scenarios SET updated_at = NOW() WHERE id = $1`, [scenarioId]);
