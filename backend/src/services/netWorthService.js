@@ -17,13 +17,9 @@ function componentKeyToDisplayName(key, baseCurrency = 'CNY') {
   return `${cur} Assets Total (As in ${base})`;
 }
 
+/** Cash rows are shown whatever the balance (0 included); only unreadable values are dropped. */
 function shouldHideCashRow(value) {
-  const num = Number(value);
-  if (!Number.isFinite(num)) {
-    return true;
-  }
-  // Hide only exact 0. Any negative value is a debt and should remain visible.
-  return num === 0;
+  return !Number.isFinite(Number(value));
 }
 
 function buildDetailRows(cashComponents, fxRates) {
