@@ -41,10 +41,6 @@ export default function EditCashModal({ open, cash, onClose, onSaved, existingCo
       setError(t('errors.validBalance'));
       return;
     }
-    if (bal === 0) {
-      setError(t('errors.balanceCannotBeZero'));
-      return;
-    }
     const id = cash?.id;
     try {
       setIsSaving(true);
@@ -120,7 +116,7 @@ export default function EditCashModal({ open, cash, onClose, onSaved, existingCo
             type="button"
             className="modalBtn"
             onClick={handleSave}
-            disabled={isSaving || !Number.isFinite(Number(balance)) || Number(balance) === 0}
+            disabled={isSaving || !Number.isFinite(Number(balance))}
           >
             {isSaving ? t('modals.saving') : t('modals.save')}
           </button>
