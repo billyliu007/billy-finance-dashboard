@@ -66,9 +66,9 @@ def _get(path: str, params: dict | None = None) -> dict:
         return {"ok": False, "error": "invalid_json_from_api"}
 
 
-def _post(path: str, body: dict) -> dict:
+def _post(path: str, body: dict, method: str = "POST") -> dict:
     """
-    POST JSON to a WorthTrack endpoint. On API errors, returns the API's own
+    Send JSON (POST by default) to a WorthTrack endpoint. On API errors, returns the API's own
     {message, code, details} plus ok=False and status, so the caller can explain
     e.g. insufficient_holding to the user.
     """
@@ -76,7 +76,7 @@ def _post(path: str, body: dict) -> dict:
     req = urllib.request.Request(
         BASE_URL + path,
         data=json.dumps(clean).encode("utf-8"),
-        method="POST",
+        method=method,
         headers={"Authorization": f"Bearer {API_TOKEN}", "Content-Type": "application/json"},
     )
     try:
@@ -370,6 +370,58 @@ def sell_crypto(
         "pricePerUnit": price_per_unit, "fee": fee, "date": date,
         "cashAccountId": cash_account_id, "notes": notes,
     })
+
+
+@mcp.tool(annotations=_READ)
+def get_recurring_buys(symbol: str = None) -> dict:
+    """
+    List recurring buy plans (e.g. Binance Auto-Invest / DCA). Each plan is ONE row in
+    WorthTrack holding the plan's running totals, not one row per purchase.
+
+    Args:
+        symbol: Optional ticker or coin to filter by, e.g. "BTC".
+
+    Returns:
+        recurringBuys: [{ id, symbol, name, startDate, totalQty, totalInvested, avgCostPerUnit }]
+                       totalInvested is in the asset's currency (USDT/USDC for crypto, USD for stocks).
+    """
+    return _get("/api/v1/me/recurring-buys", {"symbol": symbol.strip().upper() if symbol else None})
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True))
+def update_recurring_buy_totals(
+    recurring_id: str,
+    total_qty: float,
+    total_invested: float,
+    start_date: str = None,
+    name: str = None,
+    cash_account_id: str = None,
+) -> dict:
+    """
+    Replace a recurring buy plan's running totals with new ones (e.g. from the exchange's plan
+    page). This OVERWRITES the plan: pass the plan's full totals to date, not just the newest
+    purchase. Changes the user's real portfolio — confirm with the user first.
+
+    With cash_account_id, only the difference in invested money moves: new total_invested higher
+    than the old one deducts the difference; lower adds it back. Without it, cash is unchanged.
+
+    Args:
+        recurring_id:    Plan id from get_recurring_buys.
+        total_qty:       Total quantity bought by the plan so far (> 0).
+        total_invested:  Total money spent by the plan so far (> 0), fees included, in the plan's
+                         currency (USDT/USDC for crypto, USD for stocks).
+        start_date:      Optional new start date YYYY-MM-DD (default: keep the current one).
+        name:            Optional new plan name (default: keep the current one).
+        cash_account_id: Optional cash account id (from get_cash) to move the difference in.
+
+    Returns:
+        { ok, before, after, cashAccountId, cashDelta } — cashDelta < 0 means money left cash.
+        Errors carry a code: recurring_not_found, invalid_input, update_rejected.
+    """
+    return _post(f"/api/v1/me/recurring-buys/{urllib.parse.quote(recurring_id.strip(), safe='')}", {
+        "totalQty": total_qty, "totalInvested": total_invested,
+        "startDate": start_date, "name": name, "cashAccountId": cash_account_id,
+    }, method="PATCH")
 
 
 if __name__ == "__main__":

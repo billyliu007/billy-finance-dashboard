@@ -200,15 +200,16 @@ export async function listTransactionsForMatching(userId, sinceDate) {
   return result.rows;
 }
 
-/** Recurring-buy plans for one symbol (running totals), for "add to plan". */
-export async function listRecurringPlans(userId, symbol) {
+/** Recurring-buy plans (running totals) for one symbol, or for every symbol when symbol is null. */
+export async function listRecurringPlans(userId, symbol = null) {
   const result = await query(
-    `SELECT id, notes AS name, to_char(tx_date, 'YYYY-MM-DD') AS "txDate", qty::float8 AS qty,
+    `SELECT id, upper(symbol) AS symbol, notes AS name, to_char(tx_date, 'YYYY-MM-DD') AS "txDate", qty::float8 AS qty,
             round(qty * avg_cost_per_unit, 6)::float8 AS invested
      FROM portfolio_position_transactions
-     WHERE user_id = $1 AND upper(symbol) = upper($2) AND is_recurring = TRUE AND type = 'BUY' AND archive_id IS NULL
-     ORDER BY created_at`,
-    [userId, symbol],
+     WHERE user_id = $1 AND ($2::text IS NULL OR upper(symbol) = upper($2))
+       AND is_recurring = TRUE AND type = 'BUY' AND archive_id IS NULL
+     ORDER BY upper(symbol), created_at`,
+    [userId, symbol || null],
   );
   return result.rows;
 }

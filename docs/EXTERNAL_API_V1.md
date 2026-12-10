@@ -297,6 +297,69 @@ curl -s -X POST "$BASE/api/v1/me/trades" \
 | 400 | `trade_rejected` | Rejected while recording, e.g. cash account not found or currency mismatch. |
 | 404 | `unknown_symbol` | New asset with an unknown stock symbol or no USDT/USDC Coinbase market. |
 
+---
+
+### `GET /api/v1/me/recurring-buys`
+
+List recurring buy plans (e.g. Binance Auto-Invest / DCA plans). A plan is **one** `BUY` row holding the plan's running totals, not one row per purchase; it counts toward the holding like any other buy.
+
+| Query | Description |
+|-------|-------------|
+| `symbol` | Optional; only plans for this ticker/coin. |
+
+**Response `200`**
+
+```json
+{
+  "recurringBuys": [
+    { "id": "<uuid>", "symbol": "BTC", "name": "Binance BTC DCA", "startDate": "2025-01-06",
+      "totalQty": 0.05, "totalInvested": 4000, "avgCostPerUnit": 80000 }
+  ]
+}
+```
+
+`totalInvested` is in the asset's currency (USDT/USDC for crypto, USD for stocks).
+
+---
+
+### `PATCH /api/v1/me/recurring-buys/:id`
+
+Replace a plan's running totals, e.g. with the totals shown on the exchange's plan page. Same rules as editing a recurring buy in the web app. The totals are **overwritten**: send the plan's full totals to date, not the newest purchase.
+
+**Request body (JSON)**
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `totalQty` | yes | Total quantity bought so far (> 0, stored to 8 decimals). |
+| `totalInvested` | yes | Total spent so far (> 0), fees included, in the asset's currency. Average cost = `totalInvested / totalQty`. |
+| `startDate` | no | `YYYY-MM-DD`; default: keep the current start date. |
+| `name` | no | Plan name (max 100 chars, unique per symbol); default: keep the current name. |
+| `cashAccountId` | no | Cash account id (from `GET /api/v1/me/cash`). Only the **difference** in invested money moves: a higher `totalInvested` deducts the difference, a lower one credits it. Currency must match the asset. Without it, cash is unchanged. |
+
+**Response `200`**
+
+```json
+{
+  "ok": true,
+  "before": { "id": "<uuid>", "symbol": "BTC", "name": "Binance BTC DCA", "startDate": "2025-01-06",
+              "totalQty": 0.05, "totalInvested": 4000, "avgCostPerUnit": 80000 },
+  "after":  { "id": "<uuid>", "symbol": "BTC", "name": "Binance BTC DCA", "startDate": "2025-01-06",
+              "totalQty": 0.06, "totalInvested": 4850, "avgCostPerUnit": 80833.33333333 },
+  "cashAccountId": "<cash id>",
+  "cashDelta": -850
+}
+```
+
+`cashDelta` is the change applied to the cash account (negative = money left it); `0` without `cashAccountId`.
+
+**Errors** return `{ "message", "code" }`:
+
+| Status | `code` | When |
+|--------|--------|------|
+| 400 | `invalid_input` | Missing or invalid `totalQty` / `totalInvested`, bad date or name. |
+| 400 | `update_rejected` | E.g. cash account not found or wrong currency, a name already used by another plan, or a total lower than what was already sold. |
+| 404 | `recurring_not_found` | No recurring buy with this id for this user. |
+
 ## Security and operations
 
 - Use **HTTPS** in production; PATs are equivalent to passwords for your financial data.
