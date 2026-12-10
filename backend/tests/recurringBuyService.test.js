@@ -71,3 +71,73 @@ test('repository refusals (cash, sold more than total) come back as update_rejec
   const cashMissing = makeService({ updateError: 'Selected cash item not found.' });
   await assert.rejects(cashMissing.svc.setTotals(USER, PLAN_ID, { totalQty: 1, totalInvested: 10, cashAccountId: 'x' }), (e) => e.code === 'update_rejected');
 });
+
+function makeCreateService({ holding = { category: 'Crypto Assets' }, plans = [], createError = null } = {}) {
+  const calls = [];
+  const svc = createRecurringBuyService({
+    listPlans: async () => plans,
+    getPlan: async () => null,
+    updatePlan: async () => { throw new Error('not used'); },
+    getHolding: async () => holding,
+    createPlan: async (args) => {
+      calls.push(['create', args]);
+      if (createError) throw new Error(createError);
+      return { id: 'new-plan' };
+    },
+    removePosition: async (...args) => { calls.push(['remove', args]); },
+    tradeService: { ensureAsset: async (_u, a) => { calls.push(['ensureAsset', a]); return !holding; } },
+  });
+  return { svc, calls };
+}
+
+const NOW = { now: new Date('2026-12-10T12:00:00Z') };
+const NEW_PLAN = {
+  assetType: 'crypto', symbol: 'btc', name: 'BTC Recurring Plan', totalQty: 0.034454, totalInvested: 1793.23814657,
+  startDate: '2026-11-29', cashAccountId: 'cash-usdc',
+};
+
+test('setTotals dryRun reports the change without writing', async () => {
+  const { svc, updates } = makeService();
+  const result = await svc.setTotals(USER, PLAN_ID, { totalQty: 0.06, totalInvested: 4850, cashAccountId: 'cash-1', dryRun: true });
+  assert.equal(updates.length, 0);
+  assert.equal(result.dryRun, true);
+  assert.equal(result.changed, true);
+  assert.equal(result.cashDelta, -850);
+  const same = await svc.setTotals(USER, PLAN_ID, { totalQty: 0.05, totalInvested: 4000, dryRun: true });
+  assert.equal(same.changed, false);
+});
+
+test('create adds the asset and the plan; the full total leaves cash', async () => {
+  const { svc, calls } = makeCreateService({ holding: null });
+  const result = await svc.create(USER, NEW_PLAN, NOW);
+  assert.deepEqual(calls.map((c) => c[0]), ['ensureAsset', 'create']);
+  assert.equal(calls[0][1].symbol, 'BTC');
+  assert.equal(calls[1][1].buy.txDate, '2026-11-29');
+  assert.equal(result.assetCreated, true);
+  assert.equal(result.plan.id, 'new-plan');
+  assert.equal(result.plan.totalQty, 0.034454);
+  assert.equal(result.cashDelta, -1793.23814657);
+});
+
+test('create dryRun writes nothing', async () => {
+  const { svc, calls } = makeCreateService({ holding: null });
+  const result = await svc.create(USER, { ...NEW_PLAN, dryRun: true }, NOW);
+  assert.equal(calls.length, 0);
+  assert.equal(result.dryRun, true);
+  assert.equal(result.assetCreated, true);
+});
+
+test('create refuses a name already used (409 with the existing id) and a type mismatch', async () => {
+  const { svc } = makeCreateService({ plans: [{ id: PLAN_ID, name: 'btc recurring plan' }] });
+  await assert.rejects(svc.create(USER, NEW_PLAN, NOW), (e) => e.statusCode === 409 && e.code === 'recurring_exists' && e.details.id === PLAN_ID);
+  const stock = makeCreateService({ holding: { category: 'US Stock Assets' } });
+  await assert.rejects(stock.svc.create(USER, NEW_PLAN, NOW), (e) => e.code === 'asset_type_mismatch');
+  await assert.rejects(svc.create(USER, { ...NEW_PLAN, assetType: 'bond' }, NOW), (e) => e.code === 'invalid_input');
+  await assert.rejects(svc.create(USER, { ...NEW_PLAN, startDate: '2027-01-01' }, NOW), /future/);
+});
+
+test('a failed create removes the asset it just added', async () => {
+  const { svc, calls } = makeCreateService({ holding: null, createError: 'Cash currency mismatch: expected USDT or USDC for BTC.' });
+  await assert.rejects(svc.create(USER, NEW_PLAN, NOW), (e) => e.code === 'create_rejected');
+  assert.deepEqual(calls.map((c) => c[0]), ['ensureAsset', 'create', 'remove']);
+});

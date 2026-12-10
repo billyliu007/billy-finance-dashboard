@@ -26,7 +26,7 @@ import { createRecurringBuyService } from '../services/recurringBuyService.js';
 const router = Router();
 router.use(requireAuth);
 const trades = createTradeService();
-const recurringBuys = createRecurringBuyService();
+const recurringBuys = createRecurringBuyService({ tradeService: trades });
 
 /**
  * Record a stock or crypto buy/sell. See docs/EXTERNAL_API_V1.md ("Record a trade").
@@ -46,6 +46,14 @@ router.get(
   '/me/recurring-buys',
   asyncHandler(async (req, res) => {
     res.json(await recurringBuys.list(req.auth.user.userId, { symbol: req.query?.symbol }));
+  }),
+);
+
+router.post(
+  '/me/recurring-buys',
+  asyncHandler(async (req, res) => {
+    const result = await recurringBuys.create(req.auth.user.userId, req.body || {});
+    res.status(result.dryRun ? 200 : 201).json(result);
   }),
 );
 
