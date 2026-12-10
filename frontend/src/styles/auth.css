@@ -1,0 +1,363 @@
+/* Sign-in and onboarding screens. */
+
+.authScreen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  outline: none;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(2, 6, 23, 0.97), rgba(8, 20, 38, 0.94));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 769px) {
+  .authScreen {
+    background-image:
+      radial-gradient(120% 120% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 50%),
+      linear-gradient(180deg, rgba(2, 6, 23, 0.45), rgba(8, 20, 38, 0.4)),
+      url(/login-bg-desktop.webp);
+  }
+}
+
+@media (max-width: 768px) {
+  .authScreen {
+    background-image:
+      radial-gradient(120% 120% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 50%),
+      linear-gradient(180deg, rgba(2, 6, 23, 0.45), rgba(8, 20, 38, 0.4)),
+      url(/login-bg-mobile.webp);
+  }
+}
+
+.authCard {
+  width: min(380px, 100%);
+  padding: 24px 20px 18px;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  background: transparent;
+}
+
+.authCard.wide {
+  width: min(920px, 100%);
+}
+
+.authCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.authCardHeader h1 {
+  margin: 0;
+  font-size: 1.65rem;
+  color: #f8fbff;
+  font-weight: 700;
+}
+
+.authLanguageSwitch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.authLangBtn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.authLangBtn:hover {
+  background: rgba(51, 65, 85, 0.5);
+  color: #e2e8f0;
+}
+
+.authLangBtn.active {
+  border-color: rgba(94, 234, 212, 0.5);
+  background: rgba(14, 116, 144, 0.25);
+  color: #ecfeff;
+}
+
+.authLangSep {
+  color: #64748b;
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.authCard h1 {
+  margin: 0;
+  font-size: 1.65rem;
+  color: #f8fbff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.authCard p {
+  margin: 0;
+  color: #d6e6ff;
+  font-size: 1rem;
+}
+
+.authHint {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: #9fb8d8;
+  text-align: center;
+}
+
+.authIntro {
+  margin-top: 8px;
+}
+
+.authSections {
+  margin-top: 18px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.authSection {
+  padding-top: 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.authSection:first-of-type {
+  border-top: none;
+}
+
+.authSectionTitle {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+.authActions {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.authActionsOAuth {
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.authActionsDemo {
+  grid-auto-rows: minmax(0, auto);
+}
+
+.authBtn {
+  width: 100%;
+  border: 1px solid rgba(226, 232, 240, 0.35);
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.6);
+  color: #f8fafc;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 11px 16px;
+  text-align: left;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.authBtn:hover {
+  background: rgba(51, 65, 85, 0.68);
+  border-color: rgba(241, 245, 249, 0.5);
+}
+
+.authBtn.primary {
+  border-color: rgba(94, 234, 212, 0.45);
+  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
+  color: #ecfeff;
+}
+
+.authBtn.secondary {
+  font-weight: 500;
+  opacity: 0.95;
+}
+
+.authBtnProvider {
+  font-weight: 500;
+}
+
+.authBtnIcon {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.authBtnIcon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.authBtn.authAppleHidden {
+  display: none;
+}
+
+.authBtnAppleIcon {
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.6);
+}
+
+.authAppleGlyph {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.authBtnLabel {
+  flex: 1;
+  text-align: center;
+}
+
+.onboardingForm {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+
+.onboardingForm label {
+  display: grid;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.onboardingForm input,
+.onboardingForm select {
+  border: 1px solid rgba(226, 232, 240, 0.35);
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.6);
+  color: #f8fafc;
+  font-size: 0.95rem;
+  padding: 10px;
+}
+
+.onboardingGrid {
+  display: grid;
+  gap: 8px;
+}
+
+.onboardingRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.onboardingForm button,
+.logoutBtn {
+  border: 1px solid rgba(94, 234, 212, 0.45);
+  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
+  color: #ecfeff;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.onboardingLabel {
+  display: grid;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.onboardingLabel input {
+  border: 1px solid rgba(226, 232, 240, 0.35);
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.6);
+  color: #f8fafc;
+  font-size: 0.95rem;
+  padding: 10px;
+}
+
+.onboardingSection {
+  margin-top: 20px;
+}
+
+.onboardingSection h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: #e2e8f0;
+}
+
+.onboardingList {
+  margin: 0 0 10px;
+  padding-left: 1.25rem;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.onboardingList li {
+  margin-bottom: 4px;
+}
+
+.onboardingAddBtn {
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(51, 65, 85, 0.5);
+  color: #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.onboardingAddBtn:hover {
+  background: rgba(71, 85, 105, 0.6);
+}
+
+.onboardingAddRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.onboardingActions {
+  margin-top: 24px;
+}
+
+.onboardingActions .authBtn {
+  cursor: pointer;
+  border: none;
+}
+
+.logoutBtn {
+  margin-top: 14px;
+  width: 100%;
+}
+
+.sideSubtitle {
+  margin: 2px 0 2px;
+  color: #dbeafe;
+  font-size: 0.86rem;
+}
+
+.appShell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--text);
+  overflow-x: clip;
+}

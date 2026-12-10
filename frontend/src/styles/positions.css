@@ -1,0 +1,514 @@
+/* Holdings table actions, position transactions and sales history. */
+
+.tableHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.headerTransferBtn {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.addMenuToggle {
+  display: inline-flex;
+}
+
+.addMenuPopover {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  min-width: 160px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: rgba(15, 23, 42, 0.98);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+  display: grid;
+  gap: 4px;
+  z-index: 20;
+}
+
+.addMenuPopover button {
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2efff;
+  font-size: 0.8rem;
+  padding: 6px 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.addMenuPopover button:hover {
+  border-color: rgba(94, 234, 212, 0.65);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.headerIconBtn {
+  border-radius: 999px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(94, 234, 212, 0.45);
+  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
+  color: #ecfeff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.headerIconBtn:hover {
+  border-color: rgba(94, 234, 212, 0.7);
+}
+
+.positionActionsHeader {
+  width: 128px;
+  white-space: nowrap;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.positionActionsCell {
+  white-space: nowrap;
+  vertical-align: middle;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.positionActionsCell .headerIconBtn {
+  margin: 0;
+}
+
+.positionTxSectionHeader .headerIconBtn {
+  margin: 0;
+}
+
+.positionExpandBtn {
+  margin-right: 6px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1;
+  border-radius: 8px;
+}
+
+.positionAssetCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.positionAssetCell .positionExpandBtn {
+  margin-right: 0;
+}
+
+.positionAssetName {
+  display: inline-block;
+}
+
+.positionTxRow td {
+  padding: 0;
+  border-bottom: none;
+}
+
+.positionTxPanel {
+  padding: 12px 12px 14px;
+  background: rgba(15, 23, 42, 0.55);
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.positionCardExpandedWrap {
+  margin-top: 10px;
+}
+
+.positionTxPanel--mobile {
+  border-top: none;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.positionTxCards {
+  display: grid;
+  gap: 10px;
+}
+
+.positionTxEmpty {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.positionTxCard {
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.62);
+  padding: 10px;
+}
+
+.positionTxCardTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.positionTxCardTitleRow strong {
+  color: #f8fbff;
+  font-size: 0.9rem;
+}
+
+.positionTxCardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.positionTxCardGrid span {
+  display: block;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9fb8d8;
+}
+
+.positionTxCardGrid strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e2efff;
+  font-variant-numeric: tabular-nums;
+}
+
+.positionTxCardActions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.positionTxSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.positionTxSection {
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(2, 6, 23, 0.18);
+}
+
+.positionTxSection--base {
+  background: rgba(56, 189, 248, 0.06);
+  border-left: 3px solid rgba(56, 189, 248, 0.55);
+}
+
+.positionTxSection--purchases {
+  background: rgba(94, 234, 212, 0.06);
+  border-left: 3px solid rgba(94, 234, 212, 0.55);
+}
+
+.positionTxSection--sold {
+  background: rgba(251, 113, 133, 0.06);
+  border-left: 3px solid rgba(251, 113, 133, 0.55);
+}
+
+.positionTxSectionHeader strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.positionTxHint {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(219, 234, 254, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.positionTxIconWithBadge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.positionTxBadge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(251, 113, 133, 0.92);
+  color: #0b1020;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  border: 1px solid rgba(2, 6, 23, 0.35);
+}
+
+.salesHistoryTable th,
+.salesHistoryTable td {
+  white-space: nowrap;
+}
+
+.salesHistoryTable th {
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.salesHistoryTable th:nth-child(1),
+.salesHistoryTable td:nth-child(1) {
+  width: 92px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.salesHistoryTable th:nth-child(2),
+.salesHistoryTable td:nth-child(2) {
+  width: 84px;
+}
+
+.salesHistoryTable th:nth-child(3),
+.salesHistoryTable td:nth-child(3) {
+  width: 110px;
+}
+
+.salesHistoryTable th:nth-child(4),
+.salesHistoryTable td:nth-child(4) {
+  width: 110px;
+}
+
+.salesHistoryTable th:nth-child(5),
+.salesHistoryTable td:nth-child(5) {
+  width: 124px;
+}
+
+.salesHistoryTable th:nth-child(6),
+.salesHistoryTable td:nth-child(6) {
+  width: 110px;
+}
+
+.salesHistoryTable th:nth-child(7),
+.salesHistoryTable td:nth-child(7) {
+  width: 118px;
+}
+
+.salesHistorySummaryRow td {
+  font-weight: 750;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.salesHistoryWrap {
+  overflow: scroll;
+  scrollbar-gutter: stable both-edges;
+  max-height: 420px;
+}
+
+/* Scrollbar styling (dark theme, more visible) */
+.modalBody,
+.salesHistoryWrap {
+  scrollbar-color: rgba(148, 163, 184, 0.65) rgba(15, 23, 42, 0.5);
+  scrollbar-width: auto;
+}
+
+.modalBody::-webkit-scrollbar,
+.salesHistoryWrap::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.modalBody::-webkit-scrollbar-track,
+.salesHistoryWrap::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 999px;
+}
+
+.modalBody::-webkit-scrollbar-thumb,
+.salesHistoryWrap::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.65);
+  border-radius: 999px;
+  border: 3px solid rgba(15, 23, 42, 0.55);
+}
+
+.modalBody::-webkit-scrollbar-thumb:hover,
+.salesHistoryWrap::-webkit-scrollbar-thumb:hover {
+  background: rgba(226, 232, 240, 0.72);
+}
+
+.positionTxHeaderBtn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: rgba(15, 24, 43, 0.65);
+  color: #e2e8f0;
+  font-weight: 650;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.positionTxHeaderBtn:hover {
+  border-color: rgba(94, 234, 212, 0.7);
+  background: rgba(15, 24, 43, 0.85);
+}
+
+.positionTxPanel th {
+  position: static;
+}
+
+.positionTxSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.positionTxSummaryGrid span {
+  display: block;
+  font-size: 0.72rem;
+  color: #9fb8d8;
+  margin-bottom: 2px;
+}
+
+.positionTxSummaryGrid strong {
+  display: block;
+  font-size: 0.92rem;
+  color: #f8fbff;
+  font-variant-numeric: tabular-nums;
+}
+
+.positionTxTable {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.positionTxTable th,
+.positionTxTable td {
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.positionTxSpacerCol {
+  width: 110px;
+}
+
+.positionTxAlignedTable {
+  table-layout: fixed;
+}
+
+.positionTxColDate {
+  width: 110px;
+}
+
+
+.positionTxTransactionsTable th:nth-child(1),
+.positionTxTransactionsTable td:nth-child(1) {
+  width: 110px;
+}
+
+.positionTxTransactionsTable th:last-child,
+.positionTxTransactionsTable td:last-child {
+  width: 128px;
+  text-align: right;
+}
+
+.positionTxTransactionsTable td:last-child .headerIconBtn {
+  margin-left: auto;
+}
+
+.positionHoldingTable th:last-child,
+.positionHoldingTable td:last-child {
+  width: 128px;
+  text-align: right;
+}
+
+.positionHoldingTable td:last-child .positionInlineActions {
+  justify-content: flex-end;
+}
+
+.positionInlineActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.positionActionBtn {
+  margin-right: 0;
+}
+
+.positionActionBtn:last-child { margin-right: 0; }
+
+.positionActionBtnDanger {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(127, 29, 29, 0.25);
+  color: #fecaca;
+}
+
+.positionActionBtnDanger:hover {
+  border-color: rgba(248, 113, 113, 0.8);
+}
+
+.positionMetaRowWithActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.positionMetaRowWithActions > div:first-child {
+  flex: 0 0 auto;
+}
+
+.positionCardActionIcons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 50;
+  overflow-y: auto;
+}

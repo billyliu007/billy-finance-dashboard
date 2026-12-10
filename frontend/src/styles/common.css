@@ -1,0 +1,83 @@
+/* Shared table cells, value colours and footer. */
+
+th {
+  color: #b7c8f3;
+  font-weight: 650;
+  background: rgba(17, 27, 46, 0.94);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.74rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+td {
+  color: #dbeafe;
+  font-variant-numeric: tabular-nums;
+}
+
+tbody tr:hover td {
+  background: rgba(15, 23, 42, 0.58);
+}
+
+.pos {
+  color: var(--good);
+}
+
+.neg {
+  color: var(--bad);
+}
+
+.cashSubtotalRow td {
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  font-weight: 650;
+  background: rgba(15, 23, 42, 0.72);
+}
+
+tbody tr.cashSubtotalRow:hover td {
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.error {
+  color: #ffb4c4;
+  margin: 0;
+  background: rgba(127, 29, 29, 0.18);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.buildFooter {
+  position: fixed;
+  right: 10px;
+  bottom: 8px;
+  font-size: 10px;
+  color: rgba(191, 219, 254, 0.74);
+  background: rgba(7, 14, 28, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 999px;
+  padding: 2px 7px;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+.recharts-legend-item-text {
+  color: #cdd9ef !important;
+}
+
+.trendDotLatest circle {
+  animation: trendPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes trendPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

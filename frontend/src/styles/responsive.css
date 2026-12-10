@@ -1,0 +1,540 @@
+/* Breakpoints (order matters: keep after the base rules). */
+
+@media (max-width: 1180px) {
+  .kpiRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpiRow--items-4,
+  .kpiRow--items-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .sideNav {
+    position: relative;
+  }
+
+  .sideNavTabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-right: 44px;
+    padding-right: 44px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 44px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 44px), transparent 100%);
+  }
+
+  .sideNavTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sideNavTabs .navLink {
+    flex: 0 0 auto;
+    min-width: 124px;
+    scroll-snap-align: start;
+  }
+
+  .sideNav::after {
+    content: '\203A';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: rgba(226, 232, 240, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.9);
+    box-shadow: 0 6px 16px rgba(2, 6, 23, 0.45);
+    pointer-events: none;
+  }
+
+  .mainContent {
+    padding: 12px;
+  }
+
+  .dashboardPanel,
+  .kpiCard,
+  .tableCard {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .dashboardPanel {
+    padding: 14px;
+  }
+
+  .kpiCard,
+  .tableCard,
+  .chartCard,
+  .miniKpi {
+    padding: 12px;
+  }
+
+  .portfolioCharts,
+  .kpiRow {
+    grid-template-columns: 1fr;
+  }
+
+  .kpiRow--items-4,
+  .kpiRow--items-5 {
+    grid-template-columns: 1fr;
+  }
+
+  .profitabilityCard {
+    padding: 12px;
+  }
+
+  .profitabilitySection {
+    padding: 12px;
+  }
+
+  .profitabilityControlRow {
+    gap: 10px;
+  }
+
+  .profitabilityControlRow label {
+    width: 100%;
+  }
+
+  .profitabilitySellDownRow {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .profitabilitySellDownRow label {
+    width: 100%;
+  }
+
+  .profitabilitySelect,
+  .profitabilityInput {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .profitabilityChartArea--lg {
+    height: 230px;
+  }
+
+  .profitabilityChartArea--md,
+  .profitabilityChartArea--sm {
+    height: 200px;
+  }
+
+  .profitabilityTwoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .profitabilityTable {
+    font-size: 0.8rem;
+    min-width: 560px;
+  }
+
+  .profitabilityTable th,
+  .profitabilityTable td {
+    padding: 7px 8px;
+  }
+
+  .profitabilityTable--trades th:nth-child(3),
+  .profitabilityTable--trades td:nth-child(3),
+  .profitabilityTable--trades th:nth-child(5),
+  .profitabilityTable--trades td:nth-child(5) {
+    display: none;
+  }
+
+  .chartArea {
+    height: 320px;
+  }
+
+  .kpiNameSuffix {
+    display: block;
+  }
+
+  .cashMobileCompact th:nth-child(1),
+  .cashMobileCompact td:nth-child(1),
+  .cashMobileCompact th:nth-child(3),
+  .cashMobileCompact td:nth-child(3),
+  .cashMobileCompact th:nth-child(5),
+  .cashMobileCompact td:nth-child(5),
+  .cashMobileCompact th:nth-child(6),
+  .cashMobileCompact td:nth-child(6) {
+    display: none;
+  }
+
+  .cashMobileCompact {
+    min-width: 0 !important;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .cashMobileCompact th,
+  .cashMobileCompact td {
+    padding: 8px 6px;
+    font-size: 0.78rem;
+  }
+
+  .cashMobileCompact th:nth-child(2),
+  .cashMobileCompact td:nth-child(2) {
+    width: 50%;
+  }
+
+  .cashMobileCompact th:nth-child(4),
+  .cashMobileCompact td:nth-child(4) {
+    width: 28%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Allow the "Balance (Local)" header to wrap to 2 lines */
+  .cashMobileCompact th:nth-child(4) {
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .cashMobileCompact th:nth-child(7),
+  .cashMobileCompact td:nth-child(7) {
+    width: 22%;
+    padding: 6px 2px;
+    box-sizing: border-box;
+  }
+
+  /* Shorten "Actions" header so it fits without truncation */
+  .cashMobileCompact th:nth-child(7) {
+    font-size: 0;
+    letter-spacing: 0;
+  }
+
+  .cashMobileCompact th:nth-child(7)::after {
+    content: '⋯';
+    font-size: 0.74rem;
+    font-weight: 650;
+    color: #b7c8f3;
+  }
+
+  .cashMobileCompact .positionActionsCell {
+    white-space: nowrap;
+    display: table-cell;
+    text-align: right;
+  }
+
+  .cashMobileCompact .positionActionsCell .headerIconBtn {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0;
+    font-size: 0.7rem;
+    margin-right: 0;
+  }
+
+  .cashMobileCompact .cashRowActions {
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .cashMobileCompact .positionActionsCell .headerIconBtn:last-child {
+    margin-right: 0;
+  }
+
+  /* Subtotal row: base column is hidden for detail rows on narrow layouts; show it for the total. */
+  .cashMobileCompact tr.cashSubtotalRow td:nth-child(6) {
+    display: table-cell;
+  }
+
+  /* 11 cols: asset, currency, qty, avgCost, costBasis, marketPrice, marketValue, weight, unrealizedGain, unrealizedReturn, actions */
+  .positionsMobileCompact th:nth-child(2),
+  .positionsMobileCompact td:nth-child(2),
+  .positionsMobileCompact th:nth-child(3),
+  .positionsMobileCompact td:nth-child(3),
+  .positionsMobileCompact th:nth-child(4),
+  .positionsMobileCompact td:nth-child(4),
+  .positionsMobileCompact th:nth-child(5),
+  .positionsMobileCompact td:nth-child(5),
+  .positionsMobileCompact th:nth-child(6),
+  .positionsMobileCompact td:nth-child(6),
+  .positionsMobileCompact th:nth-child(8),
+  .positionsMobileCompact td:nth-child(8),
+  .positionsMobileCompact th:nth-child(9),
+  .positionsMobileCompact td:nth-child(9),
+  .positionsMobileCompact th:nth-child(10),
+  .positionsMobileCompact td:nth-child(10) {
+    display: none;
+  }
+
+  .positionsMobileCompact {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .positionsMobileCompact th,
+  .positionsMobileCompact td {
+    padding: 8px 6px;
+    font-size: 0.78rem;
+  }
+
+  .positionsMobileCompact th:nth-child(1),
+  .positionsMobileCompact td:nth-child(1) {
+    width: 38%;
+  }
+
+  .positionsMobileCompact th:nth-child(7),
+  .positionsMobileCompact td:nth-child(7) {
+    width: 30%;
+  }
+
+  .positionsMobileCompact th:nth-child(11),
+  .positionsMobileCompact td:nth-child(11) {
+    width: 28%;
+  }
+
+  .portfolioPositionsCard {
+    display: none;
+  }
+
+  .portfolioMobileDetailsCard {
+    display: block;
+  }
+
+  .kpiBreakdown li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px;
+  }
+
+  .kpiBreakdown strong {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Add Asset modal: full-bleed, stacked layout, scrollable on small screens */
+  .modalOverlay {
+    padding: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .modalCard {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+  }
+
+  .modalHeader {
+    padding: 12px 14px;
+    flex-shrink: 0;
+  }
+
+  .modalHeader h2 {
+    font-size: 1rem;
+  }
+
+  .modalCloseBtn {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 8px;
+  }
+
+  .modalBody {
+    padding: 12px 14px 6px;
+    gap: 12px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .modalGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .modalProductList {
+    max-height: min(180px, 40vh);
+  }
+
+  .modalProductItem {
+    padding: 10px 12px;
+  }
+
+  .modalFooter {
+    padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .modalFooter .modalBtn {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  /* Onboarding (add assets) form: stack rows on narrow viewports */
+  .authScreen {
+    padding: 16px;
+  }
+
+  .authCard.wide {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 14px 16px;
+  }
+
+  .authCard.wide h1 {
+    font-size: 1.35rem;
+  }
+
+  .onboardingRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .onboardingForm input,
+  .onboardingForm select {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .profitabilitySection {
+    padding: 10px;
+  }
+
+  .profitabilitySectionTitle {
+    font-size: 0.98rem;
+  }
+
+  .profitabilitySectionDesc {
+    font-size: 0.82rem;
+  }
+
+  .profitabilityCard {
+    padding: 10px 12px;
+  }
+
+  .profitabilityCardValue {
+    font-size: 1rem;
+  }
+
+  .profitabilityChartArea--lg,
+  .profitabilityChartArea--md,
+  .profitabilityChartArea--sm {
+    height: 180px;
+  }
+
+  .profitabilityTable {
+    font-size: 0.76rem;
+    min-width: 460px;
+  }
+
+  .profitabilityTable th,
+  .profitabilityTable td {
+    padding: 6px 6px;
+  }
+
+  .profitabilityTable--trades th:nth-child(1),
+  .profitabilityTable--trades td:nth-child(1) {
+    display: none;
+  }
+
+  .modalOverlay {
+    padding: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  .modalCard {
+    max-height: calc(100vh - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+
+  .onboardingRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Landscape phones: keep density high without breaking readability */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 932px) {
+  .profitabilitySection {
+    margin-bottom: 16px;
+  }
+
+  .profitabilitySectionTitle {
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+  }
+
+  .profitabilitySectionDesc {
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+  }
+
+  .profitabilityCard {
+    padding: 8px 10px;
+    gap: 2px;
+  }
+
+  .profitabilityCardLabel {
+    font-size: 0.72rem;
+  }
+
+  .profitabilityCardValue {
+    font-size: 0.92rem;
+  }
+
+  .profitabilityChartArea--lg,
+  .profitabilityChartArea--md,
+  .profitabilityChartArea--sm {
+    height: 140px;
+  }
+
+  .profitabilitySellDownRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .profitabilitySellDownRow label {
+    width: auto;
+  }
+
+  .profitabilityTable {
+    font-size: 0.72rem;
+    min-width: 520px;
+  }
+
+  .profitabilityTable th,
+  .profitabilityTable td {
+    padding: 5px 6px;
+    white-space: nowrap;
+  }
+
+  .profitabilityTable--trades th:nth-child(3),
+  .profitabilityTable--trades td:nth-child(3),
+  .profitabilityTable--trades th:nth-child(5),
+  .profitabilityTable--trades td:nth-child(5),
+  .profitabilityTable--trades th:nth-child(7),
+  .profitabilityTable--trades td:nth-child(7) {
+    display: none;
+  }
+}
