@@ -10,6 +10,8 @@ names, each with its own token.
 Read tools: net worth, cash, holdings, scenario plan, transactions,
 performance, history. Write tools (record real trades via
 POST /api/v1/me/trades): buy_stock, sell_stock, buy_crypto, sell_crypto.
+Recurring (DCA) plans: get_recurring_buys, create_recurring_buy,
+update_recurring_buy_totals (one row of running totals per plan).
 
 Required env:
     WORTHTRACK_TOKEN         WorthTrack personal access token (bfpat_...)
@@ -396,6 +398,7 @@ def update_recurring_buy_totals(
     start_date: str = None,
     name: str = None,
     cash_account_id: str = None,
+    dry_run: bool = False,
 ) -> dict:
     """
     Replace a recurring buy plan's running totals with new ones (e.g. from the exchange's plan
@@ -413,15 +416,65 @@ def update_recurring_buy_totals(
         start_date:      Optional new start date YYYY-MM-DD (default: keep the current one).
         name:            Optional new plan name (default: keep the current one).
         cash_account_id: Optional cash account id (from get_cash) to move the difference in.
+        dry_run:         True = show the result (before/after, cashDelta, changed) without saving.
+                         Preview first, then call again with dry_run=False once the user confirms.
 
     Returns:
-        { ok, before, after, cashAccountId, cashDelta } — cashDelta < 0 means money left cash.
+        { ok, dryRun, changed, before, after, cashAccountId, cashDelta } — cashDelta < 0 means
+        money left cash; changed=false means the totals already match.
         Errors carry a code: recurring_not_found, invalid_input, update_rejected.
     """
     return _post(f"/api/v1/me/recurring-buys/{urllib.parse.quote(recurring_id.strip(), safe='')}", {
         "totalQty": total_qty, "totalInvested": total_invested,
         "startDate": start_date, "name": name, "cashAccountId": cash_account_id,
+        "dryRun": bool(dry_run),
     }, method="PATCH")
+
+
+@mcp.tool(annotations=_WRITE)
+def create_recurring_buy(
+    symbol: str,
+    name: str,
+    total_qty: float,
+    total_invested: float,
+    asset_type: str = "crypto",
+    start_date: str = None,
+    cash_account_id: str = None,
+    quote_currency: str = None,
+    dry_run: bool = False,
+) -> dict:
+    """
+    Create a NEW recurring buy plan (e.g. a Binance Recurring Plan not yet in WorthTrack) with its
+    totals so far. Use update_recurring_buy_totals for a plan that already exists (check
+    get_recurring_buys first). Changes the real portfolio — preview with dry_run=True and confirm
+    with the user first.
+
+    If the asset isn't held yet it is added with a 0 holding. With cash_account_id the FULL
+    total_invested is deducted from that account.
+
+    Args:
+        symbol:          e.g. "BTC" (crypto) or "QQQM" (stock).
+        name:            Plan name, e.g. "BTC Recurring Plan" (unique per symbol).
+        total_qty:       Total quantity bought by the plan so far (> 0).
+        total_invested:  Total spent so far (> 0), fees included (USDT/USDC for crypto, USD for stocks).
+        asset_type:      "crypto" (default) or "stock".
+        start_date:      Plan start YYYY-MM-DD (default: today, UTC).
+        cash_account_id: Optional cash account id (from get_cash) to deduct the total from.
+        quote_currency:  "USDT" or "USDC" — only used when the coin is new to the portfolio.
+        dry_run:         True = show the result without saving.
+
+    Returns:
+        { ok, dryRun, assetCreated, plan, cashAccountId, cashDelta }. Errors carry a code:
+        recurring_exists (details.id = the existing plan; update it instead), asset_type_mismatch,
+        unknown_symbol, create_rejected, invalid_input.
+    """
+    return _post("/api/v1/me/recurring-buys", {
+        "assetType": asset_type.strip().lower(), "symbol": symbol.strip().upper(), "name": name,
+        "totalQty": total_qty, "totalInvested": total_invested, "startDate": start_date,
+        "cashAccountId": cash_account_id,
+        "quoteCurrency": quote_currency.strip().upper() if quote_currency else None,
+        "dryRun": bool(dry_run),
+    })
 
 
 if __name__ == "__main__":

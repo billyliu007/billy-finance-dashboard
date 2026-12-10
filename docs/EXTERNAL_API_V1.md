@@ -335,6 +335,7 @@ Replace a plan's running totals, e.g. with the totals shown on the exchange's pl
 | `startDate` | no | `YYYY-MM-DD`; default: keep the current start date. |
 | `name` | no | Plan name (max 100 chars, unique per symbol); default: keep the current name. |
 | `cashAccountId` | no | Cash account id (from `GET /api/v1/me/cash`). Only the **difference** in invested money moves: a higher `totalInvested` deducts the difference, a lower one credits it. Currency must match the asset. Without it, cash is unchanged. |
+| `dryRun` | no | `true` = return the result without saving anything. |
 
 **Response `200`**
 
@@ -350,7 +351,7 @@ Replace a plan's running totals, e.g. with the totals shown on the exchange's pl
 }
 ```
 
-`cashDelta` is the change applied to the cash account (negative = money left it); `0` without `cashAccountId`.
+`cashDelta` is the change applied to the cash account (negative = money left it); `0` without `cashAccountId`. The response also has `dryRun` and `changed` (`false` when the new totals, name and start date equal the current ones).
 
 **Errors** return `{ "message", "code" }`:
 
@@ -359,6 +360,39 @@ Replace a plan's running totals, e.g. with the totals shown on the exchange's pl
 | 400 | `invalid_input` | Missing or invalid `totalQty` / `totalInvested`, bad date or name. |
 | 400 | `update_rejected` | E.g. cash account not found or wrong currency, a name already used by another plan, or a total lower than what was already sold. |
 | 404 | `recurring_not_found` | No recurring buy with this id for this user. |
+
+### `POST /api/v1/me/recurring-buys`
+
+Create a recurring buy plan with its totals so far (e.g. a new Binance Recurring Plan). If the asset isn't held yet it is added first with a 0 holding (crypto: its Coinbase USDT market, else USDC; stocks: must be a known US symbol). To change an existing plan use `PATCH` above.
+
+**Request body (JSON)**
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `assetType` | yes | `"crypto"` or `"stock"`. |
+| `symbol` | yes | e.g. `"BTC"`, `"QQQM"`. |
+| `name` | yes | Plan name (max 100 chars, unique per symbol, case-insensitive). |
+| `totalQty` | yes | Total quantity bought so far (> 0). |
+| `totalInvested` | yes | Total spent so far (> 0), fees included, in the asset's currency. |
+| `startDate` | no | `YYYY-MM-DD` (default: today, UTC; not in the future). |
+| `cashAccountId` | no | Deducts the full `totalInvested` from this account (currency must match the asset). |
+| `quoteCurrency` | no | `USDT` or `USDC`; only used when the coin is new to the portfolio. |
+| `dryRun` | no | `true` = return the result without saving anything (status `200`). |
+
+**Response `201`** (`200` for a dry run)
+
+```json
+{
+  "ok": true, "dryRun": false, "assetCreated": false,
+  "plan": { "id": "<uuid>", "symbol": "BTC", "name": "BTC Recurring Plan", "startDate": "2026-11-29",
+            "totalQty": 0.034454, "totalInvested": 1793.23814657, "avgCostPerUnit": 52047.3137 },
+  "cashAccountId": "<cash id>", "cashDelta": -1793.23814657
+}
+```
+
+**Errors:** `400 invalid_input`, `400 asset_type_mismatch` (held as the other type), `400 create_rejected` (e.g. cash account in the wrong currency), `404 unknown_symbol`, `409 recurring_exists` (a plan with that name exists; `details.id` is its id — use `PATCH`).
+
+---
 
 ## Security and operations
 

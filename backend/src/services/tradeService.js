@@ -277,5 +277,23 @@ export function createTradeService({ repo = financeRepo } = {}) {
     return true;
   }
 
-  return { recordTrade, ensureCryptoAsset };
+  /**
+   * Make sure a stock or crypto asset exists (0 initial holding if new). Returns true if created.
+   * Throws asset_type_mismatch if the symbol is held as the other type.
+   */
+  async function ensureAsset(userId, { assetType, symbol, quoteCurrency = null }) {
+    const sym = String(symbol || '').trim().toUpperCase();
+    if (assetType === 'crypto') return ensureCryptoAsset(userId, sym, quoteCurrency);
+    const existing = await repo.getPositionHolding(userId, sym);
+    if (existing) {
+      if (isCryptoCategory(existing.category)) {
+        throw bad(`${sym} is held as crypto, not a stock.`, 'asset_type_mismatch');
+      }
+      return false;
+    }
+    await createAssetForBuy(userId, { assetType: 'stock', symbol: sym });
+    return true;
+  }
+
+  return { recordTrade, ensureCryptoAsset, ensureAsset };
 }
