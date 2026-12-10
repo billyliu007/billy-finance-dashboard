@@ -1,0 +1,71 @@
+/* Scenario planning: Scenario KPI rows. */
+
+/* Keep scenario KPI cards aligned and prevent number overflow */
+.whatIfPanel .rebalanceKpiRow {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.whatIfPanel .rebalanceKpiRow .profitabilityCard {
+  min-width: 0;
+  height: 100%;
+}
+
+.whatIfPanel .rebalanceKpiRow .profitabilityCardLabel {
+  min-height: 2.35em;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+
+.whatIfPanel .rebalanceKpiRow .profitabilityCardValue {
+  margin-top: 6px;
+  font-size: clamp(1.1rem, 1.8vw, 2rem);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keep baseline + target1 + delta1 + target2 + delta2 in a single row on desktop. */
+.whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCard {
+  min-width: 0;
+}
+
+.whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCard {
+  min-width: 0;
+}
+
+.whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCardLabel {
+  min-height: 2.55em;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCardLabel {
+  min-height: 2.55em;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCardValue {
+  font-size: clamp(0.96rem, 1.1vw, 1.25rem);
+}
+
+.whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCardValue {
+  font-size: clamp(0.96rem, 1.1vw, 1.25rem);
+}
+
+.whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCardSub {
+  font-size: 0.72rem;
+}
+
+.whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five .profitabilityCardSub {
+  font-size: 0.72rem;
+}

@@ -1,0 +1,102 @@
+/* Scenario planning: Simulated buy/sell dialogs. */
+
+/* Simulated-buy modals: match Add stock/crypto position dialogs + legacy hypo card tint */
+.whatIfHypoBuyModalCard {
+  border-color: rgba(45, 212, 191, 0.28);
+  background: linear-gradient(
+    165deg,
+    rgba(6, 78, 59, 0.12) 0%,
+    rgba(8, 16, 33, 0.96) 45%,
+    rgba(12, 22, 43, 0.92) 100%
+  );
+}
+
+.whatIfHypoBuyModalCard--csv {
+  border-color: rgba(56, 189, 248, 0.24);
+  background: linear-gradient(
+    165deg,
+    rgba(6, 47, 78, 0.14) 0%,
+    rgba(8, 16, 33, 0.96) 45%,
+    rgba(12, 22, 43, 0.92) 100%
+  );
+}
+
+.whatIfHypoBuyModalFooter {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.whatIfHypoBuyCsvTextarea.whatIfCsvTextarea {
+  border-color: rgba(226, 232, 240, 0.35);
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.6);
+  padding: 10px;
+  font-size: 0.9rem;
+  min-height: 140px;
+}
+
+.whatIfHypoBuyCsvTextarea.whatIfCsvTextarea:focus {
+  border-color: rgba(94, 234, 212, 0.45);
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.18);
+}
+
+.whatIfHypoSellModalCard {
+  border-color: rgba(251, 146, 60, 0.32);
+  background: linear-gradient(
+    165deg,
+    rgba(124, 45, 18, 0.18) 0%,
+    rgba(8, 16, 33, 0.96) 45%,
+    rgba(12, 22, 43, 0.92) 100%
+  );
+}
+
+textarea.modalInput.whatIfHypoLineCommentInput {
+  width: 100%;
+  min-height: 0;
+  padding: 5px 8px;
+  line-height: 1.35;
+  resize: vertical;
+  font: inherit;
+  overflow-y: auto;
+}
+
+.whatIfHypoLineCommentMobileLabel {
+  margin-top: 0.5rem;
+}
+
+.whatIfHypoNestedLinesTable .whatIfHypoLineCommentInput {
+  min-width: 8rem;
+  max-width: 18rem;
+}
+
+.whatIfHypoSellModalCard .modalRange {
+  accent-color: rgba(251, 146, 60, 0.95);
+}
+
+.whatIfHypoSellModalGridFull {
+  grid-column: 1 / -1;
+}
+
+.whatIfHypoBadge {
+  flex-shrink: 0;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.whatIfHypoBadge--buy {
+  color: #ecfdf5;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.55), rgba(6, 78, 59, 0.72));
+  border: 1px solid rgba(52, 211, 153, 0.42);
+}
+
+.whatIfHypoBadge--sell {
+  color: #fff7ed;
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.58), rgba(124, 45, 18, 0.68));
+  border: 1px solid rgba(251, 146, 60, 0.48);
+}

@@ -423,3 +423,47 @@ export function mapApiHypotheticalSalesToSellRows(rows) {
     comment: String(row.comment ?? '').trim(),
   }));
 }
+
+/** Stable hash of the scenario inputs, used to tell whether there are unsaved changes. */
+export function computeInputsHash(nextTargetPrices, nextBuyRows, nextSellRows = []) {
+  const targetRows = (nextTargetPrices || [])
+    .map((row) => ({
+      symbol: String(row?.symbol || '').trim().toUpperCase(),
+      targetPrice: num(row?.targetPrice),
+      targetPrice2: num(row?.targetPrice2),
+      currency: String(row?.currency || '').trim().toUpperCase() || null,
+    }))
+    .filter((row) => row.symbol && (row.targetPrice > 0 || row.targetPrice2 > 0))
+    .sort((a, b) => a.symbol.localeCompare(b.symbol));
+
+  const purchaseRows = (nextBuyRows || [])
+    .map((row) => ({
+      symbol: String(row?.symbol || '').trim().toUpperCase(),
+      qty: num(row?.qty),
+      buyPrice: num(row?.buyPrice),
+      currency:
+        row?.assetClass === 'stock'
+          ? 'USD'
+          : String(row?.currency || '').trim().toUpperCase() || 'USD',
+      comment: String(row?.comment ?? '').trim() || null,
+      filled: Boolean(row?.filled),
+    }))
+    .filter((row) => row.symbol && row.qty > 0 && row.buyPrice >= 0)
+    .sort((a, b) => a.symbol.localeCompare(b.symbol));
+
+  const saleRows = (nextSellRows || [])
+    .map((row) => ({
+      symbol: String(row?.symbol || '').trim().toUpperCase(),
+      qty: num(row?.qty),
+      sellPrice: num(row?.sellPrice),
+      feeFlat: null,
+      currency:
+        row?.assetClass === 'stock'
+          ? 'USD'
+          : String(row?.currency || '').trim().toUpperCase() || 'USD',
+      comment: String(row?.comment ?? '').trim() || null,
+    }))
+    .filter((row) => row.symbol && row.qty > 0 && row.sellPrice >= 0);
+
+  return JSON.stringify({ targetRows, purchaseRows, saleRows });
+}
