@@ -110,3 +110,23 @@ export function formatLocalDateTime(value, { includeSeconds = true } = {}) {
     hour12: false,
   }).format(parsed);
 }
+
+/** Locale date-time for a timestamp, or "—" when missing/invalid. */
+export function formatTimestamp(value, locale) {
+  if (value == null || value === '') return '—';
+  const d = new Date(value);
+  return Number.isFinite(d.getTime()) ? d.toLocaleString(locale) : '—';
+}
+
+/** Money in the given currency, or "—" when values are hidden. */
+export function formatValByCurrency(hideValues, v, currency) {
+  if (hideValues) return '—';
+  return formatCurrencyValue(Number(v) || 0, currency || 'USD');
+}
+
+/** Cash currency bucket for matching accounts: USDT/USDC count as USD. */
+export function normalizeCashCurrency(code) {
+  const c = String(code || '').trim().toUpperCase();
+  if (c === 'USDT' || c === 'USDC') return 'USD';
+  return c;
+}

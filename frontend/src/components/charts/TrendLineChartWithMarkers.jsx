@@ -12,23 +12,7 @@ import {
 } from 'recharts';
 import { formatLocalDateTime, formatMaybeHidden } from '../../utils/formatters.js';
 import { useLanguage } from '../../contexts/LanguageContext.jsx';
-
-export function formatTrendXAxisLabel(rawValue) {
-  const raw = String(rawValue || '').trim();
-  if (!raw) return '';
-  if (raw.includes('T')) return raw.split('T')[0];
-  if (raw.includes(' ')) return raw.split(' ')[0];
-  return raw;
-}
-
-function formatTrendXAxisLabelCompact(rawValue) {
-  const full = formatTrendXAxisLabel(rawValue);
-  // Prefer MM-DD on small screens to avoid unreadable ticks.
-  if (full.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(full)) {
-    return full.slice(5, 10);
-  }
-  return full;
-}
+import { formatTrendXAxisLabel, formatTrendXAxisLabelCompact } from '../../utils/chartLabels.js';
 
 /**
  * Recharts 3 ReferenceDot passes label `viewBox` as the dot's bounding rect (≈2r×2r), not the plot.

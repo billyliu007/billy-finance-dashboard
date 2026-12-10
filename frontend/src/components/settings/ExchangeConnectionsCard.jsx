@@ -4,17 +4,12 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
 import { deleteJson, fetchJson, postJson } from '../../utils/api.js';
+import { formatTimestamp } from '../../utils/formatters.js';
 
 const EXCHANGES = [
   { id: 'binance', name: 'Binance', available: true },
   { id: 'coinbase', name: 'Coinbase', available: false },
 ];
-
-function formatTs(value, locale) {
-  if (!value) return '—';
-  const d = new Date(value);
-  return Number.isFinite(d.getTime()) ? d.toLocaleString(locale) : '—';
-}
 
 /** Settings → Exchange connections: add, check and remove read-only exchange API keys. */
 export default function ExchangeConnectionsCard() {
@@ -135,7 +130,7 @@ export default function ExchangeConnectionsCard() {
                   <strong>{name}</strong>{' '}
                   <span className="settingsBadge settingsBadgeActive">{t('exchange.readOnly')}</span>
                   <div className="settingsMuted exchangeConnMeta">
-                    {t('exchange.keyEnding', { last4: c.keyLast4 })} · {t('exchange.lastChecked')}: {formatTs(c.lastSyncedAt, locale)}
+                    {t('exchange.keyEnding', { last4: c.keyLast4 })} · {t('exchange.lastChecked')}: {formatTimestamp(c.lastSyncedAt, locale)}
                   </div>
                   {c.lastError && <div className="exchangeConnError">{c.lastError}</div>}
                   <Link className="exchangeViewLink" to="/portfolio?review=exchange">

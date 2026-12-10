@@ -1,10 +1,5 @@
 import { useLanguage } from '../contexts/LanguageContext.jsx';
-import { formatCurrencyValue, formatPercent } from '../utils/formatters.js';
-
-function formatValByCurrency(hideValues, v, currency) {
-  if (hideValues) return '—';
-  return formatCurrencyValue(Number(v) || 0, currency || 'USD');
-}
+import { formatPercent, formatValByCurrency } from '../utils/formatters.js';
 
 export default function TradeHistoryTable({ trades, title, hideValues, hideSymbolColumn = false }) {
   const { t } = useLanguage();

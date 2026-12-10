@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { query, withTransaction } from '../db/client.js';
+import { replaceAllUserData } from '../repositories/settingsDataTransferRepository.js';
 
 export const SETTINGS_BACKUP_VERSION = 1;
+export { listScenarioPlanningExportRows } from '../repositories/settingsDataTransferRepository.js';
+
 export const REPLACE_ALL_DATASET_ORDER = ['holdings', 'cash', 'transactions', 'netWorthHistory', 'scenarioPlanning'];
 
 function isObject(value) {
@@ -218,104 +220,6 @@ function normalizeScenarioRows(list) {
   });
 }
 
-export async function listScenarioPlanningExportRows(userId) {
-  const uid = asString(userId);
-  if (!uid) throw new Error('Missing user id.');
-  const [scenarioRes, targetRes, purchaseRes, saleRes] = await Promise.all([
-    query(
-      `SELECT id, name, is_active AS "isActive",
-              to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS "createdAtUtc",
-              to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS "updatedAtUtc"
-       FROM whatif_scenarios
-       WHERE user_id = $1
-       ORDER BY is_active DESC, updated_at DESC, created_at DESC`,
-      [uid],
-    ),
-    query(
-      `SELECT scenario_id AS "scenarioId", symbol,
-              target_price::float8 AS "targetPrice",
-              COALESCE(target_price_2, 0)::float8 AS "targetPrice2",
-              COALESCE(NULLIF(TRIM(currency), ''), NULL) AS currency
-       FROM whatif_target_prices
-       WHERE scenario_id IN (SELECT id FROM whatif_scenarios WHERE user_id = $1)
-       ORDER BY scenario_id ASC, symbol ASC`,
-      [uid],
-    ),
-    query(
-      `SELECT scenario_id AS "scenarioId", symbol,
-              qty::float8 AS qty,
-              buy_price::float8 AS "buyPrice",
-              COALESCE(NULLIF(TRIM(currency), ''), NULL) AS currency,
-              NULLIF(TRIM(comment_text), '') AS comment
-       FROM whatif_hypothetical_purchases
-       WHERE scenario_id IN (SELECT id FROM whatif_scenarios WHERE user_id = $1)
-       ORDER BY scenario_id ASC, created_at ASC`,
-      [uid],
-    ),
-    query(
-      `SELECT scenario_id AS "scenarioId", symbol,
-              qty::float8 AS qty,
-              sell_price::float8 AS "sellPrice",
-              fee_flat::float8 AS "feeFlat",
-              COALESCE(NULLIF(TRIM(currency), ''), NULL) AS currency,
-              NULLIF(TRIM(comment_text), '') AS comment
-       FROM whatif_hypothetical_sales
-       WHERE scenario_id IN (SELECT id FROM whatif_scenarios WHERE user_id = $1)
-       ORDER BY scenario_id ASC, created_at ASC`,
-      [uid],
-    ),
-  ]);
-  const map = new Map(
-    scenarioRes.rows.map((row) => [
-      row.id,
-      {
-        id: row.id,
-        name: row.name,
-        isActive: Boolean(row.isActive),
-        createdAtUtc: row.createdAtUtc,
-        updatedAtUtc: row.updatedAtUtc,
-        targetPrices: [],
-        hypotheticalPurchases: [],
-        hypotheticalSales: [],
-      },
-    ]),
-  );
-  for (const row of targetRes.rows) {
-    const scenario = map.get(row.scenarioId);
-    if (!scenario) continue;
-    scenario.targetPrices.push({
-      symbol: String(row.symbol || '').toUpperCase(),
-      targetPrice: Number(row.targetPrice ?? 0),
-      targetPrice2: Number(row.targetPrice2 ?? 0),
-      currency: row.currency == null ? null : String(row.currency).toUpperCase(),
-    });
-  }
-  for (const row of purchaseRes.rows) {
-    const scenario = map.get(row.scenarioId);
-    if (!scenario) continue;
-    scenario.hypotheticalPurchases.push({
-      symbol: String(row.symbol || '').toUpperCase(),
-      qty: Number(row.qty ?? 0),
-      buyPrice: Number(row.buyPrice ?? 0),
-      currency: row.currency == null ? null : String(row.currency).toUpperCase(),
-      comment: row.comment ?? null,
-    });
-  }
-  for (const row of saleRes.rows) {
-    const scenario = map.get(row.scenarioId);
-    if (!scenario) continue;
-    scenario.hypotheticalSales.push({
-      symbol: String(row.symbol || '').toUpperCase(),
-      qty: Number(row.qty ?? 0),
-      sellPrice: Number(row.sellPrice ?? 0),
-      feeFlat: row.feeFlat == null ? null : Number(row.feeFlat),
-      currency: row.currency == null ? null : String(row.currency).toUpperCase(),
-      comment: row.comment ?? null,
-    });
-  }
-  return Array.from(map.values());
-}
-
 export function buildSettingsExportPayload({ cashRows, netWorthRows, holdingsRows, transactionRows, archiveRows = [], scenarios = [] }) {
   return {
     version: SETTINGS_BACKUP_VERSION,
@@ -390,167 +294,86 @@ export function normalizeSettingsImportPayload(input) {
   return { version, cash, netWorthHistory, holdings, transactions, positionArchives, scenarioPlanning: { scenarios } };
 }
 
+/**
+ * Turn a normalized backup into rows ready to insert: every cash account, archive and scenario
+ * gets a fresh id, and transactions / scenario rows are pointed at those new ids.
+ * Pure (ids come from `newId`), so it can be unit tested.
+ */
+export function buildReplaceAllRows(normalized, newId = randomUUID) {
+  const cashIdMap = new Map();
+  const cash = normalized.cash.map((row) => {
+    const id = newId();
+    if (row.id) cashIdMap.set(row.id, id);
+    return { id, currency: row.currency, name: row.name, balance: row.balance };
+  });
+
+  const archiveIdMap = new Map();
+  const positionArchives = normalized.positionArchives.map((row) => {
+    const id = newId();
+    archiveIdMap.set(row.id, id);
+    return { ...row, id };
+  });
+
+  const transactions = normalized.transactions.map((row, index) => {
+    const deductCashId = row.deductCashId ? cashIdMap.get(row.deductCashId) : null;
+    const creditCashId = row.creditCashId ? cashIdMap.get(row.creditCashId) : null;
+    if (row.deductCashId && !deductCashId) {
+      throw new Error(`transactions[${index}].deductCashId does not match any cash.id in this backup.`);
+    }
+    if (row.creditCashId && !creditCashId) {
+      throw new Error(`transactions[${index}].creditCashId does not match any cash.id in this backup.`);
+    }
+    const archiveId = row.archiveId ? archiveIdMap.get(row.archiveId) : null;
+    if (row.archiveId && !archiveId) {
+      throw new Error(`transactions[${index}].archiveId does not match any positionArchives.id in this backup.`);
+    }
+    return {
+      symbol: row.symbol,
+      type: row.type,
+      affectsHoldings: row.affectsHoldings,
+      txDate: row.txDate,
+      qty: row.qty,
+      avgCostPerUnit: row.avgCostPerUnit,
+      feeFlat: row.feeFlat,
+      deductCashId,
+      creditCashId,
+      costBasisPerUnit: row.costBasisPerUnit,
+      notes: row.notes,
+      isRecurring: row.isRecurring,
+      archiveId,
+    };
+  });
+
+  const scenarios = [];
+  const targetPrices = [];
+  const hypotheticalPurchases = [];
+  const hypotheticalSales = [];
+  for (const scenario of normalized.scenarioPlanning.scenarios) {
+    const scenarioId = newId();
+    scenarios.push({ id: scenarioId, name: scenario.name, isActive: scenario.isActive });
+    scenario.targetPrices.forEach((row) => targetPrices.push({ scenarioId, ...row }));
+    scenario.hypotheticalPurchases.forEach((row) => hypotheticalPurchases.push({ scenarioId, ...row }));
+    scenario.hypotheticalSales.forEach((row) => hypotheticalSales.push({ scenarioId, ...row }));
+  }
+
+  return {
+    holdings: normalized.holdings,
+    cash,
+    positionArchives,
+    transactions,
+    netWorthHistory: normalized.netWorthHistory,
+    scenarios,
+    targetPrices,
+    hypotheticalPurchases,
+    hypotheticalSales,
+  };
+}
+
 export async function importSettingsDataReplaceAll({ userId, backup }) {
   const uid = asString(userId);
   if (!uid) throw new Error('Missing user id.');
   const normalized = normalizeSettingsImportPayload(backup);
-
-  await withTransaction(async (client) => {
-    await client.query(`DELETE FROM whatif_target_prices WHERE scenario_id IN (SELECT id FROM whatif_scenarios WHERE user_id = $1)`, [uid]);
-    await client.query(`DELETE FROM whatif_hypothetical_purchases WHERE scenario_id IN (SELECT id FROM whatif_scenarios WHERE user_id = $1)`, [uid]);
-    await client.query(`DELETE FROM whatif_hypothetical_sales WHERE scenario_id IN (SELECT id FROM whatif_scenarios WHERE user_id = $1)`, [uid]);
-    await client.query(`DELETE FROM whatif_scenarios WHERE user_id = $1`, [uid]);
-    await client.query(`DELETE FROM portfolio_position_transactions WHERE user_id = $1`, [uid]);
-    await client.query(`DELETE FROM portfolio_positions WHERE user_id = $1`, [uid]);
-    await client.query(`DELETE FROM position_archives WHERE user_id = $1`, [uid]);
-    await client.query(`DELETE FROM cash WHERE user_id = $1`, [uid]);
-    await client.query(`DELETE FROM networth_history WHERE user_id = $1`, [uid]);
-
-    if (normalized.holdings.length > 0) {
-      await client.query(
-        `INSERT INTO portfolio_positions (user_id, symbol, category, currency, qty, purchase_price, market_provider, market_instrument_id, archived_at)
-         SELECT $1, upper(x.symbol), x.category, upper(coalesce(x.currency, 'USD')), x.qty, x."purchasePrice", x."marketProvider", x."marketInstrumentId",
-                (x."archivedAt")::timestamptz
-         FROM jsonb_to_recordset($2::jsonb) AS x(symbol text, category text, currency text, qty float8, "purchasePrice" float8, "marketProvider" text, "marketInstrumentId" text, "archivedAt" text)`,
-        [uid, JSON.stringify(normalized.holdings)],
-      );
-    }
-
-    const cashIdMap = new Map();
-    const cashInsertRows = normalized.cash.map((row) => {
-      const newId = randomUUID();
-      if (row.id) cashIdMap.set(row.id, newId);
-      return { id: newId, currency: row.currency, name: row.name, balance: row.balance };
-    });
-    if (cashInsertRows.length > 0) {
-      await client.query(
-        `INSERT INTO cash (id, user_id, currency, name, balance)
-         SELECT (x.id)::uuid, $1, upper(x.currency), x.name, x.balance
-         FROM jsonb_to_recordset($2::jsonb) AS x(id text, currency text, name text, balance float8)`,
-        [uid, JSON.stringify(cashInsertRows)],
-      );
-    }
-
-    const archiveIdMap = new Map();
-    const archiveInsertRows = normalized.positionArchives.map((row) => {
-      const newId = randomUUID();
-      archiveIdMap.set(row.id, newId);
-      return { ...row, id: newId };
-    });
-    if (archiveInsertRows.length > 0) {
-      await client.query(
-        `INSERT INTO position_archives (id, user_id, symbol, category, currency, base_qty, base_avg_cost, archived_at)
-         SELECT (x.id)::uuid, $1, upper(x.symbol), x.category, upper(x.currency), x."baseQty", x."baseAvgCost", (x."archivedAt")::timestamptz
-         FROM jsonb_to_recordset($2::jsonb) AS x(id text, symbol text, category text, currency text, "baseQty" float8, "baseAvgCost" float8, "archivedAt" text)`,
-        [uid, JSON.stringify(archiveInsertRows)],
-      );
-    }
-
-    const mappedTransactions = normalized.transactions.map((row, index) => {
-      const mappedDeductCashId = row.deductCashId ? cashIdMap.get(row.deductCashId) : null;
-      const mappedCreditCashId = row.creditCashId ? cashIdMap.get(row.creditCashId) : null;
-      if (row.deductCashId && !mappedDeductCashId) {
-        throw new Error(`transactions[${index}].deductCashId does not match any cash.id in this backup.`);
-      }
-      if (row.creditCashId && !mappedCreditCashId) {
-        throw new Error(`transactions[${index}].creditCashId does not match any cash.id in this backup.`);
-      }
-      const mappedArchiveId = row.archiveId ? archiveIdMap.get(row.archiveId) : null;
-      if (row.archiveId && !mappedArchiveId) {
-        throw new Error(`transactions[${index}].archiveId does not match any positionArchives.id in this backup.`);
-      }
-      return {
-        symbol: row.symbol,
-        type: row.type,
-        affectsHoldings: row.affectsHoldings,
-        txDate: row.txDate,
-        qty: row.qty,
-        avgCostPerUnit: row.avgCostPerUnit,
-        feeFlat: row.feeFlat,
-        deductCashId: mappedDeductCashId,
-        creditCashId: mappedCreditCashId,
-        costBasisPerUnit: row.costBasisPerUnit,
-        notes: row.notes,
-        isRecurring: row.isRecurring,
-        archiveId: mappedArchiveId,
-      };
-    });
-    if (mappedTransactions.length > 0) {
-      await client.query(
-        `INSERT INTO portfolio_position_transactions (
-          user_id, symbol, type, affects_holdings, tx_date, qty, avg_cost_per_unit, fee_flat_total, deduct_cash_id, credit_cash_id, cost_basis_per_unit, notes, is_recurring, archive_id
-        )
-         SELECT $1, upper(x.symbol), upper(x.type), coalesce(x."affectsHoldings", TRUE), (x."txDate")::date, x.qty, x."avgCostPerUnit", x."feeFlat",
-                (x."deductCashId")::uuid, (x."creditCashId")::uuid, x."costBasisPerUnit", x.notes, coalesce(x."isRecurring", FALSE), (x."archiveId")::uuid
-         FROM jsonb_to_recordset($2::jsonb) AS x(
-           symbol text, type text, "affectsHoldings" boolean, "txDate" text, qty float8, "avgCostPerUnit" float8, "feeFlat" float8, "deductCashId" text, "creditCashId" text, "costBasisPerUnit" float8, notes text, "isRecurring" boolean, "archiveId" text
-         )`,
-        [uid, JSON.stringify(mappedTransactions)],
-      );
-    }
-
-    if (normalized.netWorthHistory.length > 0) {
-      await client.query(
-        `INSERT INTO networth_history (user_id, date_utc, recorded_at_utc, source, total_cny, total_usd, quality_status, computed_at)
-         SELECT $1, (x.date)::date, x."recordedAtUtc"::timestamptz, 'imported', x."netWorthCny", x."netWorthUsd", 'full', NOW()
-         FROM jsonb_to_recordset($2::jsonb) AS x(date text, "recordedAtUtc" text, "netWorthCny" float8, "netWorthUsd" float8)`,
-        [uid, JSON.stringify(normalized.netWorthHistory)],
-      );
-    }
-
-    const scenarioIdMap = new Map();
-    const scenarioInsertRows = normalized.scenarioPlanning.scenarios.map((scenario) => {
-      const oldId = scenario.id || randomUUID();
-      const newId = randomUUID();
-      scenarioIdMap.set(oldId, newId);
-      return { id: newId, name: scenario.name, isActive: scenario.isActive };
-    });
-    if (scenarioInsertRows.length > 0) {
-      await client.query(
-        `INSERT INTO whatif_scenarios (id, user_id, name, is_active)
-         SELECT (x.id)::uuid, $1, x.name, x."isActive"
-         FROM jsonb_to_recordset($2::jsonb) AS x(id text, name text, "isActive" boolean)`,
-        [uid, JSON.stringify(scenarioInsertRows)],
-      );
-    }
-
-    const targetRows = [];
-    const purchaseRows = [];
-    const saleRows = [];
-    normalized.scenarioPlanning.scenarios.forEach((scenario, idx) => {
-      const oldId = scenario.id || Array.from(scenarioIdMap.keys())[idx];
-      const scenarioId = scenarioIdMap.get(oldId);
-      if (!scenarioId) return;
-      scenario.targetPrices.forEach((row) => targetRows.push({ scenarioId, ...row }));
-      scenario.hypotheticalPurchases.forEach((row) => purchaseRows.push({ scenarioId, ...row }));
-      scenario.hypotheticalSales.forEach((row) => saleRows.push({ scenarioId, ...row }));
-    });
-
-    if (targetRows.length > 0) {
-      await client.query(
-        `INSERT INTO whatif_target_prices (scenario_id, symbol, target_price, target_price_2, currency)
-         SELECT (x."scenarioId")::uuid, upper(x.symbol), x."targetPrice", x."targetPrice2", x.currency
-         FROM jsonb_to_recordset($1::jsonb) AS x("scenarioId" text, symbol text, "targetPrice" float8, "targetPrice2" float8, currency text)`,
-        [JSON.stringify(targetRows)],
-      );
-    }
-    if (purchaseRows.length > 0) {
-      await client.query(
-        `INSERT INTO whatif_hypothetical_purchases (scenario_id, symbol, qty, buy_price, currency, comment_text)
-         SELECT (x."scenarioId")::uuid, upper(x.symbol), x.qty, x."buyPrice", x.currency, x.comment
-         FROM jsonb_to_recordset($1::jsonb) AS x("scenarioId" text, symbol text, qty float8, "buyPrice" float8, currency text, comment text)`,
-        [JSON.stringify(purchaseRows)],
-      );
-    }
-    if (saleRows.length > 0) {
-      await client.query(
-        `INSERT INTO whatif_hypothetical_sales (scenario_id, symbol, qty, sell_price, fee_flat, currency, comment_text)
-         SELECT (x."scenarioId")::uuid, upper(x.symbol), x.qty, x."sellPrice", x."feeFlat", x.currency, x.comment
-         FROM jsonb_to_recordset($1::jsonb) AS x("scenarioId" text, symbol text, qty float8, "sellPrice" float8, "feeFlat" float8, currency text, comment text)`,
-        [JSON.stringify(saleRows)],
-      );
-    }
-  });
+  await replaceAllUserData(uid, buildReplaceAllRows(normalized));
 
   return {
     ok: true,

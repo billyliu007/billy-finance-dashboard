@@ -9,13 +9,7 @@ import {
   registerPasskey,
   removePasskey,
 } from '../../utils/passkeys.js';
-
-function formatTs(value, locale) {
-  if (value == null || value === '') return '—';
-  const d = new Date(value);
-  if (!Number.isFinite(d.getTime())) return '—';
-  return d.toLocaleString(locale);
-}
+import { formatTimestamp } from '../../utils/formatters.js';
 
 /** Settings → Passkeys: add a passkey to this account, list and remove existing ones. */
 export default function PasskeysCard() {
@@ -114,8 +108,8 @@ export default function PasskeysCard() {
                     {row.name}
                     {row.synced ? <span className="settingsBadge settingsBadgeActive passkeySyncedBadge">{t('passkeys.synced')}</span> : null}
                   </td>
-                  <td>{formatTs(row.createdAt, locale)}</td>
-                  <td>{formatTs(row.lastUsedAt, locale)}</td>
+                  <td>{formatTimestamp(row.createdAt, locale)}</td>
+                  <td>{formatTimestamp(row.lastUsedAt, locale)}</td>
                   <td>
                     {confirmRemoveId === row.id ? (
                       <span className="passkeyConfirm">

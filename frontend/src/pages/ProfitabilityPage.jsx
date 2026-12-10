@@ -16,15 +16,10 @@ import TradeHistoryTable from '../components/TradeHistoryTable.jsx';
 import { useLanguage } from '../contexts/LanguageContext.jsx';
 import useApiData from '../hooks/useApiData.js';
 import { startOfYearDateOnly, subtractMonthsDateOnly, todayDateOnly } from '../utils/dateOnly.js';
-import { formatCurrencyValue, formatMaybeHidden, formatMoney, formatPercent } from '../utils/formatters.js';
+import { formatMaybeHidden, formatMoney, formatPercent, formatValByCurrency } from '../utils/formatters.js';
 
 function formatTradingUsd(hideValues, v) {
   return formatMaybeHidden(hideValues, formatMoney, Number(v) || 0);
-}
-
-function formatValByCurrency(hideValues, v, currency) {
-  if (hideValues) return '—';
-  return formatCurrencyValue(Number(v) || 0, currency || 'USD');
 }
 
 function ActiveAttributionBar(props) {
