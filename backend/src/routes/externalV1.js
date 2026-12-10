@@ -21,10 +21,12 @@ import { getLiveFxRates } from '../services/marketDataService.js';
 import { resolveProfitabilityPayload, normalizeTradingSymbolParam } from '../services/profitabilityService.js';
 import { parseIncludeHistoricalSellsQuery } from '../lib/externalV1Query.js';
 import { createTradeService } from '../services/tradeService.js';
+import { createRecurringBuyService } from '../services/recurringBuyService.js';
 
 const router = Router();
 router.use(requireAuth);
 const trades = createTradeService();
+const recurringBuys = createRecurringBuyService();
 
 /**
  * Record a stock or crypto buy/sell. See docs/EXTERNAL_API_V1.md ("Record a trade").
@@ -34,6 +36,23 @@ router.post(
   asyncHandler(async (req, res) => {
     const result = await trades.recordTrade(req.auth.user.userId, req.body || {});
     return res.status(201).json(result);
+  }),
+);
+
+/**
+ * Recurring buys (one row per plan with running totals). See docs/EXTERNAL_API_V1.md.
+ */
+router.get(
+  '/me/recurring-buys',
+  asyncHandler(async (req, res) => {
+    res.json(await recurringBuys.list(req.auth.user.userId, { symbol: req.query?.symbol }));
+  }),
+);
+
+router.patch(
+  '/me/recurring-buys/:id',
+  asyncHandler(async (req, res) => {
+    res.json(await recurringBuys.setTotals(req.auth.user.userId, req.params.id, req.body || {}));
   }),
 );
 
