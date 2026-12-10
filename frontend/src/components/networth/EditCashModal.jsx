@@ -46,7 +46,7 @@ export default function EditCashModal({ open, cash, onClose, onSaved, existingCo
       setIsSaving(true);
       setError('');
       const nextList = existingComponents.map((c) =>
-        c.id === id ? { name: nameTrim, currency: cur, balance: bal } : { name: c.name, currency: c.currency, balance: c.balance }
+        c.id === id ? { id: c.id, name: nameTrim, currency: cur, balance: bal } : { id: c.id, name: c.name, currency: c.currency, balance: c.balance }
       );
       await putJson('/api/cash', { cashComponents: nextList });
       onSaved?.();

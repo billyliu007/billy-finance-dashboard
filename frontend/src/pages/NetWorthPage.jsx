@@ -40,7 +40,7 @@ function OverviewPanel({ hideValues, overview, isLoading, error, refresh, mutate
       setIsDeleting(true);
       const nextList = cashComponents
         .filter((c) => c.id !== cashToDelete.id)
-        .map((c) => ({ name: c.name, currency: c.currency, balance: c.balance }));
+        .map((c) => ({ id: c.id, name: c.name, currency: c.currency, balance: c.balance }));
       mutate?.((prev) => {
         const targetId = cashToDelete?.id;
         if (!prev?.netWorth?.overview || !targetId) return prev;
