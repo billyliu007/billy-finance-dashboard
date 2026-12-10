@@ -13,17 +13,10 @@ import {
 import { useEffect, useState } from 'react';
 import { formatBaseCurrency, formatLocalDateTime, formatMaybeHidden, formatPercent } from '../../utils/formatters.js';
 import { useLanguage } from '../../contexts/LanguageContext.jsx';
-import TrendLineChartWithMarkers, { formatTrendXAxisLabel } from '../charts/TrendLineChartWithMarkers.jsx';
+import TrendLineChartWithMarkers from '../charts/TrendLineChartWithMarkers.jsx';
+import { formatTrendXAxisLabel, formatTrendXAxisLabelCompact } from '../../utils/chartLabels.js';
 
 const NET_WORTH_X_KEY = 'dateTimeLabel';
-
-function formatTrendXAxisLabelCompact(rawValue) {
-  const full = formatTrendXAxisLabel(rawValue);
-  if (full.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(full)) {
-    return full.slice(5, 10);
-  }
-  return full;
-}
 
 function formatMonthXAxisLabel(rawValue) {
   const full = formatTrendXAxisLabel(rawValue);

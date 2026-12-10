@@ -2,14 +2,11 @@ import { useState } from 'react';
 import { patchJson, postJson } from '../../utils/api.js';
 import { sanitizeDecimalInput } from '../../utils/strings.js';
 import { useLanguage } from '../../contexts/LanguageContext.jsx';
+import { todayDateOnly } from '../../utils/dateOnly.js';
 
 const isStable = (code) => code === 'USDT' || code === 'USDC';
 const upper = (value) => String(value || '').trim().toUpperCase();
 const toInput = (value, digits) => Number(value).toFixed(digits).replace(/\.?0+$/, '');
-
-function todayIsoDate() {
-  return new Date().toISOString().slice(0, 10);
-}
 
 /** Add or edit one recurring buy row. Mount only while open; pass `transaction` to edit. */
 export default function RecurringBuyModal({ position, transaction = null, cashComponents, onClose, onSaved }) {
@@ -19,7 +16,7 @@ export default function RecurringBuyModal({ position, transaction = null, cashCo
   const oldInvested = transaction ? Number(transaction.qty) * Number(transaction.avgCostPerUnit) : 0;
 
   const [name, setName] = useState(transaction?.notes || '');
-  const [txDate, setTxDate] = useState(transaction?.txDate || todayIsoDate());
+  const [txDate, setTxDate] = useState(transaction?.txDate || todayDateOnly());
   const [invested, setInvested] = useState(transaction ? toInput(oldInvested, 6) : '');
   const [qty, setQty] = useState(transaction ? toInput(transaction.qty, 8) : '');
   const [cashId, setCashId] = useState('');

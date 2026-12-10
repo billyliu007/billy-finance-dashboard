@@ -2,20 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { postJson } from '../../utils/api.js';
 import { sanitizeDecimalInput } from '../../utils/strings.js';
 import { useLanguage } from '../../contexts/LanguageContext.jsx';
-
-function todayIsoDate() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function normalizeCashCurrency(code) {
-  const c = String(code || '').trim().toUpperCase();
-  if (c === 'USDT' || c === 'USDC') return 'USD';
-  return c;
-}
+import { todayDateOnly } from '../../utils/dateOnly.js';
+import { normalizeCashCurrency } from '../../utils/formatters.js';
 
 export default function RecordSaleModal({ open, position, cashComponents, onClose, onSaved }) {
   const { t } = useLanguage();
-  const [txDate, setTxDate] = useState(todayIsoDate());
+  const [txDate, setTxDate] = useState(todayDateOnly());
   const [qty, setQty] = useState('');
   const [sellPct, setSellPct] = useState(0);
   const [pricePerUnit, setPricePerUnit] = useState('');
@@ -28,7 +20,7 @@ export default function RecordSaleModal({ open, position, cashComponents, onClos
   useEffect(() => {
     if (!open) return;
     setError('');
-    setTxDate(todayIsoDate());
+    setTxDate(todayDateOnly());
     // Default to 0% (no prefilled qty). User can drag slider or type qty.
     setSellPct(0);
     setQty('');

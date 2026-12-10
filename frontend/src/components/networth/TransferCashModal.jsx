@@ -38,7 +38,7 @@ function shouldSendRateOverride(liveRate, amountNum, receiveNum) {
 
 export default function TransferCashModal({ open, onClose, onSaved, cashComponents = [] }) {
   const { t } = useLanguage();
-  const list = Array.isArray(cashComponents) ? cashComponents : [];
+  const list = useMemo(() => (Array.isArray(cashComponents) ? cashComponents : []), [cashComponents]);
   const positiveSources = useMemo(
     () => list.filter((c) => Number(c?.balance) > 0),
     [list],
