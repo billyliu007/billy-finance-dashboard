@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computePositionTxCashDelta, computePositionTxCashReverseDelta } from '../src/services/portfolioCashAdjustments.js';
+import { computePositionTxCashDelta, computePositionTxCashReverseDelta } from '../src/lib/portfolioCashAdjustments.js';
 
 test('computePositionTxCashDelta: BUY deducts gross + fee', () => {
   assert.equal(

@@ -1,7 +1,8 @@
 import { ApiError } from '../lib/ApiError.js';
 import { parseRecurringBuyInput, recurringBuyCashDelta } from '../lib/recurringBuy.js';
 import { getRecurringPlanById, listRecurringPlans } from '../repositories/exchangeRepository.js';
-import { createRecurringBuy, deletePosition, getPositionHolding, updateRecurringBuy } from '../repositories/portfolioRepository.js';
+import { deletePosition, getPositionHolding } from '../repositories/positionRepository.js';
+import { createRecurringBuy, updateRecurringBuy } from '../repositories/recurringBuyRepository.js';
 import { createTradeService } from './tradeService.js';
 
 /**

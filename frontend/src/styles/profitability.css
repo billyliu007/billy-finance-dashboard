@@ -1,0 +1,418 @@
+/* Trading Performance and Rebalance pages. */
+
+/* --- Profitability page --- */
+.profitabilitySection {
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  padding: 16px;
+  backdrop-filter: blur(10px);
+  min-width: 0;
+}
+
+.profitabilitySection + .profitabilitySection {
+  margin-top: 14px;
+}
+
+.profitabilitySectionTitle {
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: #f8fbff;
+  margin: 0 0 10px;
+  letter-spacing: 0.01em;
+}
+
+.profitabilitySectionDesc {
+  font-size: 0.86rem;
+  color: var(--text-dim);
+  margin: 0 0 12px;
+}
+
+.profitabilityRebalanceMode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 0 0 8px;
+}
+
+.profitabilityRebalanceMode .profitabilityLabel {
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.profitabilityRadioLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.profitabilityRadioLabel input {
+  margin: 0;
+}
+
+.profitabilityRebalanceHint {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.profitabilityCard {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-strong);
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.profitabilityCardLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  margin: 0;
+}
+
+.profitabilityCardValue {
+  display: block;
+  margin: 8px 0 2px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.profitabilityCardValue.pos {
+  color: #34d399;
+}
+
+.profitabilityCardValue.neg {
+  color: #f87171;
+}
+
+.profitabilityCardSub {
+  font-size: 0.78rem;
+}
+
+.profitabilityInfoWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.profitabilityInfoDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #94a3b8;
+  font-size: 0.72rem;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 0;
+}
+
+.profitabilityTooltip {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 220px;
+  max-width: min(320px, 70vw);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.97);
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  z-index: 20;
+}
+
+.profitabilityInfoWrap:hover .profitabilityTooltip,
+.profitabilityInfoWrap:focus-within .profitabilityTooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.profitabilityCardSub.pos {
+  color: #34d399;
+}
+
+.profitabilityCardSub.neg {
+  color: #f87171;
+}
+
+.profitabilityTableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.profitabilityTable {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.profitabilityTable th,
+.profitabilityTable td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.profitabilityTable th {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.profitabilityTable td {
+  color: #e2e8f0;
+}
+
+.profitabilityInput {
+  width: 84px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-strong);
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  box-sizing: border-box;
+}
+
+.profitabilityResetBtn {
+  margin-top: 4px;
+}
+
+.profitabilityLabel {
+  display: block;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.profitabilitySelect {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-strong);
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  min-width: 160px;
+  box-sizing: border-box;
+}
+
+.profitabilityControlRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.profitabilitySellDownRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+.profitabilitySellDownRow label {
+  display: grid;
+  gap: 4px;
+}
+
+.profitabilitySellDownResult {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+/* Rebalance page: weights table (slightly softer min-width vs generic profitability tables) */
+.profitabilityTable.rebalanceWeightsTable {
+  min-width: min(100%, 640px);
+}
+
+.rebalanceTargetWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rebalancePctSuffix {
+  color: #94a3b8;
+  font-size: 0.86rem;
+}
+
+.profitabilityTable td.pos {
+  color: #34d399;
+}
+
+.profitabilityTable td.neg {
+  color: #f87171;
+}
+
+.profitabilityChartArea {
+  width: 100%;
+  min-width: 0;
+}
+
+.profitabilityChartArea--lg {
+  height: 260px;
+}
+
+.profitabilityChartArea--md {
+  height: 220px;
+}
+
+.profitabilityChartArea--sm {
+  height: 200px;
+}
+
+.profitabilityTwoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Rebalance page — card rows (aligns with main “compact” breakpoint @ 980px) */
+@media (max-width: 980px) {
+  .rebalancePage .profitabilityRebalanceMode {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .rebalancePage .profitabilityRebalanceMode .profitabilityLabel {
+    width: auto;
+    margin-bottom: 0;
+  }
+
+  .rebalancePage .profitabilityRadioLabel {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 0;
+  }
+
+  .rebalancePage .rebalanceTableOuter {
+    overflow-x: visible;
+    border: none;
+    background: transparent;
+  }
+
+  .rebalancePage .profitabilityTable.rebalanceWeightsTable {
+    min-width: 0;
+    width: 100%;
+    display: block;
+  }
+
+  .rebalancePage .rebalanceWeightsTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .rebalancePage .rebalanceWeightsTable tbody {
+    display: block;
+  }
+
+  .rebalancePage .rebalanceWeightsTable tbody tr {
+    display: block;
+    margin-bottom: 12px;
+    padding: 4px 12px 2px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.55);
+  }
+
+  .rebalancePage .rebalanceWeightsTable td {
+    display: grid;
+    grid-template-columns: minmax(92px, 36%) 1fr;
+    align-items: center;
+    column-gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 0.86rem;
+    text-align: left;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .rebalancePage .rebalanceWeightsTable tbody tr td:last-child {
+    border-bottom: none;
+    padding-bottom: 8px;
+  }
+
+  .rebalancePage .rebalanceWeightsTable td::before {
+    content: attr(data-label);
+    color: #94a3b8;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .rebalancePage .rebalanceCellVal {
+    min-width: 0;
+  }
+
+  .rebalancePage .rebalanceTargetWrap {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .rebalancePage .rebalanceWeightInput {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    max-width: 160px;
+  }
+
+  .rebalancePage .profitabilitySellDownResult {
+    grid-template-columns: 1fr;
+  }
+
+  .rebalancePage .profitabilityResetBtn {
+    width: 100%;
+    margin-top: 8px;
+  }
+}
+
+.tableHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}

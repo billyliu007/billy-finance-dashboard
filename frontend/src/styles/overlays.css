@@ -1,0 +1,6 @@
+/* Overlay stacking fixes. */
+
+/* Keep the floating AI button from covering open dialogs. */
+body:has(.modalOverlay) .aiFab {
+  visibility: hidden;
+}
