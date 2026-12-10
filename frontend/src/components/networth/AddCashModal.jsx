@@ -48,7 +48,7 @@ export default function AddCashModal({ open, onClose, onSaved, existingComponent
     try {
       setIsSaving(true);
       setError('');
-      const nextList = [...existingComponents.map((c) => ({ name: c.name, currency: c.currency, balance: c.balance })), { name: nameTrim, currency: cur, balance: bal }];
+      const nextList = [...existingComponents.map((c) => ({ id: c.id, name: c.name, currency: c.currency, balance: c.balance })), { name: nameTrim, currency: cur, balance: bal }];
       await putJson('/api/cash', { cashComponents: nextList });
       onSaved?.();
       onClose?.();

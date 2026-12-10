@@ -67,7 +67,8 @@ router.put(
         if (!Number.isFinite(balance)) {
           throw new Error('Each cash component must have a valid balance (number).');
         }
-        return { name, currency, balance };
+        const id = typeof item?.id === 'string' && /^[0-9a-f-]{36}$/i.test(item.id) ? item.id : null;
+        return { id, name, currency, balance };
       });
       await replaceCashComponents(req.auth.user.userId, normalized);
       return res.status(200).json({ ok: true });
