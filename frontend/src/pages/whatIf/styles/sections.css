@@ -1,0 +1,112 @@
+/* Scenario planning: Section shells and add menus. */
+
+.whatIfSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* —— Hypothetical buy vs sell: distinct shells so sections are not visually identical —— */
+.whatIfSection.whatIfSection--hypoBuy {
+  padding: 18px 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  background: linear-gradient(160deg, rgba(13, 148, 136, 0.14) 0%, rgba(15, 23, 42, 0.42) 48%, rgba(15, 23, 42, 0.55) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(94, 234, 212, 0.07),
+    0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.whatIfSection.whatIfSection--hypoSell {
+  padding: 18px 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(251, 146, 60, 0.3);
+  background: linear-gradient(160deg, rgba(194, 65, 12, 0.16) 0%, rgba(15, 23, 42, 0.45) 48%, rgba(15, 23, 42, 0.58) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 186, 116, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.whatIfHypoSectionHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.whatIfHypoSectionHeadRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.whatIfHypoAddMenuWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.whatIfHypoAddMenuTrigger {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.whatIfHypoAddMenu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: rgba(15, 23, 42, 0.98);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.whatIfHypoAddMenuItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.whatIfHypoAddMenuItem:hover,
+.whatIfHypoAddMenuItem:focus-visible {
+  background: rgba(45, 212, 191, 0.14);
+  outline: none;
+}
+
+.whatIfHypoAddMenu--sell {
+  border-color: rgba(251, 146, 60, 0.42);
+  background: rgba(30, 18, 12, 0.98);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.whatIfHypoAddMenu--sell .whatIfHypoAddMenuItem:hover,
+.whatIfHypoAddMenu--sell .whatIfHypoAddMenuItem:focus-visible {
+  background: rgba(249, 115, 22, 0.16);
+}
+
+.whatIfHypoAddMenuTrigger--sell {
+  color: #fed7aa;
+  border-color: rgba(251, 146, 60, 0.45);
+  background: rgba(67, 20, 7, 0.45);
+}
+
+.whatIfHypoAddMenuTrigger--sell:hover,
+.whatIfHypoAddMenuTrigger--sell:focus-visible {
+  background: rgba(124, 45, 18, 0.55);
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   formatMaybeHidden,
   formatMoney,
@@ -13,6 +13,9 @@ import { deleteJson, fetchJson } from '../../utils/api.js';
 import RecordPurchaseModal from './RecordPurchaseModal.jsx';
 import RecurringBuyModal from './RecurringBuyModal.jsx';
 import RecordSaleModal from './RecordSaleModal.jsx';
+import DeleteTransactionDialog from './positions/DeleteTransactionDialog.jsx';
+import PositionMobileCard from './positions/PositionMobileCard.jsx';
+import PositionTransactionsPanel from './positions/PositionTransactionsPanel.jsx';
 import SalesHistoryDialog from './SalesHistoryDialog.jsx';
 
 const SMALL_ASSET_USD = 5;
@@ -348,289 +351,30 @@ export default function PortfolioPositionsTable({
     ) : null;
 
   const renderExpandedPanel = (item) => (
-    <div className="positionTxPanel positionTxPanel--mobile">
-      <section className="positionTxSection positionTxSection--base">
-        <div className="positionTxSectionHeader">
-          <strong>{t('portfolio.initialHolding')}</strong>
-        </div>
-        {(() => {
-          const baseQty = Number(item.baseQty ?? 0);
-          const baseAvg = Number(item.baseAvgCost ?? 0);
-          const baseCost = Number(item.baseCost ?? baseQty * baseAvg) || 0;
-          const price = Number(item.currentPrice ?? 0);
-          const marketValue = baseQty * price;
-          const pnl = marketValue - baseCost;
-          const pnlPct = baseCost === 0 ? 0 : (pnl / baseCost) * 100;
-          return (
-            <div className="positionTxCards">
-              <div className="positionTxCard">
-                <div className="positionTxCardGrid">
-                  <div>
-                    <span>{t('portfolio.quantity')}</span>
-                    <strong>{formatMaybeHidden(hideValues, formatQty, baseQty)}</strong>
-                  </div>
-                  <div>
-                    <span>{t('portfolio.avgCostPerUnit')}</span>
-                    <strong>{formatAvgCost(item, baseAvg)}</strong>
-                  </div>
-                  <div>
-                    <span>{t('portfolio.costBasis')}</span>
-                    <strong>{formatMaybeHidden(hideValues, formatMoney, baseCost)}</strong>
-                  </div>
-                  <div>
-                    <span>{t('portfolio.marketValue')}</span>
-                    <strong>{formatPrice(item, marketValue)}</strong>
-                  </div>
-                  <div>
-                    <span>{t('portfolio.unrealizedGainLoss')}</span>
-                    <strong className={pnl >= 0 ? 'pos' : 'neg'}>{formatMaybeHidden(hideValues, formatMoney, pnl)}</strong>
-                  </div>
-                  <div>
-                    <span>{t('portfolio.unrealizedReturn')}</span>
-                    <strong className={pnl >= 0 ? 'pos' : 'neg'}>{hideValues ? 'Hidden' : formatPercent(pnlPct)}</strong>
-                  </div>
-                </div>
-                <div className="positionTxCardActions">
-                  {onEditPosition && (
-                    <button
-                      type="button"
-                      className="headerIconBtn positionActionBtn"
-                      onClick={() =>
-                        onEditPosition({
-                          ...item,
-                          qty: Number(item.baseQty ?? 0),
-                          purchasePrice: Number(item.baseAvgCost ?? 0),
-                        })
-                      }
-                      aria-label={`${t('portfolio.edit')} ${item.name}`}
-                      title={t('portfolio.edit')}
-                    >
-                      ✎
-                    </button>
-                  )}
-                  {onDeletePosition && (
-                    <button
-                      type="button"
-                      className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                      onClick={() => onDeletePosition(item)}
-                      aria-label={`${t('portfolio.delete')} ${item.name}`}
-                      title={t('portfolio.delete')}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-      </section>
-
-      <section className="positionTxSection positionTxSection--purchases">
-        <div className="positionTxSectionHeader">
-          <strong>{t('portfolio.purchases')}</strong>
-          <span className="positionInlineActions">
-            <button
-              type="button"
-              className="headerIconBtn positionActionBtn"
-              onClick={() => setRecurringBuy({ position: item, transaction: null })}
-              aria-label={t('recurring.add')}
-              title={t('recurring.add')}
-            >
-              ↻
-            </button>
-            <button
-              type="button"
-              className="headerIconBtn positionActionBtn"
-              onClick={() => openRecordPurchase(item)}
-              aria-label="Add New Transaction"
-              title="Add New Transaction"
-            >
-              +
-            </button>
-          </span>
-        </div>
-        {txLoadingBySymbol.get(String(item.symbol || item.key).toUpperCase()) && <p>{t('app.loading')}</p>}
-        {txErrorBySymbol.get(String(item.symbol || item.key).toUpperCase()) && (
-          <p className="error">{txErrorBySymbol.get(String(item.symbol || item.key).toUpperCase())}</p>
-        )}
-        {!txLoadingBySymbol.get(String(item.symbol || item.key).toUpperCase()) && (
-          <div className="positionTxCards">
-            {(() => {
-              const { buys } = splitTxForItem(item);
-              return buys.length === 0 ? (
-              <p className="positionTxEmpty">{t('portfolio.noPurchasesYet')}</p>
-              ) : (
-              buys.map((tx) => {
-                const qty = Number(tx.qty) || 0;
-                const avgCost = Number(tx.avgCostPerUnit) || 0;
-                const cost = qty * avgCost;
-                const price = Number(item.currentPrice ?? 0);
-                const marketValue = qty * price;
-                const pnl = marketValue - cost;
-                const pnlPct = cost === 0 ? 0 : (pnl / cost) * 100;
-                return (
-                  <div key={tx.id} className="positionTxCard">
-                    <div className="positionTxCardTitleRow">
-                      <strong>
-                        {tx.txDate}
-                        {tx.isRecurring && <span className="recurringName">↻ {tx.notes}</span>}
-                      </strong>
-                      <span className="positionInlineActions">
-                      {renderRecurringEdit(item, tx)}
-                      <button
-                        type="button"
-                        className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                        onClick={() => requestDeleteTx(item.symbol || item.key, tx.id, tx.type, tx)}
-                        aria-label="Delete purchase"
-                        title="Delete"
-                      >
-                        ✕
-                      </button>
-                      </span>
-                    </div>
-                    <div className="positionTxCardGrid">
-                      <div>
-                        <span>{t('portfolio.quantity')}</span>
-                        <strong>{formatMaybeHidden(hideValues, formatQty, qty)}</strong>
-                      </div>
-                      <div>
-                        <span>{t('portfolio.avgCostPerUnit')}</span>
-                        <strong>{formatAvgCost(item, avgCost)}</strong>
-                      </div>
-                      <div>
-                        <span>{t('portfolio.costBasis')}</span>
-                        <strong>{formatMaybeHidden(hideValues, formatMoney, cost)}</strong>
-                      </div>
-                      <div>
-                        <span>{t('portfolio.marketValue')}</span>
-                        <strong>{formatPrice(item, marketValue)}</strong>
-                      </div>
-                      <div>
-                        <span>{t('portfolio.unrealizedGainLoss')}</span>
-                        <strong className={pnl >= 0 ? 'pos' : 'neg'}>{formatMaybeHidden(hideValues, formatMoney, pnl)}</strong>
-                      </div>
-                      <div>
-                        <span>{t('portfolio.unrealizedReturn')}</span>
-                        <strong className={pnl >= 0 ? 'pos' : 'neg'}>{hideValues ? 'Hidden' : formatPercent(pnlPct)}</strong>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-              );
-            })()}
-          </div>
-        )}
-      </section>
-
-      <section className="positionTxSection positionTxSection--sold">
-        <div className="positionTxSectionHeader">
-          <strong>
-            {t('portfolio.sold')}
-            {historyCountFor(item) > 0 && (
-              <span className="positionTxHint" title={t('portfolio.realizedPlIncludesImportedHistoryTitle')}>
-                + {t('portfolio.history')}
-              </span>
-            )}
-          </strong>
-          <button
-            type="button"
-            className="headerIconBtn positionActionBtn"
-            onClick={() => openSalesHistory(item)}
-            aria-label={t('portfolio.showSoldHistory')}
-            title={t('portfolio.showSoldHistory')}
-            style={{ marginLeft: 'auto' }}
-          >
-            <span className="positionTxIconWithBadge">
-              ☰
-              {historyCountFor(item) > 0 && <span className="positionTxBadge">{historyCountFor(item)}</span>}
-            </span>
-          </button>
-          <button
-            type="button"
-            className="headerIconBtn positionActionBtn"
-            onClick={() => openRecordSale(item)}
-            aria-label={t('portfolio.addSale')}
-            title={t('portfolio.addSale')}
-          >
-            +
-          </button>
-        </div>
-        {txLoadingBySymbol.get(String(item.symbol || item.key).toUpperCase()) && <p>{t('app.loading')}</p>}
-        {txErrorBySymbol.get(String(item.symbol || item.key).toUpperCase()) && (
-          <p className="error">{txErrorBySymbol.get(String(item.symbol || item.key).toUpperCase())}</p>
-        )}
-        {!txLoadingBySymbol.get(String(item.symbol || item.key).toUpperCase()) && (
-          <div className="positionTxCards">
-            {(() => {
-              const { sells } = splitTxForItem(item);
-              return sells.length === 0 ? (
-                <p className="positionTxEmpty">{t('portfolio.noSalesYet')}</p>
-              ) : (
-                sells.map((tx) => {
-                  const qty = Number(tx.qty) || 0;
-                  const sellPrice = Number(tx.avgCostPerUnit) || 0;
-                  const feeFlat = Number(tx.feeFlat) || 0;
-                  const proceeds = qty * sellPrice - feeFlat;
-                  const basisPerUnit = Number(tx.costBasisPerUnit) || 0;
-                  const costSold = qty * basisPerUnit;
-                  const realized = proceeds - costSold;
-                  const realizedPct = costSold === 0 ? 0 : (realized / costSold) * 100;
-                  return (
-                    <div key={tx.id} className="positionTxCard">
-                      <div className="positionTxCardTitleRow">
-                        <strong>{tx.txDate}</strong>
-                        <button
-                          type="button"
-                          className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                          onClick={() => requestDeleteTx(item.symbol || item.key, tx.id, tx.type, tx)}
-                          aria-label="Delete sale"
-                          title="Delete"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <div className="positionTxCardGrid">
-                        <div>
-                          <span>{t('portfolio.quantity')}</span>
-                          <strong>{formatMaybeHidden(hideValues, formatQty, qty)}</strong>
-                        </div>
-                        <div>
-                          <span>{t('modals.historyTableSellPrice')}</span>
-                          <strong>{formatAvgCost(item, sellPrice)}</strong>
-                        </div>
-                        <div>
-                          <span>{t('modals.historyTableCostPerUnit')}</span>
-                          <strong>{formatAvgCost(item, basisPerUnit)}</strong>
-                        </div>
-                        <div>
-                          <span>{t('modals.historyTableSaleAmount')}</span>
-                          <strong>{formatMaybeHidden(hideValues, formatMoney, proceeds)}</strong>
-                        </div>
-                        <div>
-                          <span>{t('modals.historyTableRealizedPl')}</span>
-                          <strong className={realized >= 0 ? 'pos' : 'neg'}>{formatMaybeHidden(hideValues, formatMoney, realized)}</strong>
-                        </div>
-                        <div>
-                          <span>{t('modals.historyTableRealizedReturn')}</span>
-                          <strong className={realized >= 0 ? 'pos' : 'neg'}>{hideValues ? 'Hidden' : formatPercent(realizedPct)}</strong>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              );
-            })()}
-          </div>
-        )}
-      </section>
-    </div>
+    <PositionTransactionsPanel
+      formatAvgCost={formatAvgCost}
+      formatPrice={formatPrice}
+      hideValues={hideValues}
+      historyCountFor={historyCountFor}
+      item={item}
+      onDeletePosition={onDeletePosition}
+      onEditPosition={onEditPosition}
+      openRecordPurchase={openRecordPurchase}
+      openRecordSale={openRecordSale}
+      openSalesHistory={openSalesHistory}
+      renderRecurringEdit={renderRecurringEdit}
+      requestDeleteTx={requestDeleteTx}
+      setRecurringBuy={setRecurringBuy}
+      splitTxForItem={splitTxForItem}
+      t={t}
+      txErrorBySymbol={txErrorBySymbol}
+      txLoadingBySymbol={txLoadingBySymbol}
+    />
   );
 
   const renderPositionRow = (item) => (
-    <>
-      <tr key={item.key}>
+    <Fragment key={item.key}>
+      <tr>
         <td data-label={t('portfolio.asset')}>
           <div className="positionAssetCell">
             <button
@@ -968,7 +712,7 @@ export default function PortfolioPositionsTable({
           </td>
         </tr>
       )}
-    </>
+    </Fragment>
   );
 
   return (
@@ -1062,55 +806,12 @@ export default function PortfolioPositionsTable({
       />
 
       {deleteTxConfirm && (
-        <div className="modalOverlay" role="presentation" onMouseDown={() => setDeleteTxConfirm(null)}>
-          <div className="modalCard" role="dialog" aria-modal="true" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="modalHeader">
-              <h2>{deleteTxConfirm?.txType === 'SELL' ? 'Delete sale?' : 'Delete purchase?'}</h2>
-              <button type="button" className="modalCloseBtn" onClick={() => setDeleteTxConfirm(null)}>
-                Close
-              </button>
-            </div>
-            <div className="modalBody">
-              <p className="modalHint">This cannot be undone.</p>
-              <label className="modalLabelInlineCheck portfolioDeleteTxCashToggle">
-                <input
-                  type="checkbox"
-                  checked={Boolean(deleteTxConfirm.adjustCash)}
-                  disabled={!deleteTxConfirm.hasCashLink}
-                  onChange={(e) =>
-                    setDeleteTxConfirm((prev) => (prev ? { ...prev, adjustCash: e.target.checked } : prev))
-                  }
-                />
-                <span>Adjust cash account (reverse original deduction/credit)</span>
-              </label>
-              {!deleteTxConfirm.hasCashLink ? (
-                <p className="modalHint">
-                  {deleteTxConfirm.isRecurring
-                    ? t('recurring.deleteHint')
-                    : 'Legacy transaction: no linked cash account. Cash won’t be adjusted.'}
-                </p>
-              ) : null}
-            </div>
-            <div className="modalFooter">
-              <button type="button" className="modalBtn secondary" onClick={() => setDeleteTxConfirm(null)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="modalBtn danger"
-                onClick={async () => {
-                  const sym = deleteTxConfirm.symbol;
-                  const id = deleteTxConfirm.txId;
-                  const adjustCash = Boolean(deleteTxConfirm.adjustCash);
-                  setDeleteTxConfirm(null);
-                  await handleDeleteTxConfirmed(sym, id, adjustCash);
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
+        <DeleteTransactionDialog
+          deleteTxConfirm={deleteTxConfirm}
+          handleDeleteTxConfirmed={handleDeleteTxConfirmed}
+          setDeleteTxConfirm={setDeleteTxConfirm}
+          t={t}
+        />
       )}
 
       <article className="tableCard portfolioMobileDetailsCard">
@@ -1150,76 +851,19 @@ export default function PortfolioPositionsTable({
                 </header>
                 <div className="positionClassCards">
                   {classRows.map((item) => (
-                    <section key={`mobile-${item.key}`} className="positionDetailCard">
-                      <header>
-                        <div className="positionNameCol">
-                          <div className="positionMobileTitleRow">
-                            <button
-                              type="button"
-                              className="headerIconBtn positionExpandBtn"
-                              onClick={() => toggleExpanded(item)}
-                              aria-label="Toggle purchases"
-                              title={expanded.has(String(item.symbol || item.key).toUpperCase()) ? 'Hide purchases' : 'Show purchases'}
-                            >
-                              {expanded.has(String(item.symbol || item.key).toUpperCase()) ? '▾' : '▸'}
-                            </button>
-                          <h3>{item.name}</h3>
-                          </div>
-                          <span className="positionMarketMeta">
-                            {item.currency || 'USD'} · Mkt {formatPrice(item, item.currentPrice)}
-                          </span>
-                        </div>
-                        <div className={`positionPnlDock ${item.pnl >= 0 ? 'pos' : 'neg'}`}>
-                          <strong>{formatMaybeHidden(hideValues, formatMoney, item.pnl)}</strong>
-                          <span>{formatMaybeHidden(hideValues, formatPercent, item.pnlPct)}</span>
-                        </div>
-                      </header>
-                      <div className="positionQuickGrid">
-                        <div className="positionQuickItem">
-                          <span>{t('portfolio.marketValue')}</span>
-                          <strong>{formatPrice(item, item.currentValue)}</strong>
-                        </div>
-                        <div className="positionQuickItem">
-                          <span>{t('portfolio.costBasis')}</span>
-                          <strong>{formatMaybeHidden(hideValues, formatMoney, item.totalPurchaseCost)}</strong>
-                        </div>
-                        <div className="positionQuickItem">
-                          <span>{t('portfolio.quantity')}</span>
-                          <strong>{formatMaybeHidden(hideValues, formatQty, item.qty)}</strong>
-                        </div>
-                        <div className="positionQuickItem">
-                          <span>{t('portfolio.avgCostPerUnit')}</span>
-                          <strong>{formatAvgCost(item, item.purchasePrice)}</strong>
-                        </div>
-                      </div>
-                      <dl className="positionMetaList">
-                        <div className="positionMetaRowWithActions">
-                          <div>
-                            <dt>{t('portfolio.portfolioWeight')}</dt>
-                            <dd>{formatPercentUnsigned(item.weightPct)}</dd>
-                          </div>
-                          {onDeletePosition && (
-                            <div className="positionCardActionIcons">
-                              {renderArchiveBtn(item)}
-                              <button
-                                type="button"
-                                className="headerIconBtn positionActionBtn positionActionBtnDanger"
-                                onClick={() => onDeletePosition(item)}
-                                aria-label={`Delete ${item.name}`}
-                                title="Delete"
-                              >
-                                ✕
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </dl>
-                      {expanded.has(String(item.symbol || item.key).toUpperCase()) && (
-                        <div className="positionCardExpandedWrap">
-                          {renderExpandedPanel(item)}
-                        </div>
-                      )}
-                    </section>
+                    <PositionMobileCard
+                      key={`mobile-${item.key}`}
+                      expanded={expanded}
+                      formatAvgCost={formatAvgCost}
+                      formatPrice={formatPrice}
+                      hideValues={hideValues}
+                      item={item}
+                      onDeletePosition={onDeletePosition}
+                      renderArchiveBtn={renderArchiveBtn}
+                      renderExpandedPanel={renderExpandedPanel}
+                      t={t}
+                      toggleExpanded={toggleExpanded}
+                    />
                   ))}
                 </div>
               </section>
