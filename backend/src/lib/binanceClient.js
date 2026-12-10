@@ -22,7 +22,13 @@ export function signQuery(queryString, secret) {
   return createHmac('sha256', secret).update(queryString).digest('hex');
 }
 
-function mapError(status, body) {
+function headerNumber(headers, name) {
+  const raw = typeof headers?.get === 'function' ? headers.get(name) : null;
+  const n = Number(raw);
+  return raw != null && raw !== '' && Number.isFinite(n) ? n : null;
+}
+
+export function mapError(status, body, headers = null) {
   const code = Number(body?.code);
   const msg = String(body?.msg || '').slice(0, 200);
   if (status === 451 || /restricted location/i.test(msg)) {
@@ -38,8 +44,21 @@ function mapError(status, body) {
     return new ExchangeError('Binance rejected the request time. Try again.', 'clock_skew', 502);
   }
   if (code === -1121) return new ExchangeError('Invalid symbol.', 'invalid_symbol');
-  if (status === 429 || status === 418) {
-    return new ExchangeError('Binance rate limit reached. Try again in a minute.', 'rate_limited', 503);
+  if (status === 418 || status === 429) {
+    // Binance counts limits per IP address, and this server's outbound IP may be shared with other apps.
+    // 418 means the IP is temporarily banned for repeated 429s (2 minutes up to 3 days).
+    const retryAfterSec = headerNumber(headers, 'retry-after');
+    const wait = retryAfterSec == null
+      ? ''
+      : retryAfterSec >= 3600
+        ? ` Binance says to wait about ${Math.ceil(retryAfterSec / 3600)} h.`
+        : ` Binance says to wait about ${Math.max(1, Math.ceil(retryAfterSec / 60))} min.`;
+    const error = status === 418
+      ? new ExchangeError(`Binance has temporarily blocked this server's IP address for too many requests.${wait}`, 'ip_banned', 503)
+      : new ExchangeError(`Binance rate limit reached for this server's IP address.${wait || ' Try again in a minute.'}`, 'rate_limited', 503);
+    error.retryAfterSec = retryAfterSec;
+    error.usedWeight1m = headerNumber(headers, 'x-mbx-used-weight-1m');
+    return error;
   }
   return new ExchangeError(`Binance error${msg ? `: ${msg}` : ` (HTTP ${status})`}.`, 'exchange_error', 502);
 }
@@ -87,7 +106,16 @@ export function createBinanceClient({
     } catch {
       body = null;
     }
-    if (!response.ok) throw mapError(response.status, body);
+    if (!response.ok) {
+      const error = mapError(response.status, body, response.headers);
+      if (error.code === 'rate_limited' || error.code === 'ip_banned') {
+        // No query string: it holds the signature. Used weight shows how much of this IP's budget was spent.
+        console.warn(
+          `[binance] ${path} -> HTTP ${response.status} retry-after=${error.retryAfterSec ?? '-'}s used-weight-1m=${error.usedWeight1m ?? '-'}`,
+        );
+      }
+      throw error;
+    }
     return body;
   }
 

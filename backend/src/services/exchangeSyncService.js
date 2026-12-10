@@ -97,7 +97,8 @@ export async function fetchBinanceTrades(client, { sinceMs, nowMs, positionSymbo
       return groupBinanceSpotFills(fills.filter((f) => Number(f.time) >= sinceMs), pair);
     } catch (error) {
       if (error?.code === 'invalid_symbol') return [];
-      if (error?.code === 'invalid_key' || error?.code === 'restricted_location') throw error;
+      // Stop on errors every other pair would hit too; more requests while rate limited extend a ban.
+      if (['invalid_key', 'restricted_location', 'rate_limited', 'ip_banned'].includes(error?.code)) throw error;
       warnings.push(`${pair.symbol}: ${error?.message || 'failed'}`);
       return [];
     }

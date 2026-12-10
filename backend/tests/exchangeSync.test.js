@@ -424,3 +424,39 @@ test('a linked plan updates its own recurring buy without asking again', async (
   await svc.applyPlan(USER, 'p-1', {});
   assert.equal(updates[0].transactionId, 'r-1');
 });
+
+test('rate limits say whether the IP is banned and pass on Retry-After and used weight', async () => {
+  const headers = (h) => ({ get: (name) => h[name.toLowerCase()] ?? null });
+  const replies = [
+    { ok: false, status: 418, headers: headers({ 'retry-after': '7200', 'x-mbx-used-weight-1m': '6120' }), json: async () => ({ code: -1003, msg: 'Way too many requests' }) },
+    { ok: false, status: 429, headers: headers({ 'retry-after': '30' }), json: async () => ({ code: -1003, msg: 'Too many requests' }) },
+    { ok: false, status: 429, json: async () => ({}) },
+  ];
+  const client = createBinanceClient({ apiKey: 'KEY', apiSecret: 'SECRET', fetchImpl: async () => replies.shift() });
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    await assert.rejects(client.getBalances(), (e) => e.code === 'ip_banned' && e.retryAfterSec === 7200 && e.usedWeight1m === 6120 && /about 2 h/.test(e.message));
+    await assert.rejects(client.getBalances(), (e) => e.code === 'rate_limited' && /about 1 min/.test(e.message));
+    await assert.rejects(client.getBalances(), (e) => e.code === 'rate_limited' && e.retryAfterSec === null && /Try again in a minute/.test(e.message));
+  } finally {
+    console.warn = warn;
+  }
+});
+
+test('fetchBinanceTrades stops checking pairs once Binance rate limits the server', async () => {
+  let tradeCalls = 0;
+  const client = {
+    getBalances: async () => [{ asset: 'BTC', free: '1', locked: '0' }, { asset: 'ETH', free: '1', locked: '0' }, { asset: 'SOL', free: '1', locked: '0' }],
+    getMyTrades: async () => {
+      tradeCalls += 1;
+      const e = new Error('Binance rate limit reached.');
+      e.code = 'rate_limited';
+      throw e;
+    },
+    getConvertTrades: async () => [],
+    getAutoInvestHistory: async () => [],
+  };
+  await assert.rejects(fetchBinanceTrades(client, { sinceMs: 0, nowMs: 1, positionSymbols: [] }), (e) => e.code === 'rate_limited');
+  assert.ok(tradeCalls <= 4, `expected at most one request per worker, got ${tradeCalls}`);
+});
