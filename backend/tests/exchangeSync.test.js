@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { assertReadOnlyBinanceKey, createBinanceClient, signQuery } from '../src/lib/binanceClient.js';
+import { ExchangeError, assertReadOnlyBinanceKey, createBinanceClient, signQuery } from '../src/lib/binanceClient.js';
 import {
   groupBinanceSpotFills,
   normalizeBinanceAutoInvestPlans,
@@ -13,7 +13,7 @@ import {
   suggestTradeInput,
 } from '../src/lib/exchangeTrades.js';
 import { decryptSecret, encryptSecret } from '../src/lib/secretBox.js';
-import { candidateBaseAssets, createExchangeSyncService, fetchBinanceTrades } from '../src/services/exchangeSyncService.js';
+import { candidateBaseAssets, createExchangeBackoff, createExchangeSyncService, fetchBinanceTrades } from '../src/services/exchangeSyncService.js';
 
 const NOW = Date.parse('2026-11-28T08:00:00Z');
 const USER = 'user-1';
@@ -459,4 +459,61 @@ test('fetchBinanceTrades stops checking pairs once Binance rate limits the serve
   };
   await assert.rejects(fetchBinanceTrades(client, { sinceMs: 0, nowMs: 1, positionSymbols: [] }), (e) => e.code === 'rate_limited');
   assert.ok(tradeCalls <= 4, `expected at most one request per worker, got ${tradeCalls}`);
+});
+
+test('after a rate limit, checks wait for Retry-After without calling Binance, then resume', async () => {
+  const repo = fakeRepo();
+  repo.conns.push({ exchange: 'binance', apiKeyEnc: 'enc:k', apiSecretEnc: 'enc:s' });
+  let balanceCalls = 0;
+  let limited = true;
+  const client = {
+    getBalances: async () => {
+      balanceCalls += 1;
+      if (limited) {
+        const e = new ExchangeError('Binance has temporarily blocked this server\'s IP address.', 'ip_banned', 503);
+        e.retryAfterSec = 600;
+        throw e;
+      }
+      return [];
+    },
+    getMyTrades: async () => [],
+    getConvertTrades: async () => [],
+    getAutoInvestHistory: async () => [],
+  };
+  let clock = NOW;
+  const svc = createExchangeSyncService({
+    repo,
+    finance: { listPortfolioPositions: async () => [] },
+    makeBinanceClient: () => client,
+    decrypt: unwrap,
+    now: () => clock,
+    backoff: createExchangeBackoff(),
+  });
+
+  const first = await svc.sync(USER);
+  assert.equal(first.results[0].code, 'ip_banned');
+  assert.equal(balanceCalls, 1);
+
+  clock += 5 * 60e3; // 5 of the 10 minutes later, even a forced check does not call Binance
+  const waiting = await svc.sync(USER, { force: true });
+  assert.equal(waiting.results[0].code, 'backoff');
+  assert.match(waiting.results[0].error, /about 5 min/);
+  assert.equal(balanceCalls, 1);
+
+  clock += 6 * 60e3;
+  limited = false;
+  const resumed = await svc.sync(USER);
+  assert.equal(resumed.results[0].error, undefined);
+  assert.equal(balanceCalls, 2);
+});
+
+test('backoff without Retry-After waits 1 min for 429 and 5 min for a 418 ban; other errors do not wait', () => {
+  const b = createExchangeBackoff();
+  b.record('binance', { code: 'invalid_key' }, 0);
+  assert.equal(b.retryAt('binance', 0), null);
+  b.record('binance', { code: 'rate_limited', retryAfterSec: null }, 0);
+  assert.equal(b.retryAt('binance', 0), 60e3);
+  b.record('binance', { code: 'ip_banned' }, 0);
+  assert.equal(b.retryAt('binance', 0), 300e3);
+  assert.equal(b.retryAt('binance', 300e3), null);
 });

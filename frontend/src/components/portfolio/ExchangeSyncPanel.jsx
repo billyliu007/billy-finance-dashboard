@@ -13,6 +13,21 @@ const fmtPrice = (n) => Number(n || 0).toLocaleString('en-US', { maximumFraction
 const fmtMoney = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Local calendar date (YYYY-MM-DD) of an ISO timestamp, in the viewer's time zone. */
+/** "5 minutes ago" in the user's language, or null if never. */
+function relativeAgo(ms, locale, nowMs = Date.now()) {
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  const sec = Math.max(0, Math.round((nowMs - ms) / 1000));
+  const [value, unit] = sec < 60 ? [-sec, 'second']
+    : sec < 3600 ? [-Math.round(sec / 60), 'minute']
+      : sec < 86400 ? [-Math.round(sec / 3600), 'hour']
+        : [-Math.round(sec / 86400), 'day'];
+  try {
+    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(value, unit);
+  } catch {
+    return null;
+  }
+}
+
 function localDate(iso) {
   const d = new Date(iso);
   return Number.isFinite(d.getTime()) ? d.toLocaleDateString('en-CA') : '';
@@ -352,6 +367,8 @@ export default function ExchangeSyncPanel({ cashComponents, onRecorded }) {
   const [data, setData] = useState(null);
   const [days, setDays] = useState(7);
   const [checking, setChecking] = useState(false);
+  // Only a check the user asked for shows its failure as an error; automatic ones fail quietly.
+  const [lastCheckForced, setLastCheckForced] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [reviewOpen, setReviewOpen] = useState(() => searchParams.get('review') === 'exchange');
   const [showResolved, setShowResolved] = useState(null); // null = auto (open when nothing is pending)
@@ -364,6 +381,7 @@ export default function ExchangeSyncPanel({ cashComponents, onRecorded }) {
     try {
       const result = await postJson('/api/exchange/sync', { days: windowDays, force });
       setData(result);
+      setLastCheckForced(force);
       const failed = (result?.sync || []).find((r) => r.error);
       if (force && failed) showToast(failed.error, { variant: 'error' });
     } catch (error) {
@@ -413,7 +431,10 @@ export default function ExchangeSyncPanel({ cashComponents, onRecorded }) {
   const attention = pending.length + pendingPlans.length;
   const resolved = data.resolved || [];
   const counts = data.counts || {};
-  const syncError = (data.sync || []).find((r) => r.error);
+  const syncFailure = (data.sync || []).find((r) => r.error);
+  const syncError = lastCheckForced ? syncFailure : null;
+  const lastSyncedMs = Math.max(0, ...(data.connections || []).map((c) => Date.parse(c.lastSyncedAt) || 0));
+  const staleAgo = syncFailure && !syncError ? relativeAgo(lastSyncedMs, locale) : null;
   const resolvedOpen = showResolved ?? attention === 0;
 
   async function act(trade, action) {
@@ -463,7 +484,9 @@ export default function ExchangeSyncPanel({ cashComponents, onRecorded }) {
               ].filter(Boolean).join(' · ')
               : syncError
                 ? t('exchange.bannerError', { message: syncError.error })
-                : t('exchange.bannerCaughtUp', { days: data.days, recorded: (counts.matched || 0) + (counts.added || 0) })}
+                : syncFailure
+                  ? (staleAgo ? t('exchange.bannerStale', { time: staleAgo }) : t('exchange.bannerStaleNever'))
+                  : t('exchange.bannerCaughtUp', { days: data.days, recorded: (counts.matched || 0) + (counts.added || 0) })}
           </span>
           <span className="positionInlineActions">
             <button

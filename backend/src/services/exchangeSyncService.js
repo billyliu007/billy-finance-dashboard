@@ -34,6 +34,39 @@ const SYNC_COOLDOWN_MS = 10 * 60 * 1000;
 const MAX_PAIRS = 40;
 const CONCURRENCY = 4;
 const FILLS_LIMIT = 1000;
+// Waits when Binance sends no Retry-After: 429 usually clears within a minute, a 418 ban lasts longer.
+const DEFAULT_BACKOFF_MS = { rate_limited: 60 * 1000, ip_banned: 5 * 60 * 1000 };
+const BACKOFF_CODES = Object.keys(DEFAULT_BACKOFF_MS);
+
+/**
+ * When to next call each exchange. Binance limits and bans by IP address, and every user's check
+ * leaves from this server's IP, so the wait applies to the whole process, not one user.
+ */
+export function createExchangeBackoff() {
+  const until = new Map();
+  return {
+    /** Epoch ms before which the exchange should not be called, or null. */
+    retryAt(exchange, nowMs) {
+      const t = until.get(exchange);
+      return t && t > nowMs ? t : null;
+    },
+    record(exchange, error, nowMs) {
+      if (!BACKOFF_CODES.includes(error?.code)) return;
+      const waitMs = Number.isFinite(error.retryAfterSec) && error.retryAfterSec > 0
+        ? error.retryAfterSec * 1000
+        : DEFAULT_BACKOFF_MS[error.code];
+      until.set(exchange, Math.max(until.get(exchange) || 0, nowMs + waitMs));
+    },
+  };
+}
+
+const sharedBackoff = createExchangeBackoff();
+
+function waitMessage(retryAtMs, nowMs) {
+  const min = Math.max(1, Math.ceil((retryAtMs - nowMs) / 60000));
+  const wait = min >= 90 ? `about ${Math.round(min / 60)} h` : `about ${min} min`;
+  return `Binance is limiting requests from this server. Try again in ${wait}.`;
+}
 
 export function clampDays(value, fallback = 7) {
   const n = Number.parseInt(String(value ?? ''), 10);
@@ -170,6 +203,7 @@ export function createExchangeSyncService({
   makeBinanceClient = createBinanceClient,
   trades: tradeService = createTradeService(),
   now = () => Date.now(),
+  backoff = sharedBackoff,
   encrypt = encryptSecret,
   decrypt = decryptSecret,
 } = {}) {
@@ -224,7 +258,8 @@ export function createExchangeSyncService({
 
   /**
    * Fetch recent trades from every connected exchange. Skips an exchange checked in the last
-   * 10 minutes unless force is set.
+   * 10 minutes unless force is set. While the exchange has asked this server to back off, it is
+   * not called at all (even when forced): more requests during a ban make the ban longer.
    */
   async function sync(userId, { days = 7, force = false } = {}) {
     const nowMs = now();
@@ -235,6 +270,17 @@ export function createExchangeSyncService({
       const fresh = conn.lastSyncedAt && nowMs - Date.parse(conn.lastSyncedAt) < SYNC_COOLDOWN_MS && !conn.lastError;
       if (fresh && !force) {
         results.push({ exchange: conn.exchange, skipped: true });
+        continue;
+      }
+      const retryAt = backoff.retryAt(conn.exchange, nowMs);
+      if (retryAt) {
+        results.push({
+          exchange: conn.exchange,
+          skipped: true,
+          error: waitMessage(retryAt, nowMs),
+          code: 'backoff',
+          retryAt: new Date(retryAt).toISOString(),
+        });
         continue;
       }
       try {
@@ -255,6 +301,7 @@ export function createExchangeSyncService({
         await repo.markExchangeConnectionSynced(userId, conn.exchange, { details: { warnings, autoInvestPlans } });
         results.push({ exchange: conn.exchange, fetched: trades.length, inserted, warnings });
       } catch (error) {
+        backoff.record(conn.exchange, error, nowMs);
         const message = error instanceof ExchangeError ? error.message : 'Could not check this exchange.';
         await repo.markExchangeConnectionSynced(userId, conn.exchange, { error: message });
         results.push({ exchange: conn.exchange, error: message, code: error?.code || null });
