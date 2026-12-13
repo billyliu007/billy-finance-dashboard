@@ -1,27 +1,152 @@
 :root {
-  font-family: 'IBM Plex Sans', 'Avenir Next', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  /*
+   * Apple-style design tokens (light by default, dark follows the system setting).
+   * Semantic names follow Apple's system colors (label, separator, systemGroupedBackground…);
+   * hex values come from the apple-design skill's stylesheet, contrast-checked to 4.5:1 for text.
+   */
+  color-scheme: light dark;
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Backgrounds */
+  --bg: #ffffff;
+  --bg-grouped: #f2f2f7;
+  --bg-cell: #ffffff;
+  --bg-cell-2: #f2f2f7;
+  --bg-elevated: #ffffff;
+
+  /* Text */
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.73);
+  --label-3: rgba(60, 60, 67, 0.45);
+  --separator: rgba(60, 60, 67, 0.2);
+  --separator-strong: rgba(60, 60, 67, 0.36);
+
+  /* Fills */
+  --fill: rgba(120, 120, 128, 0.2);
+  --fill-2: rgba(120, 120, 128, 0.12);
+  --fill-3: rgba(118, 118, 128, 0.07);
+
+  /* System colors */
+  --accent: #007aff;
+  --accent-fill: #0071ec;
+  --accent-text: #0062ce;
+  --accent-tint: rgba(0, 122, 255, 0.1);
+  --on-accent: #ffffff;
+  --green: #34c759;
+  --green-text: #1f7a36;
+  --green-tint: rgba(52, 199, 89, 0.14);
+  --red: #ff3b30;
+  --red-text: #c4000f;
+  --red-tint: rgba(255, 59, 48, 0.1);
+  --orange: #ff9500;
+  --orange-text: #a33c00;
+  --orange-tint: rgba(255, 149, 0, 0.14);
+  --indigo: #5856d6;
+
+  /* Materials */
+  --glass-bg: rgba(250, 250, 252, 0.72);
+  --glass-border: rgba(60, 60, 67, 0.12);
+  --scrim: rgba(0, 0, 0, 0.32);
+  --shadow-color: rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+
+  /* Shape and spacing (skill suggestions) */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --sidebar-width: 248px;
+  --tabbar-height: 64px;
+
+  /* Chart series (fixed order; validated with the dataviz palette checks on #ffffff) */
+  --series-1: #007aff;
+  --series-2: #ff9500;
+  --series-3: #af52de;
+  --series-4: #24a35a;
+  --series-5: #30b0c7;
+  --series-6: #ff2d55;
+  --series-7: #5856d6;
+  --series-8: #c99700;
+
+  /* Legacy names, mapped onto the tokens above */
+  --bg-0: var(--bg-grouped);
+  --bg-1: var(--bg-cell);
+  --bg-2: var(--bg-cell-2);
+  --panel: var(--bg-cell);
+  --panel-strong: var(--bg-elevated);
+  --line: var(--separator);
+  --line-soft: var(--separator);
+  --text: var(--label);
+  --text-dim: var(--label-2);
+  --accent-2: var(--accent);
+  --good: var(--green-text);
+  --bad: var(--red-text);
+
+  font-family: var(--font);
   line-height: 1.45;
   font-weight: 400;
-  color: #dbe7ff;
-  background-color: #040917;
+  color: var(--label);
+  background-color: var(--bg-grouped);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
 
-  --bg-0: #040917;
-  --bg-1: #0a1224;
-  --bg-2: #101b31;
-  --panel: rgba(10, 18, 36, 0.78);
-  --panel-strong: rgba(12, 22, 42, 0.92);
-  --line: rgba(148, 163, 184, 0.22);
-  --line-soft: rgba(148, 163, 184, 0.14);
-  --text: #e6efff;
-  --text-dim: #99a8c4;
-  --accent: #5eead4;
-  --accent-2: #38bdf8;
-  --good: #34d399;
-  --bad: #fb7185;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --bg-grouped: #000000;
+    --bg-cell: #1c1c1e;
+    --bg-cell-2: #2c2c2e;
+    --bg-elevated: #2c2c2e;
+
+    --label: #ffffff;
+    --label-2: rgba(235, 235, 245, 0.64);
+    --label-3: rgba(235, 235, 245, 0.38);
+    --separator: rgba(84, 84, 88, 0.55);
+    --separator-strong: rgba(120, 120, 128, 0.6);
+
+    --fill: rgba(120, 120, 128, 0.36);
+    --fill-2: rgba(120, 120, 128, 0.24);
+    --fill-3: rgba(118, 118, 128, 0.14);
+
+    --accent: #0a84ff;
+    --accent-fill: #0974df;
+    --accent-text: #4aa3ff;
+    --accent-tint: rgba(10, 132, 255, 0.2);
+    --green: #30d158;
+    --green-text: #30d158;
+    --green-tint: rgba(48, 209, 88, 0.18);
+    --red: #ff453a;
+    --red-text: #ff6961;
+    --red-tint: rgba(255, 69, 58, 0.18);
+    --orange: #ff9f0a;
+    --orange-text: #ffb340;
+    --orange-tint: rgba(255, 159, 10, 0.18);
+    --indigo: #5e5ce6;
+
+    --series-1: #0a84ff;
+    --series-2: #d97f08;
+    --series-3: #bf5af2;
+    --series-4: #28b04c;
+    --series-5: #2fa3bb;
+    --series-6: #ff375f;
+    --series-7: #7d7aff;
+    --series-8: #b39000;
+
+    --glass-bg: rgba(30, 30, 32, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --scrim: rgba(0, 0, 0, 0.55);
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --shadow-card: none;
+    --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  }
 }
 
 * {
@@ -32,11 +157,30 @@ body {
   margin: 0;
   min-height: 100vh;
   overflow-x: hidden;
-  background:
-    radial-gradient(900px 420px at 92% -12%, rgba(56, 189, 248, 0.22), transparent 66%),
-    radial-gradient(760px 360px at -8% 116%, rgba(94, 234, 212, 0.16), transparent 70%),
-    linear-gradient(165deg, #02050f 0%, #050b1b 42%, #050a18 100%);
-  color: var(--text);
+  background: var(--bg-grouped);
+  color: var(--label);
+}
+
+td,
+th,
+.kpiValue,
+.miniKpi h3 {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Toasts (mutation / delete errors) */
@@ -61,7 +205,7 @@ body {
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--panel-strong);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-pop);
   animation: toastIn 0.22s ease-out;
 }
 
@@ -77,15 +221,15 @@ body {
 }
 
 .toast-error {
-  border-color: rgba(251, 113, 133, 0.45);
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
 }
 
 .toast-success {
-  border-color: rgba(52, 211, 153, 0.45);
+  border-color: color-mix(in srgb, var(--green) 45%, transparent);
 }
 
 .toast-info {
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .toastMessage {
@@ -110,5 +254,5 @@ body {
 
 .toastDismiss:hover {
   color: var(--text);
-  background: rgba(148, 163, 184, 0.12);
+  background: var(--fill-2);
 }

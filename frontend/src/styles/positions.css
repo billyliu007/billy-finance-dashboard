@@ -23,9 +23,9 @@
   min-width: 160px;
   padding: 6px;
   border-radius: 12px;
-  border: 1px solid var(--line-soft);
-  background: rgba(15, 23, 42, 0.98);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+  border: 0;
+  background: var(--bg-cell);
+  box-shadow: 0 18px 45px var(--shadow-color);
   display: grid;
   gap: 4px;
   z-index: 20;
@@ -35,7 +35,7 @@
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
-  color: #e2efff;
+  color: var(--label);
   font-size: 0.8rem;
   padding: 6px 8px;
   text-align: left;
@@ -43,8 +43,8 @@
 }
 
 .addMenuPopover button:hover {
-  border-color: rgba(94, 234, 212, 0.65);
-  background: rgba(15, 23, 42, 0.85);
+  border-color: var(--accent);
+  background: var(--bg-cell);
 }
 
 .headerIconBtn {
@@ -54,15 +54,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(94, 234, 212, 0.45);
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
-  color: #ecfeff;
+  border: 0;
+  background: var(--accent-tint);
+  color: var(--accent-text);
   font-weight: 700;
   cursor: pointer;
 }
 
 .headerIconBtn:hover {
-  border-color: rgba(94, 234, 212, 0.7);
+  border-color: var(--accent);
 }
 
 .positionActionsHeader {
@@ -122,8 +122,8 @@
 
 .positionTxPanel {
   padding: 12px 12px 14px;
-  background: rgba(15, 23, 42, 0.55);
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  background: var(--fill-3);
+  border-top: 1px solid var(--separator);
 }
 
 .positionCardExpandedWrap {
@@ -133,7 +133,7 @@
 .positionTxPanel--mobile {
   border-top: none;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  border: 1px solid var(--separator);
 }
 
 .positionTxCards {
@@ -143,14 +143,14 @@
 
 .positionTxEmpty {
   margin: 0;
-  color: #94a3b8;
+  color: var(--label-2);
   font-size: 0.85rem;
 }
 
 .positionTxCard {
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  border: 0;
   border-radius: 12px;
-  background: rgba(15, 23, 42, 0.62);
+  background: var(--fill-3);
   padding: 10px;
 }
 
@@ -163,7 +163,7 @@
 }
 
 .positionTxCardTitleRow strong {
-  color: #f8fbff;
+  color: var(--label);
   font-size: 0.9rem;
 }
 
@@ -176,9 +176,7 @@
 .positionTxCardGrid span {
   display: block;
   font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #9fb8d8;
+  color: var(--label-2);
 }
 
 .positionTxCardGrid strong {
@@ -186,7 +184,7 @@
   margin-top: 3px;
   font-size: 0.9rem;
   font-weight: 700;
-  color: #e2efff;
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -208,23 +206,23 @@
 .positionTxSection {
   padding: 10px;
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(2, 6, 23, 0.18);
+  border: 1px solid var(--separator);
+  box-shadow: none;
 }
 
 .positionTxSection--base {
-  background: rgba(56, 189, 248, 0.06);
-  border-left: 3px solid rgba(56, 189, 248, 0.55);
+  background: var(--accent-tint);
+  border-left: 3px solid var(--separator);
 }
 
 .positionTxSection--purchases {
-  background: rgba(94, 234, 212, 0.06);
-  border-left: 3px solid rgba(94, 234, 212, 0.55);
+  background: var(--accent-tint);
+  border-left: 3px solid var(--separator);
 }
 
 .positionTxSection--sold {
-  background: rgba(251, 113, 133, 0.06);
-  border-left: 3px solid rgba(251, 113, 133, 0.55);
+  background: var(--red-tint);
+  border-left: 3px solid color-mix(in srgb, var(--red) 45%, transparent);
 }
 
 .positionTxSectionHeader strong {
@@ -241,10 +239,9 @@
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: rgba(219, 234, 254, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(15, 23, 42, 0.45);
+  color: var(--label);
+  border: 0;
+  background: var(--fill-3);
 }
 
 .positionTxIconWithBadge {
@@ -262,13 +259,13 @@
   height: 16px;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(251, 113, 133, 0.92);
-  color: #0b1020;
+  background: var(--red);
+  color: var(--label);
   font-size: 0.62rem;
   font-weight: 800;
   line-height: 16px;
   text-align: center;
-  border: 1px solid rgba(2, 6, 23, 0.35);
+  border: 1px solid var(--separator);
 }
 
 .salesHistoryTable th,
@@ -320,7 +317,7 @@
 
 .salesHistorySummaryRow td {
   font-weight: 750;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--fill-3);
 }
 
 .salesHistoryWrap {
@@ -332,7 +329,7 @@
 /* Scrollbar styling (dark theme, more visible) */
 .modalBody,
 .salesHistoryWrap {
-  scrollbar-color: rgba(148, 163, 184, 0.65) rgba(15, 23, 42, 0.5);
+  scrollbar-color: var(--label-2) var(--label-2);
   scrollbar-width: auto;
 }
 
@@ -344,28 +341,28 @@
 
 .modalBody::-webkit-scrollbar-track,
 .salesHistoryWrap::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--fill-3);
   border-radius: 999px;
 }
 
 .modalBody::-webkit-scrollbar-thumb,
 .salesHistoryWrap::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.65);
+  background: var(--fill-2);
   border-radius: 999px;
-  border: 3px solid rgba(15, 23, 42, 0.55);
+  border: 3px solid var(--separator);
 }
 
 .modalBody::-webkit-scrollbar-thumb:hover,
 .salesHistoryWrap::-webkit-scrollbar-thumb:hover {
-  background: rgba(226, 232, 240, 0.72);
+  background: var(--bg-cell);
 }
 
 .positionTxHeaderBtn {
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid var(--line-soft);
-  background: rgba(15, 24, 43, 0.65);
-  color: #e2e8f0;
+  border: 0;
+  background: var(--fill-3);
+  color: var(--label);
   font-weight: 650;
   font-size: 0.82rem;
   cursor: pointer;
@@ -373,8 +370,8 @@
 }
 
 .positionTxHeaderBtn:hover {
-  border-color: rgba(94, 234, 212, 0.7);
-  background: rgba(15, 24, 43, 0.85);
+  border-color: var(--accent);
+  background: var(--bg-cell);
 }
 
 .positionTxPanel th {
@@ -390,14 +387,14 @@
 .positionTxSummaryGrid span {
   display: block;
   font-size: 0.72rem;
-  color: #9fb8d8;
+  color: var(--label-2);
   margin-bottom: 2px;
 }
 
 .positionTxSummaryGrid strong {
   display: block;
   font-size: 0.92rem;
-  color: #f8fbff;
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -412,7 +409,7 @@
 .positionTxTable td {
   padding: 8px 10px;
   font-size: 0.82rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  border-bottom: 1px solid var(--separator);
 }
 
 .positionTxSpacerCol {
@@ -466,13 +463,13 @@
 .positionActionBtn:last-child { margin-right: 0; }
 
 .positionActionBtnDanger {
-  border-color: rgba(248, 113, 113, 0.5);
-  background: rgba(127, 29, 29, 0.25);
-  color: #fecaca;
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: var(--red-tint);
+  color: var(--red-text);
 }
 
 .positionActionBtnDanger:hover {
-  border-color: rgba(248, 113, 113, 0.8);
+  border-color: var(--red);
 }
 
 .positionMetaRowWithActions {
@@ -504,7 +501,7 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.72);
+  background: var(--fill-3);
   display: grid;
   place-items: center;
   padding: 18px;

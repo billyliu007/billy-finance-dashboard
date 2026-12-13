@@ -2,12 +2,10 @@
 
 .whatIfSection.whatIfSection--scenarios {
   padding: 18px 18px 20px;
-  border-radius: 16px;
-  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  border: 0;
   background: var(--panel);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.03),
-    0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 8px 24px var(--shadow-color);
 }
 
 .whatIfScenarioShell {
@@ -34,14 +32,14 @@
   font-size: 1.15rem;
   font-weight: 750;
   letter-spacing: -0.02em;
-  color: #f1f5f9;
+  color: var(--label);
 }
 
 .whatIfScenarioZeroHint {
   margin: 0;
   font-size: 0.84rem;
   font-weight: 600;
-  color: rgba(251, 191, 36, 0.95);
+  color: var(--orange-text);
 }
 
 .whatIfScenarioControls {
@@ -73,9 +71,7 @@
 .whatIfScenarioPickerLabel {
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #a5b4fc;
+  color: var(--label);
 }
 
 .whatIfScenarioSelectInner {
@@ -85,10 +81,8 @@
   max-width: 100%;
   border-radius: 12px;
   padding: 2px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(30, 41, 59, 0.85));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 1px 0 rgba(15, 23, 42, 0.9);
+  background: var(--accent-tint);
+  box-shadow: 0 1px 0 var(--shadow-color);
 }
 
 .whatIfScenarioPicker .whatIfScenarioSelect,
@@ -99,27 +93,26 @@
   max-width: 100%;
   height: 42px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(15, 23, 42, 0.92);
+  border: 0;
+  background: var(--bg-cell);
   font-size: 0.95rem;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--label);
   padding-left: 12px;
   padding-right: 36px;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
+  transition: border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
 
 .whatIfScenarioPicker .whatIfScenarioSelect:hover:not(:disabled) {
-  border-color: rgba(165, 180, 252, 0.45);
+  border-color: var(--separator);
 }
 
 .whatIfScenarioPicker .whatIfScenarioSelect:focus {
   outline: none;
-  border-color: rgba(129, 140, 248, 0.75);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+  border-color: var(--accent);
+  box-shadow: none;
 }
 
 .whatIfScenarioPicker .whatIfScenarioSelect:disabled {
@@ -134,9 +127,9 @@
   gap: 6px;
   padding: 6px;
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: rgba(15, 23, 42, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border: 0;
+  background: var(--fill-3);
+  box-shadow: none;
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
@@ -180,9 +173,9 @@
   height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  background: rgba(15, 23, 42, 0.6);
-  color: #e2e8f0;
+  border: 0;
+  background: var(--fill-3);
+  color: var(--label);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -190,14 +183,14 @@
 }
 
 .whatIfScenarioTextBtn:hover:not(:disabled) {
-  border-color: rgba(148, 163, 184, 0.55);
-  background: rgba(30, 41, 59, 0.8);
+  border-color: var(--separator-strong);
+  background: var(--fill-3);
 }
 
 .whatIfScenarioTextBtn--primary {
-  border-color: rgba(45, 212, 191, 0.55);
-  background: linear-gradient(135deg, rgba(13, 148, 136, 0.45), rgba(8, 91, 115, 0.35));
-  color: #ecfdf5;
+  border-color: var(--separator);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .whatIfScenarioTextBtn:disabled {
@@ -233,8 +226,8 @@
   gap: 8px;
   padding: 3px;
   border-radius: 999px;
-  border: 1px solid var(--line-soft);
-  background: rgba(15, 23, 42, 0.6);
+  border: 0;
+  background: var(--fill-3);
 }
 
 .whatIfWorkspaceTab {
@@ -246,7 +239,7 @@
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: #cbd5e1;
+  color: var(--label);
   font-size: 0.78rem;
   font-weight: 650;
   cursor: pointer;
@@ -254,18 +247,17 @@
 
 .whatIfWorkspaceTab strong {
   font-size: 0.78rem;
-  color: #e2e8f0;
+  color: var(--label);
 }
 
 .whatIfWorkspaceTab.is-active {
-  background: rgba(45, 212, 191, 0.15);
-  color: #f0fdfa;
-  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.55);
+  background: var(--accent-tint);
+  color: var(--label);
+  box-shadow: none;
 }
 
 .whatIfScenarioToolBtn {
-  transition:
-    transform 0.12s ease,
+  transition: transform 0.12s ease,
     border-color 0.15s ease,
     background 0.15s ease,
     box-shadow 0.15s ease;
@@ -273,33 +265,33 @@
 
 .whatIfScenarioToolBtn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.45);
+  box-shadow: none;
 }
 
 .whatIfScenarioToolBtn--accent {
-  border-color: rgba(45, 212, 191, 0.55) !important;
-  background: linear-gradient(135deg, rgba(13, 148, 136, 0.45), rgba(8, 91, 115, 0.35)) !important;
-  color: #ecfdf5 !important;
+  border-color: var(--separator) !important;
+  background: var(--accent-tint) !important;
+  color: var(--label) !important;
 }
 
 .whatIfScenarioToolBtn--accent:hover:not(:disabled) {
-  border-color: rgba(94, 234, 212, 0.75) !important;
+  border-color: var(--accent) !important;
   filter: brightness(1.06);
 }
 
 .whatIfScenarioToolBtn--confirm {
-  border-color: rgba(52, 211, 153, 0.55) !important;
-  background: linear-gradient(135deg, rgba(5, 150, 105, 0.45), rgba(6, 95, 70, 0.38)) !important;
-  color: #ecfdf5 !important;
+  border-color: color-mix(in srgb, var(--green) 45%, transparent) !important;
+  background: var(--accent-tint) !important;
+  color: var(--label) !important;
 }
 
 .whatIfScenarioToolBtn--danger {
-  border-color: rgba(248, 113, 113, 0.45) !important;
+  border-color: color-mix(in srgb, var(--red) 45%, transparent) !important;
 }
 
 .whatIfScenarioToolBtn--danger:hover:not(:disabled) {
-  border-color: rgba(252, 165, 165, 0.65) !important;
-  background: rgba(127, 29, 29, 0.45) !important;
+  border-color: var(--red) !important;
+  background: var(--red-tint) !important;
 }
 
 .whatIfScenarioTrashIcon {
@@ -322,11 +314,9 @@
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #0b1220;
-  background: rgba(94, 234, 212, 0.95);
-  border: 1px solid rgba(94, 234, 212, 0.75);
+  color: var(--label);
+  background: var(--accent-fill);
+  border: 1px solid var(--accent);
 }
 
 .whatIfStickySaveBar {
@@ -335,7 +325,7 @@
   z-index: 4;
   margin-top: 10px;
   padding: 10px 0 max(10px, env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to top, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0));
+  background: var(--bg-cell);
 }
 
 .whatIfStickySaveLeft {
@@ -356,9 +346,9 @@
   padding-left: max(12px, env(safe-area-inset-left, 0px));
   padding-right: max(12px, env(safe-area-inset-right, 0px));
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(15, 23, 42, 0.92);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  border: 0;
+  background: var(--bg-cell);
+  box-shadow: 0 14px 40px var(--shadow-color);
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -367,21 +357,20 @@
 .whatIfStickySavedText {
   font-size: 0.8rem;
   font-weight: 700;
-  color: rgba(203, 213, 225, 0.9);
+  color: var(--label);
 }
 
 .whatIfStickySaveBtn {
   height: 36px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1px solid rgba(94, 234, 212, 0.6);
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.35), rgba(7, 89, 133, 0.25));
-  color: #ecfeff;
+  border: 0;
+  background: var(--accent-tint);
+  color: var(--accent-text);
   font-weight: 750;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition:
-    border-color 0.2s ease,
+  transition: border-color 0.2s ease,
     background 0.2s ease,
     box-shadow 0.2s ease,
     color 0.2s ease,
@@ -390,13 +379,11 @@
 }
 
 .whatIfStickySaveBtn--unsaved {
-  border-color: rgba(165, 243, 252, 0.65);
-  background: linear-gradient(135deg, rgba(20, 184, 166, 0.72), rgba(8, 145, 178, 0.58));
-  color: #f0fdfa;
+  border-color: var(--accent);
+  background: var(--accent-fill);
+  color: var(--label);
   font-weight: 800;
-  box-shadow:
-    0 0 0 1px rgba(165, 243, 252, 0.22),
-    0 4px 20px rgba(20, 184, 166, 0.28);
+  box-shadow: none;
 }
 
 .whatIfStickySaveBtn:disabled {

@@ -83,7 +83,7 @@ function MarkerLabel({ viewBox, value, color, side = 'top', offsetY = 0 }) {
         width={boxWidth}
         height={boxHeight}
         rx={6}
-        fill="rgba(2, 6, 23, 0.88)"
+        fill="var(--bg-elevated)"
         stroke={color}
         strokeWidth={1}
       />
@@ -91,7 +91,7 @@ function MarkerLabel({ viewBox, value, color, side = 'top', offsetY = 0 }) {
         x={x + boxWidth / 2}
         y={y + 13}
         textAnchor="middle"
-        fill="#e2e8f0"
+        fill="var(--label)"
         fontSize={11}
         fontWeight={600}
       >
@@ -111,7 +111,7 @@ export default function TrendLineChartWithMarkers({
   hideValues,
   formatDisplayValue,
   tooltipSeriesName,
-  stroke = '#22d3ee',
+  stroke = 'var(--accent)',
   strokeWidth = 2.5,
   yDomain,
   /** When true, tooltip x label uses formatLocalDateTime (net worth points). Otherwise formatTrendXAxisLabel only. */
@@ -152,9 +152,9 @@ export default function TrendLineChartWithMarkers({
 
   const markerByPoint = new Map();
   [
-    { point: latestPoint, label: 'Latest', color: '#22d3ee' },
-    { point: highPoint, label: 'High', color: '#22c55e' },
-    { point: lowPoint, label: 'Low', color: '#fb7185' },
+    { point: latestPoint, label: 'Latest', color: 'var(--accent)' },
+    { point: highPoint, label: 'High', color: 'var(--green)' },
+    { point: lowPoint, label: 'Low', color: 'var(--red)' },
   ].forEach(({ point, label, color }) => {
     if (!point) return;
 
@@ -224,12 +224,12 @@ export default function TrendLineChartWithMarkers({
   return (
     <ResponsiveContainer width="100%" height="100%" className="trendLineChartContainer">
       <LineChart data={data} margin={chartMargin}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+        <CartesianGrid stroke="var(--separator)" vertical={false} />
         <XAxis
           dataKey={xDataKey}
           tickFormatter={isSmallScreen ? formatTrendXAxisLabelCompact : formatTrendXAxisLabel}
           tick={{
-            fill: '#94a3b8',
+            fill: 'var(--label-2)',
             fontSize: isSmallScreen ? 11 : 12,
             angle: isSmallScreen ? -35 : 0,
             textAnchor: isSmallScreen ? 'end' : 'middle',
@@ -241,7 +241,7 @@ export default function TrendLineChartWithMarkers({
         />
         <YAxis
           domain={yDomain}
-          tick={isSmallScreen ? false : { fill: '#94a3b8', fontSize: 12 }}
+          tick={isSmallScreen ? false : { fill: 'var(--label-2)', fontSize: 12 }}
           tickLine={!isSmallScreen}
           tickFormatter={
             isSmallScreen ? undefined : (value) => formatMaybeHidden(hideValues, formatForTooltip, Number(value) || 0, '')
@@ -262,13 +262,13 @@ export default function TrendLineChartWithMarkers({
             return formatTrendXAxisLabel(point?.[xDataKey] ?? label);
           }}
           contentStyle={{
-            backgroundColor: '#0b1220',
-            border: '1px solid #334155',
+            backgroundColor: 'var(--bg-elevated)',
+            border: '0.5px solid var(--separator)',
             borderRadius: '10px',
-            color: '#e2e8f0',
+            color: 'var(--label)',
           }}
-          labelStyle={{ color: '#f8fafc' }}
-          itemStyle={{ color: '#e2e8f0' }}
+          labelStyle={{ color: 'var(--label)' }}
+          itemStyle={{ color: 'var(--label)' }}
         />
         <Line
           type="monotone"
@@ -276,7 +276,7 @@ export default function TrendLineChartWithMarkers({
           stroke={stroke}
           strokeWidth={strokeWidth}
           dot={false}
-          activeDot={{ r: 5, fill: stroke, stroke: '#0b1220', strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: stroke, stroke: 'var(--bg-cell)', strokeWidth: 2 }}
         />
         {markerEntries.map((marker) => (
           <ReferenceDot
@@ -285,7 +285,7 @@ export default function TrendLineChartWithMarkers({
             y={marker.point[yDataKey]}
             r={5}
             fill={marker.color}
-            stroke="#0b1220"
+            stroke="var(--bg-cell)"
             strokeWidth={2}
             className={marker.labels.includes('Latest') ? 'trendDot trendDotLatest' : 'trendDot'}
             label={(props) => (

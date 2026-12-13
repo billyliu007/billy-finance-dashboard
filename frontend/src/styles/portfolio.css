@@ -3,17 +3,16 @@
 .chartCard,
 .tableCard {
   background: var(--panel);
-  border: 1px solid var(--line-soft);
-  border-radius: 16px;
+  border: 0;
+  border-radius: var(--radius-md);
   padding: 16px;
-  backdrop-filter: blur(10px);
 }
 
 .chartCard h2,
 .tableCard h2 {
   margin: 0 0 10px;
   font-size: 1.02rem;
-  color: #f8fbff;
+  color: var(--label);
   font-weight: 650;
   letter-spacing: 0.01em;
 }
@@ -28,9 +27,7 @@
 .tableCard h3 {
   margin: 14px 0 8px;
   font-size: 0.9rem;
-  color: #cbd5e1;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--label);
 }
 
 .portfolioDesktopTables {
@@ -49,7 +46,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--label);
   letter-spacing: 0.02em;
 }
 
@@ -81,9 +78,9 @@
 }
 
 .detailsAddBtn {
-  border: 1px solid rgba(94, 234, 212, 0.45);
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
-  color: #ecfeff;
+  border: 0;
+  background: var(--accent-tint);
+  color: var(--accent-text);
   border-radius: 999px;
   padding: 6px 10px;
   font-size: 0.78rem;
@@ -96,9 +93,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid var(--line-soft);
-  background: rgba(15, 23, 42, 0.45);
-  color: #cfe2ff;
+  border: 0;
+  background: var(--fill-3);
+  color: var(--label);
   border-radius: 999px;
   padding: 6px 10px;
   font-size: 0.78rem;
@@ -107,8 +104,8 @@
 }
 
 .detailsToggleBtn:hover {
-  background: rgba(14, 116, 144, 0.2);
-  border-color: rgba(94, 234, 212, 0.35);
+  background: var(--accent-tint);
+  border-color: var(--separator);
 }
 
 .detailsChevron {
@@ -153,14 +150,12 @@
 .positionClassHeader h3 {
   margin: 0;
   font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #8bc5ef;
+  color: var(--accent-text);
 }
 
 .positionClassHeader span {
   font-size: 0.72rem;
-  color: #9fb8d8;
+  color: var(--label-2);
 }
 
 .positionClassCards {
@@ -169,9 +164,9 @@
 }
 
 .positionDetailCard {
-  border: 1px solid var(--line-soft);
+  border: 0;
   border-radius: 12px;
-  background: rgba(15, 23, 42, 0.72);
+  background: var(--fill-3);
   padding: 10px;
 }
 
@@ -199,15 +194,15 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 650;
-  color: #f8fbff;
+  color: var(--label);
 }
 
 .positionMarketPrice,
 .positionMarketMeta {
   font-size: 0.72rem;
-  color: #7ee7ff;
+  color: var(--accent-text);
   white-space: nowrap;
-  text-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
+  text-shadow: none;
 }
 
 .positionMarketPrice {
@@ -240,18 +235,16 @@
 }
 
 .positionQuickItem {
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 0;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.88);
+  background: var(--bg-cell);
   padding: 8px;
 }
 
 .positionQuickItem span {
   display: block;
   font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #9fb8d8;
+  color: var(--label-2);
 }
 
 .positionQuickItem strong {
@@ -259,7 +252,7 @@
   margin-top: 4px;
   font-size: 0.92rem;
   font-weight: 700;
-  color: #e2efff;
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -271,9 +264,9 @@
 }
 
 .positionMetaList div {
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border: 0;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.65);
+  background: var(--fill-3);
   padding: 4px 8px;
   display: inline-flex;
   align-items: baseline;
@@ -291,14 +284,13 @@
 .positionMetaList dt {
   margin: 0;
   font-size: 0.64rem;
-  color: #9fb8d8;
-  text-transform: uppercase;
+  color: var(--label-2);
   letter-spacing: 0.03em;
 }
 
 .positionMetaList dd {
   margin: 0;
-  color: #dbeafe;
+  color: var(--label);
   font-size: 0.74rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -350,6 +342,6 @@ th,
 td {
   text-align: left;
   padding: 11px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  border-bottom: 1px solid var(--separator);
   font-size: 0.9rem;
 }

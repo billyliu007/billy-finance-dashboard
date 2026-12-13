@@ -32,20 +32,19 @@ function ActiveAttributionBar(props) {
       height={height}
       radius={4}
       fill={fill}
-      stroke="rgba(94, 234, 212, 0.85)"
+      stroke="var(--accent)"
       strokeWidth={2}
-      style={{ filter: 'drop-shadow(0 0 8px rgba(94, 234, 212, 0.35))' }}
     />
   );
 }
 
-const CHART_GRID_STROKE = '#334155';
-const CHART_AXIS_TICK = { fill: '#94a3b8', fontSize: 12 };
+const CHART_GRID_STROKE = 'var(--separator)';
+const CHART_AXIS_TICK = { fill: 'var(--label-2)', fontSize: 12 };
 const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#0b1220',
-  border: '1px solid #334155',
+  backgroundColor: 'var(--bg-elevated)',
+  border: '0.5px solid var(--separator)',
   borderRadius: '10px',
-  color: '#e2e8f0',
+  color: 'var(--label)',
 };
 
 export default function ProfitabilityPage({ hideValues }) {
@@ -337,7 +336,7 @@ export default function ProfitabilityPage({ hideValues }) {
                         hideValues={hideValues}
                         formatDisplayValue={(v) => formatMoney(Number(v) || 0)}
                         tooltipSeriesName={t('profitability.cumulativeRealized')}
-                        stroke="#f59e0b"
+                        stroke="var(--accent)"
                         strokeWidth={2}
                       />
                     </div>
@@ -390,33 +389,33 @@ export default function ProfitabilityPage({ hideValues }) {
                   <div className="profitabilityChartArea profitabilityChartArea--md">
                     <ResponsiveContainer>
                       <BarChart data={tradeReturnHistogram} margin={{ left: -14, right: 10, top: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                        <CartesianGrid stroke="var(--separator)" vertical={false} />
                         <XAxis
                           dataKey="bucket"
                           padding={{ left: 0, right: 0 }}
                           allowDataOverflow
-                          tick={{ fill: '#cbd5e1', fontSize: 11 }}
+                          tick={{ fill: 'var(--label-2)', fontSize: 11 }}
                           tickLine={false}
-                          axisLine={{ stroke: '#475569' }}
+                          axisLine={{ stroke: 'var(--separator-strong)' }}
                           tickMargin={0}
                           interval={2}
                         />
                         <YAxis
                           width={42}
-                          tick={{ fill: '#94a3b8', fontSize: 11 }}
+                          tick={{ fill: 'var(--label-2)', fontSize: 11 }}
                           tickLine={false}
                           tickMargin={0}
                         />
                         <Tooltip
                           contentStyle={CHART_TOOLTIP_STYLE}
-                          labelStyle={{ color: '#f8fafc' }}
-                          itemStyle={{ color: '#e2e8f0' }}
+                          labelStyle={{ color: 'var(--label)' }}
+                          itemStyle={{ color: 'var(--label)' }}
                           cursor={false}
                         />
                         <Bar
                           dataKey="count"
                           name="count"
-                          fill="rgba(94, 234, 212, 0.52)"
+                          fill="var(--series-1)"
                           radius={[4, 4, 0, 0]}
                           activeBar={<ActiveAttributionBar />}
                           barCategoryGap="0%"

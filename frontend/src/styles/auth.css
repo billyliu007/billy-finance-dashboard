@@ -6,9 +6,7 @@
   place-items: center;
   padding: 24px;
   outline: none;
-  background:
-    radial-gradient(120% 120% at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-    linear-gradient(180deg, rgba(2, 6, 23, 0.97), rgba(8, 20, 38, 0.94));
+  background: var(--bg-cell);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -16,19 +14,13 @@
 
 @media (min-width: 769px) {
   .authScreen {
-    background-image:
-      radial-gradient(120% 120% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 50%),
-      linear-gradient(180deg, rgba(2, 6, 23, 0.45), rgba(8, 20, 38, 0.4)),
-      url(/login-bg-desktop.webp);
+    background-image: url(/login-bg-desktop.webp);
   }
 }
 
 @media (max-width: 768px) {
   .authScreen {
-    background-image:
-      radial-gradient(120% 120% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 50%),
-      linear-gradient(180deg, rgba(2, 6, 23, 0.45), rgba(8, 20, 38, 0.4)),
-      url(/login-bg-mobile.webp);
+    background-image: url(/login-bg-mobile.webp);
   }
 }
 
@@ -56,7 +48,7 @@
 .authCardHeader h1 {
   margin: 0;
   font-size: 1.65rem;
-  color: #f8fbff;
+  color: var(--label);
   font-weight: 700;
 }
 
@@ -70,26 +62,26 @@
 .authLangBtn {
   padding: 4px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  border: 1px solid var(--separator);
   background: transparent;
-  color: #94a3b8;
+  color: var(--label-2);
   font-size: 0.85rem;
   cursor: pointer;
 }
 
 .authLangBtn:hover {
-  background: rgba(51, 65, 85, 0.5);
-  color: #e2e8f0;
+  background: var(--fill-3);
+  color: var(--label);
 }
 
 .authLangBtn.active {
-  border-color: rgba(94, 234, 212, 0.5);
-  background: rgba(14, 116, 144, 0.25);
-  color: #ecfeff;
+  border-color: var(--separator);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .authLangSep {
-  color: #64748b;
+  color: var(--label-2);
   font-size: 0.85rem;
   user-select: none;
 }
@@ -97,21 +89,21 @@
 .authCard h1 {
   margin: 0;
   font-size: 1.65rem;
-  color: #f8fbff;
+  color: var(--label);
   font-weight: 700;
   white-space: nowrap;
 }
 
 .authCard p {
   margin: 0;
-  color: #d6e6ff;
+  color: var(--label);
   font-size: 1rem;
 }
 
 .authHint {
   margin-top: 10px;
   font-size: 0.8rem;
-  color: #9fb8d8;
+  color: var(--label-2);
   text-align: center;
 }
 
@@ -129,7 +121,7 @@
 
 .authSection {
   padding-top: 4px;
-  border-top: 1px solid rgba(148, 163, 184, 0.35);
+  border-top: 1px solid var(--separator);
 }
 
 .authSection:first-of-type {
@@ -140,7 +132,7 @@
   margin: 0 0 8px;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #cbd5e1;
+  color: var(--label);
 }
 
 .authActions {
@@ -159,10 +151,10 @@
 
 .authBtn {
   width: 100%;
-  border: 1px solid rgba(226, 232, 240, 0.35);
+  border: 0;
   border-radius: 999px;
-  background: rgba(30, 41, 59, 0.6);
-  color: #f8fafc;
+  background: var(--fill-3);
+  color: var(--label);
   font-size: 1rem;
   font-weight: 600;
   padding: 11px 16px;
@@ -176,14 +168,14 @@
 }
 
 .authBtn:hover {
-  background: rgba(51, 65, 85, 0.68);
-  border-color: rgba(241, 245, 249, 0.5);
+  background: var(--fill-3);
+  border-color: var(--separator);
 }
 
 .authBtn.primary {
-  border-color: rgba(94, 234, 212, 0.45);
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
-  color: #ecfeff;
+  border-color: var(--separator);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .authBtn.secondary {
@@ -217,8 +209,8 @@
 
 .authBtnAppleIcon {
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.6);
+  background: var(--bg-cell);
+  border: 1px solid var(--separator-strong);
 }
 
 .authAppleGlyph {
@@ -241,16 +233,16 @@
 .onboardingForm label {
   display: grid;
   gap: 6px;
-  color: #cbd5e1;
+  color: var(--label);
   font-size: 0.9rem;
 }
 
 .onboardingForm input,
 .onboardingForm select {
-  border: 1px solid rgba(226, 232, 240, 0.35);
+  border: 0;
   border-radius: 10px;
-  background: rgba(30, 41, 59, 0.6);
-  color: #f8fafc;
+  background: var(--fill-3);
+  color: var(--label);
   font-size: 0.95rem;
   padding: 10px;
 }
@@ -268,9 +260,9 @@
 
 .onboardingForm button,
 .logoutBtn {
-  border: 1px solid rgba(94, 234, 212, 0.45);
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
-  color: #ecfeff;
+  border: 0;
+  background: var(--accent-tint);
+  color: var(--accent-text);
   border-radius: 10px;
   font-weight: 600;
   padding: 10px 14px;
@@ -280,15 +272,15 @@
 .onboardingLabel {
   display: grid;
   gap: 6px;
-  color: #cbd5e1;
+  color: var(--label);
   font-size: 0.9rem;
 }
 
 .onboardingLabel input {
-  border: 1px solid rgba(226, 232, 240, 0.35);
+  border: 0;
   border-radius: 10px;
-  background: rgba(30, 41, 59, 0.6);
-  color: #f8fafc;
+  background: var(--fill-3);
+  color: var(--label);
   font-size: 0.95rem;
   padding: 10px;
 }
@@ -300,13 +292,13 @@
 .onboardingSection h3 {
   margin: 0 0 8px;
   font-size: 1rem;
-  color: #e2e8f0;
+  color: var(--label);
 }
 
 .onboardingList {
   margin: 0 0 10px;
   padding-left: 1.25rem;
-  color: #cbd5e1;
+  color: var(--label);
   font-size: 0.9rem;
 }
 
@@ -315,9 +307,9 @@
 }
 
 .onboardingAddBtn {
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  background: rgba(51, 65, 85, 0.5);
-  color: #e2e8f0;
+  border: 0;
+  background: var(--fill-3);
+  color: var(--label);
   border-radius: 8px;
   font-size: 0.9rem;
   padding: 8px 14px;
@@ -325,7 +317,7 @@
 }
 
 .onboardingAddBtn:hover {
-  background: rgba(71, 85, 105, 0.6);
+  background: var(--fill-2);
 }
 
 .onboardingAddRow {
@@ -350,14 +342,7 @@
 
 .sideSubtitle {
   margin: 2px 0 2px;
-  color: #dbeafe;
+  color: var(--label);
   font-size: 0.86rem;
 }
 
-.appShell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  color: var(--text);
-  overflow-x: clip;
-}

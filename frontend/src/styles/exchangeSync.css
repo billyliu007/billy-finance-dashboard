@@ -31,7 +31,7 @@
 }
 
 .exchangeConnError {
-  color: #ffb4c4;
+  color: var(--red-text);
   font-size: 0.82rem;
   margin-top: 3px;
 }
@@ -55,7 +55,7 @@
 }
 
 .exchangeSeg button.on {
-  background: rgba(94, 234, 212, 0.12);
+  background: var(--accent-tint);
   color: var(--accent);
 }
 
@@ -71,15 +71,15 @@
   gap: 12px;
   margin-bottom: 14px;
   padding: 12px 14px;
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  background: rgba(120, 80, 10, 0.18);
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, transparent);
+  background: var(--orange-tint);
   border-radius: 14px;
-  color: #fde68a;
+  color: var(--orange-text);
 }
 
 .exchangeBanner.isQuiet {
   border-color: var(--line-soft);
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--fill-3);
   color: var(--text-dim);
   padding: 8px 14px;
 }
@@ -92,27 +92,26 @@
 }
 
 .exchangeBanner.isError {
-  border-color: rgba(251, 113, 133, 0.4);
-  background: rgba(127, 29, 29, 0.18);
-  color: #ffb4c4;
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: var(--red-tint);
+  color: var(--red-text);
 }
 
 .exchangeSide {
   display: inline-block;
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
   padding: 2px 8px;
   border-radius: 999px;
 }
 
 .exchangeSide.buy {
-  background: rgba(94, 234, 212, 0.15);
+  background: var(--accent-tint);
   color: var(--accent);
 }
 
 .exchangeSide.sell {
-  background: rgba(251, 113, 133, 0.15);
+  background: var(--red-tint);
   color: var(--bad);
 }
 
@@ -173,8 +172,6 @@
 
 .exchangeSectionTitle {
   font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-dim);
   margin: 8px 0 0;
 }
@@ -196,8 +193,6 @@
   display: block;
   font-size: 0.72rem;
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .exchangePlanCompare strong {

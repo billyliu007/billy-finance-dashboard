@@ -27,8 +27,8 @@
   height: 20px;
   margin: 0;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: rgba(148, 163, 184, 0.18);
+  border: 0;
+  background: var(--fill-3);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
   flex: none;
@@ -42,13 +42,13 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #cbd5e1;
+  background: var(--fill-2);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .hideSmallSwitch:checked {
-  background: rgba(94, 234, 212, 0.28);
-  border-color: rgba(94, 234, 212, 0.6);
+  background: var(--accent-tint);
+  border-color: var(--accent);
 }
 
 .hideSmallSwitch:checked::after {
@@ -152,8 +152,6 @@
 .archiveRoundBody h4 {
   margin: 10px 0 6px;
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-dim);
 }
 

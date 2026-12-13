@@ -1,11 +1,9 @@
 /* Shared table cells, value colours and footer. */
 
 th {
-  color: #b7c8f3;
+  color: var(--label);
   font-weight: 650;
-  background: rgba(17, 27, 46, 0.94);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  background: var(--bg-cell);
   font-size: 0.74rem;
   position: sticky;
   top: 0;
@@ -13,12 +11,12 @@ th {
 }
 
 td {
-  color: #dbeafe;
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 
 tbody tr:hover td {
-  background: rgba(15, 23, 42, 0.58);
+  background: var(--fill-3);
 }
 
 .pos {
@@ -30,20 +28,20 @@ tbody tr:hover td {
 }
 
 .cashSubtotalRow td {
-  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  border-top: 1px solid var(--separator);
   font-weight: 650;
-  background: rgba(15, 23, 42, 0.72);
+  background: var(--fill-3);
 }
 
 tbody tr.cashSubtotalRow:hover td {
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--bg-cell);
 }
 
 .error {
-  color: #ffb4c4;
+  color: var(--red-text);
   margin: 0;
-  background: rgba(127, 29, 29, 0.18);
-  border: 1px solid rgba(251, 113, 133, 0.4);
+  background: var(--red-tint);
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
   border-radius: 10px;
   padding: 10px 12px;
 }
@@ -53,9 +51,9 @@ tbody tr.cashSubtotalRow:hover td {
   right: 10px;
   bottom: 8px;
   font-size: 10px;
-  color: rgba(191, 219, 254, 0.74);
-  background: rgba(7, 14, 28, 0.45);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: var(--label);
+  background: var(--fill-3);
+  border: 0;
   border-radius: 999px;
   padding: 2px 7px;
   letter-spacing: 0.03em;
@@ -65,7 +63,7 @@ tbody tr.cashSubtotalRow:hover td {
 }
 
 .recharts-legend-item-text {
-  color: #cdd9ef !important;
+  color: var(--label) !important;
 }
 
 .trendDotLatest circle {

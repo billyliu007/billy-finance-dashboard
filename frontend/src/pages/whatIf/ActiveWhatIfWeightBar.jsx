@@ -11,9 +11,8 @@ export default function ActiveWhatIfWeightBar(props) {
       height={height}
       radius={[4, 4, 0, 0]}
       fill={fill}
-      stroke="#67e8f9"
+      stroke="var(--accent)"
       strokeWidth={2}
-      style={{ filter: 'drop-shadow(0 0 8px rgba(56, 189, 248, 0.45))' }}
     />
   );
 }

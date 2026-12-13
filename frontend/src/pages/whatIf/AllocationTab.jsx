@@ -220,12 +220,12 @@ export default function AllocationTab({
     barCategoryGap="14%"
     barGap={4}
     >
-    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+    <CartesianGrid stroke="var(--separator)" vertical={false} />
     <XAxis
     dataKey="name"
-    tick={{ fill: '#cbd5e1', fontSize: 11 }}
+    tick={{ fill: 'var(--label-2)', fontSize: 11 }}
     tickLine={false}
-    axisLine={{ stroke: '#475569' }}
+    axisLine={{ stroke: 'var(--separator-strong)' }}
     interval={0}
     angle={-28}
     textAnchor="end"
@@ -239,11 +239,11 @@ export default function AllocationTab({
     Number.isFinite(dataMax) ? Math.max(100, dataMax * 1.08) : 100,
     ]}
     tickFormatter={(v) => `${v}%`}
-    tick={{ fill: '#94a3b8', fontSize: 11 }}
+    tick={{ fill: 'var(--label-2)', fontSize: 11 }}
     width={44}
     />
     <Tooltip
-    cursor={{ fill: 'rgba(148, 163, 184, 0.07)' }}
+    cursor={{ fill: 'var(--fill-3)' }}
     content={({ active, payload }) => {
     if (!active || !payload?.length) return null;
     const p = payload[0].payload;
@@ -337,7 +337,7 @@ export default function AllocationTab({
     <Bar
     name={t('whatif.weightLegendBaseline')}
     dataKey="baselineWeight"
-    fill="rgba(56, 189, 248, 0.35)"
+    fill="var(--fill)"
     radius={[4, 4, 0, 0]}
     isAnimationActive={false}
     activeBar={<ActiveWhatIfWeightBar />}
@@ -345,7 +345,7 @@ export default function AllocationTab({
     <LabelList
     dataKey="baselineWeight"
     position="top"
-    fill="#cbd5e1"
+    fill="var(--label-2)"
     fontSize={10}
     formatter={formatWeightBarLabel}
     />
@@ -357,7 +357,7 @@ export default function AllocationTab({
     : t('whatif.weightLegendScenario')
     }
     dataKey="scenarioWeight"
-    fill="rgba(94, 234, 212, 0.52)"
+    fill="var(--series-1)"
     radius={[4, 4, 0, 0]}
     isAnimationActive={false}
     activeBar={<ActiveWhatIfWeightBar />}
@@ -365,7 +365,7 @@ export default function AllocationTab({
     <LabelList
     dataKey="scenarioWeight"
     position="top"
-    fill="#e0f2fe"
+    fill="var(--label)"
     fontSize={10}
     formatter={formatWeightBarLabel}
     />
@@ -374,7 +374,7 @@ export default function AllocationTab({
     <Bar
     name={t('whatif.weightLegendScenarioTarget2')}
     dataKey="scenarioWeight2"
-    fill="rgba(167, 139, 250, 0.55)"
+    fill="var(--series-7)"
     radius={[4, 4, 0, 0]}
     isAnimationActive={false}
     activeBar={<ActiveWhatIfWeightBar />}
@@ -382,7 +382,7 @@ export default function AllocationTab({
     <LabelList
     dataKey="scenarioWeight2"
     position="top"
-    fill="#e9d5ff"
+    fill="var(--label)"
     fontSize={10}
     formatter={formatWeightBarLabel}
     />

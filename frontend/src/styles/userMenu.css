@@ -15,9 +15,9 @@
   min-width: 200px;
   padding: 8px 8px 6px;
   border-radius: 14px;
-  border: 1px solid var(--line-soft);
-  background: rgba(15, 23, 42, 0.98);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+  border: 0;
+  background: var(--bg-cell);
+  box-shadow: 0 18px 45px var(--shadow-color);
   z-index: 30;
 }
 
@@ -27,9 +27,7 @@
 
 .userMenuLabel {
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #64748b;
+  color: var(--label-2);
   margin: 0 0 4px;
 }
 
@@ -38,7 +36,7 @@
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
-  color: #e2efff;
+  color: var(--label);
   font-size: 0.8rem;
   padding: 6px 8px;
   text-align: left;
@@ -46,22 +44,22 @@
 }
 
 .userMenuItem:hover {
-  border-color: rgba(94, 234, 212, 0.65);
-  background: rgba(15, 23, 42, 0.85);
+  border-color: var(--accent);
+  background: var(--bg-cell);
 }
 
 .userMenuItem.active {
-  border-color: rgba(94, 234, 212, 0.85);
-  background: rgba(8, 47, 73, 0.9);
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 
 .userMenuItem.danger {
-  color: #fecaca;
+  color: var(--red-text);
 }
 
 .userMenuItem.danger:hover {
-  border-color: rgba(248, 113, 113, 0.7);
-  background: rgba(127, 29, 29, 0.5);
+  border-color: var(--red);
+  background: var(--red-tint);
 }
 
 a.userMenuLink.userMenuItem {
@@ -72,7 +70,7 @@ a.userMenuLink.userMenuItem {
 
 .userMenuDivider {
   margin: 4px 0 2px;
-  border-top: 1px solid rgba(30, 64, 175, 0.6);
+  border-top: 1px solid var(--accent);
 }
 
 .userMenuPrivacyItem {
@@ -81,7 +79,7 @@ a.userMenuLink.userMenuItem {
   gap: 8px;
   padding: 6px 8px;
   margin: 2px 0;
-  color: #e2e8f0;
+  color: var(--label);
   font-size: 0.85rem;
   cursor: pointer;
   border-radius: 9px;
@@ -89,7 +87,7 @@ a.userMenuLink.userMenuItem {
 }
 
 .userMenuPrivacyItem:hover {
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--bg-cell);
 }
 
 .userMenuPrivacyItem input {
@@ -109,16 +107,16 @@ h1 {
   margin: 0;
   font-size: clamp(1.9rem, 4vw, 2.75rem);
   letter-spacing: 0.01em;
-  color: #f8fbff;
+  color: var(--label);
   font-weight: 700;
 }
 
 .dashboardPanel {
-  background: linear-gradient(165deg, rgba(8, 16, 33, 0.85), rgba(12, 22, 43, 0.78));
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  background: var(--bg-cell);
+  border: 0;
+  border-radius: var(--radius-md);
   padding: 20px;
-  box-shadow: 0 20px 60px rgba(1, 6, 20, 0.45);
+  box-shadow: 0 20px 60px var(--shadow-color);
   display: grid;
   gap: 16px;
 }
