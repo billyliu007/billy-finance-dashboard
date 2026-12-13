@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Worth Track</title>
+    <script>
+      // Apply the saved theme before first paint (see src/contexts/ThemeContext.jsx).
+      try {
+        var savedTheme = localStorage.getItem('mwt.theme');
+        document.documentElement.dataset.theme = savedTheme === 'banknote' ? 'banknote' : 'clear';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'clear';
+      }
+    </script>
     <link rel="preload" as="image" href="/login-bg-desktop.webp" media="(min-width: 769px)" />
     <link rel="preload" as="image" href="/login-bg-mobile.webp" media="(max-width: 768px)" />
   </head>

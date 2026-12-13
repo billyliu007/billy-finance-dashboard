@@ -155,3 +155,13 @@
   color: var(--text-dim);
   font-size: 0.85rem;
 }
+
+@media (max-width: 640px) {
+  .rebalanceCardsRow {
+    flex-direction: column;
+  }
+
+  .rebalanceModeCard h3 {
+    font-size: 1rem;
+  }
+}

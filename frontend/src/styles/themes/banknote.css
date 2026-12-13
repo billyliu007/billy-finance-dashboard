@@ -1,0 +1,277 @@
+/*
+ * Banknote theme.
+ *
+ * Idea: the app as a private banknote. Cool security-paper green instead of white, deep
+ * intaglio-green ink for text, seal blue for actions and seal red for losses. One type family
+ * (Archivo) used in two widths: extended for figures and headings, like the lettering on a
+ * note, normal width for reading. The one bold element is the net worth "note": an engraved
+ * double-rule frame with a guilloche rosette behind the figure. Everything else stays quiet.
+ *
+ * Only tokens and a few scoped rules live here; layout is shared with the default theme.
+ * Text pairs are checked at 4.5:1 or better on paper, card and elevated surfaces, light and dark.
+ * Chart series are checked with the dataviz palette validator on the card color of each mode.
+ */
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root[data-theme='banknote'] {
+  --font: 'Archivo Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: var(--font);
+
+  --bg: #f6f9f4;
+  --bg-grouped: #e7eee6;
+  --bg-cell: #f6f9f4;
+  --bg-cell-2: #edf2eb;
+  --bg-elevated: #fbfcfa;
+
+  --label: #0f2a23;
+  --label-2: #4b6158;
+  --label-3: #7e9088;
+  --separator: rgba(15, 42, 35, 0.16);
+  --separator-strong: rgba(15, 42, 35, 0.32);
+
+  --fill: rgba(15, 42, 35, 0.12);
+  --fill-2: rgba(15, 42, 35, 0.08);
+  --fill-3: rgba(15, 42, 35, 0.045);
+
+  --accent: #2c46a0;
+  --accent-fill: #2c46a0;
+  --accent-text: #2c46a0;
+  --accent-tint: rgba(44, 70, 160, 0.1);
+  --on-accent: #ffffff;
+  --green: #2e8b57;
+  --green-text: #1a6b3f;
+  --green-tint: rgba(46, 139, 87, 0.12);
+  --red: #c8352b;
+  --red-text: #a8231b;
+  --red-tint: rgba(200, 53, 43, 0.1);
+  --orange: #c27a12;
+  --orange-text: #8a4b00;
+  --orange-tint: rgba(194, 122, 18, 0.12);
+  --indigo: #5f6fd1;
+
+  --series-1: #3550b0;
+  --series-2: #c4772a;
+  --series-3: #8e3b8f;
+  --series-4: #2e8b57;
+  --series-5: #1281b5;
+  --series-6: #b8443a;
+  --series-7: #5f6fd1;
+  --series-8: #a08a1c;
+
+  --glass-bg: rgba(231, 238, 230, 0.86);
+  --glass-border: rgba(15, 42, 35, 0.16);
+  --scrim: rgba(12, 22, 19, 0.4);
+  --shadow-color: rgba(15, 42, 35, 0.12);
+  --shadow-card: none;
+  --shadow-pop: 0 12px 32px rgba(15, 42, 35, 0.16), 0 0 0 1px rgba(15, 42, 35, 0.1);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --engraving: rgba(44, 70, 160, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='banknote'] {
+    --bg: #13201c;
+    --bg-grouped: #0c1613;
+    --bg-cell: #13201c;
+    --bg-cell-2: #1a2a25;
+    --bg-elevated: #1d2e29;
+
+    --label: #e3ece5;
+    --label-2: #a3b6ac;
+    --label-3: #6e8379;
+    --separator: rgba(227, 236, 229, 0.14);
+    --separator-strong: rgba(227, 236, 229, 0.28);
+
+    --fill: rgba(227, 236, 229, 0.14);
+    --fill-2: rgba(227, 236, 229, 0.09);
+    --fill-3: rgba(227, 236, 229, 0.05);
+
+    --accent: #9daeff;
+    --accent-fill: #3f5bc4;
+    --accent-text: #a9b8ff;
+    --accent-tint: rgba(157, 174, 255, 0.16);
+    --green: #3fa46a;
+    --green-text: #6fd49a;
+    --green-tint: rgba(111, 212, 154, 0.14);
+    --red: #d65b50;
+    --red-text: #ff8f86;
+    --red-tint: rgba(255, 143, 134, 0.14);
+    --orange: #d0862f;
+    --orange-text: #f2b45a;
+    --orange-tint: rgba(242, 180, 90, 0.14);
+    --indigo: #8a8fe0;
+
+    --series-1: #7389ec;
+    --series-2: #d0862f;
+    --series-3: #b45fb5;
+    --series-4: #3fa46a;
+    --series-5: #2c9bd6;
+    --series-6: #d65b50;
+    --series-7: #8a8fe0;
+    --series-8: #b39c2a;
+
+    --glass-bg: rgba(12, 22, 19, 0.86);
+    --glass-border: rgba(227, 236, 229, 0.12);
+    --scrim: rgba(0, 0, 0, 0.6);
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(227, 236, 229, 0.1);
+
+    --engraving: rgba(157, 174, 255, 0.16);
+  }
+}
+
+/* ---------- Type: extended width for headings and figures ---------- */
+[data-theme='banknote'] h1 {
+  font-stretch: 125%;
+  font-weight: 750;
+  font-size: 2.25rem;
+  letter-spacing: -0.015em;
+}
+
+[data-theme='banknote'] .chartCard h2,
+[data-theme='banknote'] .tableCard h2 {
+  font-stretch: 112%;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+[data-theme='banknote'] .kpiValue,
+[data-theme='banknote'] .miniKpi h3 {
+  font-stretch: 118%;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+[data-theme='banknote'] th {
+  font-stretch: 108%;
+  font-weight: 600;
+}
+
+[data-theme='banknote'] .logoText {
+  font-stretch: 115%;
+  font-weight: 700;
+}
+
+/* ---------- Surfaces: card stock on paper, defined by a fine rule rather than a shadow ---------- */
+[data-theme='banknote'] .kpiCard,
+[data-theme='banknote'] .chartCard,
+[data-theme='banknote'] .tableCard,
+[data-theme='banknote'] .miniKpi {
+  border: 1px solid var(--separator);
+  box-shadow: none;
+}
+
+/* ---------- The note: engraved double-rule frame + guilloche rosette ---------- */
+.netWorthHeroPattern {
+  display: none;
+}
+
+[data-theme='banknote'] .netWorthHeroCard {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: 2px;
+  padding: 26px 26px 22px;
+  box-shadow:
+    inset 0 0 0 1px var(--separator-strong),
+    inset 0 0 0 5px var(--bg-cell),
+    inset 0 0 0 6px var(--separator-strong);
+}
+
+[data-theme='banknote'] .netWorthHeroPattern {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -90px;
+  width: 440px;
+  height: 440px;
+  transform: translateY(-50%);
+  color: var(--engraving);
+  pointer-events: none;
+}
+
+[data-theme='banknote'] .netWorthHeroCard .kpiValue {
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  font-stretch: 125%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+[data-theme='banknote'] .netWorthHeroCard .kpiBreakdown li {
+  border-top-color: var(--separator);
+}
+
+@media (max-width: 899px) {
+  [data-theme='banknote'] .netWorthHeroPattern {
+    right: -160px;
+    width: 380px;
+    height: 380px;
+  }
+}
+
+/* Change chips read like rubber stamps: ruled outline, no fill. */
+[data-theme='banknote'] .kpiDeltaItem {
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* ---------- Navigation ---------- */
+[data-theme='banknote'] .sideNav {
+  background: var(--bg-grouped);
+}
+
+[data-theme='banknote'] .navLink.active {
+  background: var(--bg-cell);
+  color: var(--label);
+  box-shadow: inset 3px 0 0 var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 899px) {
+  [data-theme='banknote'] .sideNav {
+    border-radius: var(--radius-lg);
+    background: var(--glass-bg);
+  }
+
+  [data-theme='banknote'] .navLink {
+    border-radius: var(--radius-md);
+  }
+
+  [data-theme='banknote'] .navLink.active {
+    color: var(--accent-text);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+}
+
+@media (min-width: 900px) {
+  [data-theme='banknote'] .navLink .navIcon {
+    color: var(--label-2);
+  }
+
+  [data-theme='banknote'] .navLink.active .navIcon {
+    color: var(--accent);
+  }
+}
+
+/* ---------- Controls ---------- */
+[data-theme='banknote'] .modalBtn,
+[data-theme='banknote'] .headerIconBtn,
+[data-theme='banknote'] .kpiBaseCurrencySelect,
+[data-theme='banknote'] .userMenuButton {
+  border-radius: var(--radius-sm);
+}
+
+[data-theme='banknote'] .aiFab {
+  border-radius: var(--radius-md);
+}
+
+[data-theme='banknote'] .logoMark rect {
+  rx: 3px;
+}

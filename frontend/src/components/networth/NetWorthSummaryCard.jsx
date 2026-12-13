@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import KpiIcon from '../KpiIcon.jsx';
+import Guilloche from '../Guilloche.jsx';
 import { formatBaseCurrency, formatMaybeHidden, formatPercent } from '../../utils/formatters.js';
 import useApiData from '../../hooks/useApiData.js';
 import { patchJson } from '../../utils/api.js';
@@ -69,7 +70,8 @@ export default function NetWorthSummaryCard({
   const formatValue = (v) => formatBaseCurrency(v, baseCurrency);
 
   return (
-    <div className="kpiCard">
+    <div className="kpiCard netWorthHeroCard">
+      <Guilloche className="netWorthHeroPattern" />
       <p className="kpiLabel">
         <KpiIcon type="networth" />
         <span>{t('netWorth.totalNetWorth')}</span>
