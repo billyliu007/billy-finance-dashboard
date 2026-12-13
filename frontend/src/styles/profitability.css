@@ -3,10 +3,9 @@
 /* --- Profitability page --- */
 .profitabilitySection {
   background: var(--panel);
-  border: 1px solid var(--line-soft);
-  border-radius: 16px;
+  border: 0;
+  border-radius: var(--radius-md);
   padding: 16px;
-  backdrop-filter: blur(10px);
   min-width: 0;
 }
 
@@ -17,7 +16,7 @@
 .profitabilitySectionTitle {
   font-size: 1.02rem;
   font-weight: 650;
-  color: #f8fbff;
+  color: var(--label);
   margin: 0 0 10px;
   letter-spacing: 0.01em;
 }
@@ -46,7 +45,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.86rem;
-  color: #e2e8f0;
+  color: var(--label);
   cursor: pointer;
 }
 
@@ -63,7 +62,7 @@
 .profitabilityCard {
   padding: 14px;
   border-radius: 14px;
-  border: 1px solid var(--line-soft);
+  border: 0;
   background: var(--panel-strong);
   display: grid;
   gap: 6px;
@@ -76,8 +75,6 @@
   gap: 7px;
   font-size: 0.8rem;
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   font-weight: 600;
   margin: 0;
 }
@@ -87,16 +84,16 @@
   margin: 8px 0 2px;
   font-size: 1.4rem;
   font-weight: 700;
-  color: #e2e8f0;
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 
 .profitabilityCardValue.pos {
-  color: #34d399;
+  color: var(--green-text);
 }
 
 .profitabilityCardValue.neg {
-  color: #f87171;
+  color: var(--red-text);
 }
 
 .profitabilityCardSub {
@@ -116,12 +113,12 @@
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  color: #94a3b8;
+  border: 0;
+  color: var(--label-2);
   font-size: 0.72rem;
   cursor: pointer;
   user-select: none;
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--fill-3);
   padding: 0;
 }
 
@@ -134,9 +131,9 @@
   max-width: min(320px, 70vw);
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  background: rgba(15, 23, 42, 0.97);
-  color: #e2e8f0;
+  border: 0;
+  background: var(--bg-cell);
+  color: var(--label);
   font-size: 0.75rem;
   line-height: 1.35;
   opacity: 0;
@@ -153,11 +150,11 @@
 }
 
 .profitabilityCardSub.pos {
-  color: #34d399;
+  color: var(--green-text);
 }
 
 .profitabilityCardSub.neg {
-  color: #f87171;
+  color: var(--red-text);
 }
 
 .profitabilityTableWrap {
@@ -181,25 +178,25 @@
 .profitabilityTable td {
   padding: 8px 10px;
   text-align: left;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  border-bottom: 1px solid var(--separator);
 }
 
 .profitabilityTable th {
-  color: #94a3b8;
+  color: var(--label-2);
   font-weight: 600;
 }
 
 .profitabilityTable td {
-  color: #e2e8f0;
+  color: var(--label);
 }
 
 .profitabilityInput {
   width: 84px;
   padding: 6px 8px;
   border-radius: 8px;
-  border: 1px solid var(--line-soft);
+  border: 0;
   background: var(--panel-strong);
-  color: #e2e8f0;
+  color: var(--label);
   font-size: 0.88rem;
   box-sizing: border-box;
 }
@@ -211,16 +208,16 @@
 .profitabilityLabel {
   display: block;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--label-2);
   margin-bottom: 4px;
 }
 
 .profitabilitySelect {
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--line-soft);
+  border: 0;
   background: var(--panel-strong);
-  color: #e2e8f0;
+  color: var(--label);
   font-size: 0.88rem;
   min-width: 160px;
   box-sizing: border-box;
@@ -265,16 +262,16 @@
 }
 
 .rebalancePctSuffix {
-  color: #94a3b8;
+  color: var(--label-2);
   font-size: 0.86rem;
 }
 
 .profitabilityTable td.pos {
-  color: #34d399;
+  color: var(--green-text);
 }
 
 .profitabilityTable td.neg {
-  color: #f87171;
+  color: var(--red-text);
 }
 
 .profitabilityChartArea {
@@ -352,9 +349,9 @@
     display: block;
     margin-bottom: 12px;
     padding: 4px 12px 2px;
-    border: 1px solid var(--line-soft);
+  border: 0;
     border-radius: 12px;
-    background: rgba(15, 23, 42, 0.55);
+    background: var(--fill-3);
   }
 
   .rebalancePage .rebalanceWeightsTable td {
@@ -363,7 +360,7 @@
     align-items: center;
     column-gap: 10px;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    border-bottom: 1px solid var(--separator);
     font-size: 0.86rem;
     text-align: left;
     white-space: normal;
@@ -377,7 +374,7 @@
 
   .rebalancePage .rebalanceWeightsTable td::before {
     content: attr(data-label);
-    color: #94a3b8;
+    color: var(--label-2);
     font-size: 0.74rem;
     font-weight: 600;
     line-height: 1.3;

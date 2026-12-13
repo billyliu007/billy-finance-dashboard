@@ -19,8 +19,8 @@
   width: 38px;
   height: 22px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  background: rgba(15, 23, 42, 0.8);
+  border: 0;
+  background: var(--fill-3);
   position: relative;
   transition: all 140ms ease;
 }
@@ -33,23 +33,23 @@
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #cbd5e1;
+  background: var(--fill-2);
   transition: transform 140ms ease;
 }
 
 .whatIfToggleInput:checked + .whatIfToggleSwitch {
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
-  border-color: rgba(94, 234, 212, 0.6);
+  background: var(--accent-tint);
+  border-color: var(--accent);
 }
 
 .whatIfToggleInput:checked + .whatIfToggleSwitch::after {
   transform: translateX(16px);
-  background: #ecfeff;
+  background: var(--bg-cell);
 }
 
 .whatIfToggleText {
   font-size: 0.88rem;
-  color: #cbd5e1;
+  color: var(--label);
   font-weight: 600;
 }
 
@@ -58,27 +58,27 @@
   margin-bottom: 24px;
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.55);
+  border: 0;
+  background: var(--fill-3);
   max-width: 100%;
   box-sizing: border-box;
 }
 
 .whatIfHypoFundingCallout--covered {
-  border-color: rgba(45, 212, 191, 0.42);
-  background: rgba(13, 148, 136, 0.12);
+  border-color: var(--separator);
+  background: var(--accent-tint);
 }
 
 .whatIfHypoFundingCallout--short {
-  border-color: rgba(251, 113, 133, 0.45);
-  background: rgba(127, 29, 29, 0.18);
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: var(--red-tint);
 }
 
 .whatIfHypoFundingTitle {
   margin: 0 0 12px;
   font-size: 0.98rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--label);
   letter-spacing: -0.01em;
 }
 
@@ -100,7 +100,7 @@
 .whatIfHypoFundingTable td {
   padding: 8px 10px;
   text-align: right;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  border-bottom: 1px solid var(--separator);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -112,15 +112,13 @@
 }
 
 .whatIfHypoFundingTable thead th {
-  color: #94a3b8;
+  color: var(--label-2);
   font-weight: 700;
   font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .whatIfHypoFundingTable tbody td {
-  color: #e2e8f0;
+  color: var(--label);
   font-weight: 600;
 }
 
@@ -129,11 +127,11 @@
 }
 
 .whatIfHypoFundingBalance--ok {
-  color: #6ee7b7;
+  color: var(--green-text);
 }
 
 .whatIfHypoFundingBalance--short {
-  color: #fda4af;
+  color: var(--red-text);
 }
 
 .whatIfHypoFundingVerdict {
@@ -141,30 +139,30 @@
   font-size: 0.88rem;
   font-weight: 650;
   line-height: 1.45;
-  color: #e2e8f0;
+  color: var(--label);
 }
 
 .whatIfHypoFundingCallout--covered .whatIfHypoFundingVerdict {
-  color: #a7f3d0;
+  color: var(--green-text);
 }
 
 .whatIfHypoFundingCallout--short .whatIfHypoFundingVerdict {
-  color: #fecdd3;
+  color: var(--red-text);
 }
 
 .whatIfHypotheticalAggregateTitle {
   margin: 1.25rem 0 0.65rem;
   font-size: 1rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--label);
 }
 
 .whatIfAggregateSubtotalRow td {
   font-weight: 700;
-  border-top: 1px solid rgba(148, 163, 184, 0.35);
+  border-top: 1px solid var(--separator);
   padding-top: 10px;
 }
 
 .whatIfTablePurchasesAggregate .whatIfAggregateSubtotalRow td {
-  color: #e2e8f0;
+  color: var(--label);
 }

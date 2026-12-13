@@ -549,7 +549,7 @@ export default function PortfolioPositionsTable({
                         const { buys } = splitTxForItem(item);
                         return buys.length === 0 ? (
                         <tr>
-                            <td colSpan={8} style={{ color: '#94a3b8' }}>
+                            <td colSpan={8} style={{ color: 'var(--label-2)' }}>
                             {t('portfolio.noPurchasesYet')}
                           </td>
                         </tr>
@@ -660,7 +660,7 @@ export default function PortfolioPositionsTable({
                           const { sells } = splitTxForItem(item);
                           return sells.length === 0 ? (
                             <tr>
-                              <td colSpan={8} style={{ color: '#94a3b8' }}>
+                              <td colSpan={8} style={{ color: 'var(--label-2)' }}>
                                 {t('portfolio.noSalesYet')}
                               </td>
                             </tr>

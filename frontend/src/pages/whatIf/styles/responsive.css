@@ -99,7 +99,6 @@
     padding: 0 8px;
     min-width: 0;
     min-height: 40px;
-    letter-spacing: 0.04em;
     text-align: center;
   }
 
@@ -168,9 +167,9 @@
     display: block;
     margin-bottom: 10px;
     padding: 6px 10px 2px;
-    border: 1px solid var(--line-soft);
+  border: 0;
     border-radius: 12px;
-    background: rgba(15, 23, 42, 0.55);
+    background: var(--fill-3);
   }
 
   .whatIfTable td {
@@ -179,7 +178,7 @@
     align-items: center;
     column-gap: 10px;
     padding: 9px 0;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    border-bottom: 1px solid var(--separator);
     white-space: normal;
     word-break: break-word;
   }
@@ -191,7 +190,7 @@
 
   .whatIfTable td::before {
     content: attr(data-label);
-    color: #94a3b8;
+    color: var(--label-2);
     font-size: 0.74rem;
     font-weight: 600;
     line-height: 1.3;

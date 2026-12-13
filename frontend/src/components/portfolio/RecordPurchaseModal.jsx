@@ -286,7 +286,7 @@ export default function RecordPurchaseModal({ open, position, cashComponents, on
           </div>
 
           {totalAmountMode && (totalModeNetQty || totalModeAvgCost) && (
-            <div style={{ marginTop: 8, padding: '8px 12px', background: 'rgba(255,255,255,0.05)', borderRadius: 8, fontSize: 13, color: 'var(--color-text-secondary, #aaa)' }}>
+            <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--fill-3)', borderRadius: 8, fontSize: 13, color: 'var(--label-2)' }}>
               {totalModeNetQty != null && (
                 <div>Net qty: <strong style={{ color: 'var(--color-text, #fff)' }}>{totalModeNetQty.toFixed(8).replace(/\.?0+$/, '')} {symbol}</strong></div>
               )}

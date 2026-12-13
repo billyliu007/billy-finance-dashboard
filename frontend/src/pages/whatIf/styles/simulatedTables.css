@@ -49,15 +49,15 @@
 
 /* Teal accent + icon sizing (matches headerIconBtn + whatIfIconBtn elsewhere on this page) */
 .whatIfHypoAggAddBtn {
-  border-color: rgba(45, 212, 191, 0.45) !important;
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.32), rgba(7, 89, 133, 0.24)) !important;
-  color: #ecfeff !important;
+  border-color: var(--separator) !important;
+  background: var(--accent-tint) !important;
+  color: var(--label) !important;
   font-size: 1.1rem;
   font-weight: 700;
 }
 
 .whatIfHypoAggAddBtn:hover:not(:disabled) {
-  border-color: rgba(94, 234, 212, 0.65) !important;
+  border-color: var(--accent) !important;
   filter: brightness(1.05);
 }
 
@@ -69,8 +69,8 @@
 .whatIfHypoAggNestedRow td {
   padding: 0 8px 10px;
   vertical-align: top;
-  background: rgba(15, 23, 42, 0.45);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  background: var(--fill-3);
+  border-bottom: 1px solid var(--separator);
 }
 
 .whatIfHypoNestedTableWrap {
@@ -87,16 +87,14 @@
 .whatIfHypoNestedLinesTable th,
 .whatIfHypoNestedLinesTable td {
   padding: 6px 8px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  border-bottom: 1px solid var(--separator);
   text-align: left;
   vertical-align: middle;
 }
 
 .whatIfHypoNestedLinesTable thead th {
   font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #9fb8d8;
+  color: var(--label-2);
   font-weight: 650;
 }
 
@@ -126,11 +124,11 @@
 }
 
 .whatIfHypoAggPlPos {
-  color: #6ee7b7;
+  color: var(--green-text);
 }
 
 .whatIfHypoAggPlNeg {
-  color: #fca5a5;
+  color: var(--red-text);
 }
 
 @media (min-width: 901px) {

@@ -26,6 +26,14 @@ export const translations = {
       profitability: 'Trading Performance',
       development: 'Development',
       logOut: 'Log out',
+      mainNavigation: 'Main navigation',
+      short: {
+        netWorth: 'Net Worth',
+        holdings: 'Holdings',
+        performance: 'Trades',
+        scenarios: 'Scenarios',
+        rebalance: 'Rebalance',
+      },
     },
     userMenu: {
       language: 'Language',
@@ -914,6 +922,14 @@ export const translations = {
       profitability: '交易表现',
       development: '开发',
       logOut: '退出登录',
+      mainNavigation: '主导航',
+      short: {
+        netWorth: '净资产',
+        holdings: '持仓',
+        performance: '交易',
+        scenarios: '情景',
+        rebalance: '再平衡',
+      },
     },
     userMenu: {
       language: '语言',

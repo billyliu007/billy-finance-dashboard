@@ -6,11 +6,11 @@
   max-height: calc(100dvh - 36px);
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 16px;
-  background: linear-gradient(165deg, rgba(8, 16, 33, 0.98), rgba(12, 22, 43, 0.92));
-  box-shadow: 0 22px 80px rgba(1, 6, 20, 0.65);
-  color: #e2efff;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-cell);
+  box-shadow: 0 22px 80px var(--shadow-color);
+  color: var(--label);
   overflow: hidden;
 }
 
@@ -24,20 +24,20 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  border-bottom: 1px solid var(--separator);
 }
 
 .modalHeader h2 {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #f8fbff;
+  color: var(--label);
 }
 
 .modalCloseBtn {
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(15, 23, 42, 0.65);
-  color: #e2efff;
+  border: 0;
+  background: var(--fill-3);
+  color: var(--label);
   border-radius: 10px;
   padding: 6px 10px;
   cursor: pointer;
@@ -55,7 +55,7 @@
 .modalLabel {
   display: grid;
   gap: 6px;
-  color: #cbd5e1;
+  color: var(--label);
   font-size: 0.9rem;
 }
 
@@ -75,12 +75,12 @@
   margin-top: 6px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(15, 23, 42, 0.35);
+  border: 0;
+  background: var(--fill-3);
 }
 
 .portfolioDeleteTxCashToggle span {
-  color: #e2efff;
+  color: var(--label);
   font-weight: 600;
 }
 
@@ -94,12 +94,12 @@
   align-items: baseline;
   gap: 12px;
   font-size: 0.88rem;
-  color: #cbd5e1;
+  color: var(--label);
 }
 
 .transferFxRate {
   font-variant-numeric: tabular-nums;
-  color: #f8fafc;
+  color: var(--label);
   font-weight: 600;
 }
 
@@ -120,16 +120,16 @@
   margin-top: 8px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(94, 234, 212, 0.25);
-  background: rgba(15, 23, 42, 0.55);
+  border: 0;
+  background: var(--fill-3);
   font-size: 0.86rem;
-  color: #cbd5e1;
+  color: var(--label);
 }
 
 .transferFxCompareTitle {
   margin: 0 0 6px;
   font-weight: 600;
-  color: #e2efff;
+  color: var(--label);
   font-size: 0.88rem;
 }
 
@@ -140,16 +140,16 @@
 
 .transferFxCompareDiff {
   margin: 8px 0 0;
-  color: #fde68a;
+  color: var(--orange-text);
   font-weight: 600;
 }
 
 .modalInput,
 .modalSelect {
-  border: 1px solid rgba(226, 232, 240, 0.35);
+  border: 0;
   border-radius: 10px;
-  background: rgba(30, 41, 59, 0.6);
-  color: #f8fafc;
+  background: var(--fill-3);
+  color: var(--label);
   font-size: 0.95rem;
   padding: 10px;
   width: 100%;
@@ -162,7 +162,7 @@ textarea.modalInput {
 
 .modalRange {
   width: 100%;
-  accent-color: rgba(94, 234, 212, 0.95);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -181,12 +181,12 @@ textarea.modalInput {
 
 .modalRangeMeta strong {
   font-size: 0.95rem;
-  color: #e2efff;
+  color: var(--label);
 }
 
 .modalRangeMeta span {
   font-size: 0.82rem;
-  color: rgba(203, 213, 225, 0.9);
+  color: var(--label);
 }
 
 .modalCard input[type="number"] {
@@ -208,7 +208,7 @@ textarea.modalInput {
 .modalHint {
   margin: 0;
   font-size: 0.85rem;
-  color: #9fb8d8;
+  color: var(--label-2);
 }
 
 .modalFooter {
@@ -217,15 +217,15 @@ textarea.modalInput {
   gap: 10px;
   padding: 12px 16px max(8px, env(safe-area-inset-bottom));
   flex: 0 0 auto;
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
-  background: rgba(8, 16, 33, 0.92);
+  border-top: 1px solid var(--separator);
+  background: var(--bg-cell);
 }
 
 .modalDisclaimer {
   margin: 0 16px 12px;
   padding: 0;
   font-size: 0.72rem;
-  color: rgba(148, 163, 184, 0.6);
+  color: var(--label-2);
   line-height: 1.35;
 }
 
@@ -247,18 +247,18 @@ textarea.modalInput {
   width: 100%;
   text-align: left;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(15, 23, 42, 0.75);
+  border: 0;
+  background: var(--fill-3);
   padding: 6px 10px;
   display: grid;
   gap: 2px;
   cursor: pointer;
-  color: #e2efff;
+  color: var(--label);
 }
 
 .modalProductItem.isSelected {
-  border-color: rgba(94, 234, 212, 0.75);
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.35), rgba(7, 89, 133, 0.28));
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 
 .modalProductMain {
@@ -268,13 +268,13 @@ textarea.modalInput {
 
 .modalProductSub {
   font-size: 0.78rem;
-  color: #9fb8d8;
+  color: var(--label-2);
 }
 
 .modalBtn {
-  border: 1px solid rgba(94, 234, 212, 0.45);
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
-  color: #ecfeff;
+  border: 0;
+  background: var(--accent-tint);
+  color: var(--accent-text);
   border-radius: 10px;
   font-weight: 650;
   padding: 9px 12px;
@@ -282,26 +282,26 @@ textarea.modalInput {
 }
 
 .modalBtn.secondary {
-  border-color: rgba(148, 163, 184, 0.25);
-  background: rgba(15, 23, 42, 0.65);
-  color: #cfe2ff;
+  border-color: var(--separator);
+  background: var(--fill-3);
+  color: var(--label);
 }
 
 .modalBtn.danger {
-  border-color: rgba(248, 113, 113, 0.5);
-  background: rgba(185, 28, 28, 0.25);
-  color: #fecaca;
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: var(--red-tint);
+  color: var(--red-text);
 }
 
 .modalBtn.danger:hover:not(:disabled) {
-  border-color: rgba(248, 113, 113, 0.7);
-  background: rgba(185, 28, 28, 0.35);
+  border-color: var(--red);
+  background: var(--red-tint);
 }
 
 .modalBtn:disabled {
-  border-color: rgba(148, 163, 184, 0.2);
-  background: rgba(30, 41, 59, 0.5);
-  color: rgba(203, 213, 225, 0.5);
+  border-color: var(--separator);
+  background: var(--fill-3);
+  color: var(--label);
   cursor: not-allowed;
   opacity: 0.7;
 }

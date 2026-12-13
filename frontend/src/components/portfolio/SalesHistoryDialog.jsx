@@ -249,7 +249,7 @@ export default function SalesHistoryDialog({ open, onClose, symbol, hideValues, 
           )}
 
           <div style={{ marginTop: 14 }}>
-            <h3 style={{ margin: '8px 0 10px', fontSize: '0.9rem', color: '#dbeafe' }}>
+            <h3 style={{ margin: '8px 0 10px', fontSize: '0.9rem', color: 'var(--label)' }}>
               {t('modals.historyFor', { symbol: sym })}
             </h3>
             {loading ? (

@@ -33,7 +33,7 @@
   margin: 0 0 12px;
   padding: 0;
   flex-shrink: 0;
-  border: 1px solid rgba(127, 127, 127, 0.2);
+  border: 1px solid var(--separator);
   border-radius: 10px;
 }
 @media (min-width: 700px) {
@@ -43,7 +43,7 @@
   }
 }
 .webullItem + .webullItem {
-  border-top: 1px solid rgba(127, 127, 127, 0.15);
+  border-top: 1px solid var(--separator);
 }
 .webullItemMain {
   display: flex;
@@ -90,7 +90,7 @@
   padding: 1px 6px;
   border-radius: 999px;
   font-size: 0.72rem;
-  background: rgba(127, 127, 127, 0.15);
+  background: var(--fill-3);
 }
 .webullRowError {
   display: block;

@@ -1,97 +1,268 @@
-/* App header, side navigation and main content area. */
+/*
+ * App shell: navigation layer and content area.
+ *
+ * Layout follows available width, not device (HIG layout.md › Size classes):
+ *   - below 900px (compact): top bar with brand + account, floating bottom tab bar;
+ *   - 900px and up (regular): sidebar on the left, account in a toolbar above the content.
+ * Only the navigation layer uses the translucent material; content stays on solid
+ * backgrounds (HIG materials.md › Liquid Glass). 900px is a skill suggestion, not an Apple value.
+ */
 
+.appShell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--label);
+  overflow-x: clip;
+}
+
+/* ---------- Brand ---------- */
+.logoWordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--label);
+}
+
+.logoMark {
+  flex-shrink: 0;
+  display: block;
+}
+
+.logoText {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* ---------- Top bar (compact) / toolbar (regular) ---------- */
 .appHeader {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(6, 12, 25, 0.96), rgba(5, 10, 21, 0.92));
-  flex-shrink: 0;
+  min-height: 52px;
+  padding: calc(env(safe-area-inset-top) + 6px) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--separator);
 }
 
 .appHeaderBrand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0;
-  text-transform: none;
-  letter-spacing: 0;
-  color: #b6fdff;
-  font-weight: 700;
-}
-
-.appHeaderBrand .logoWordmark {
-  display: block;
+  min-width: 0;
 }
 
 .appBody {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
   min-width: 0;
-}
-
-.sideNav {
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(6, 12, 25, 0.92), rgba(5, 10, 21, 0.92));
-  backdrop-filter: blur(14px);
-  padding: 14px 16px;
-}
-
-.sideNavTabs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-.privacyToggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  color: var(--text-dim);
-  font-size: 0.82rem;
-  padding: 8px 10px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
-}
-
-.privacyToggle input {
-  accent-color: var(--accent);
-}
-
-.navLink {
-  color: #d1dcf3;
-  text-decoration: none;
-  padding: 11px 12px;
-  border-radius: 11px;
-  border: 1px solid transparent;
-  font-weight: 600;
-  font-size: 0.92rem;
-  transition: all 180ms ease;
-  text-align: center;
-}
-
-.navLink:hover {
-  background: rgba(15, 24, 43, 0.78);
-  border-color: var(--line);
-}
-
-.navLink.active {
-  background: linear-gradient(120deg, rgba(14, 116, 144, 0.28), rgba(7, 89, 133, 0.2));
-  border-color: rgba(94, 234, 212, 0.52);
-  color: #ecfeff;
-  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.2);
 }
 
 .mainContent {
-  flex: 1;
-  padding: 24px 26px 28px;
   width: 100%;
   min-width: 0;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px max(16px, env(safe-area-inset-right)) calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 32px) max(16px, env(safe-area-inset-left));
+}
+
+/* ---------- Navigation: bottom tab bar (compact) ---------- */
+.sideNavBrand {
+  display: none;
+}
+
+.sideNav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(calc(100vw - 20px), 480px);
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--shadow-pop);
+}
+
+.sideNavTabs {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.navLink {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border-radius: 999px;
+  color: var(--label-2);
+  text-decoration: none;
+  font-size: 0.6875rem; /* Caption 2, 11pt: the tab bar label size */
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navLink .navIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.navLink.active {
+  color: var(--accent-text);
+  background: var(--fill-2);
+}
+
+.navLabel--full,
+.navLink--sidebarOnly {
+  display: none;
+}
+
+.navLabel--short {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Regular width: sidebar ---------- */
+@media (min-width: 900px) {
+  .appShell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'nav header'
+      'nav main';
+  }
+
+  .appHeader {
+    grid-area: header;
+    justify-content: flex-end;
+    min-height: 56px;
+    padding: 10px 32px;
+    background: var(--bg-grouped);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+
+  .appHeaderBrand {
+    display: none;
+  }
+
+  .appBody {
+    display: contents;
+  }
+
+  .mainContent {
+    grid-area: main;
+    padding: 4px 32px 48px;
+  }
+
+  .sideNav {
+    grid-area: nav;
+    position: sticky;
+    top: 0;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 18px 12px;
+    border-radius: 0;
+    border: 0;
+    border-right: 0.5px solid var(--separator);
+    box-shadow: none;
+    background: var(--glass-bg);
+  }
+
+  .sideNavBrand {
+    display: block;
+    padding: 4px 10px;
+  }
+
+  .sideNavTabs {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+  }
+
+  .navLink {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 36px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    color: var(--label);
+    font-size: 0.9375rem; /* Subhead, 15pt */
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .navLink .navIcon {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+  }
+
+  .navLink:hover {
+    background: var(--fill-3);
+  }
+
+  .navLink.active {
+    color: var(--label);
+    background: var(--fill);
+  }
+
+  .navLabel--full,
+  .navLink--sidebarOnly {
+    display: flex;
+  }
+
+  .navLabel--short {
+    display: none;
+  }
+
+  .userMenuLink--narrowOnly {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .appHeader,
+  .sideNav {
+    background: var(--bg-cell);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .sideNav,
+  .appHeader {
+    border-color: var(--separator-strong);
+  }
 }

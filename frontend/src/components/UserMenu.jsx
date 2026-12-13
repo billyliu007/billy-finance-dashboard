@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext.jsx';
+import { SHOW_DEVELOPMENT_PAGE } from '../constants.js';
 
 function getInitials(name, email) {
   const source = name || email || '';
@@ -69,6 +70,16 @@ export default function UserMenu({ user, onLogout }) {
           >
             {t('userMenu.settings')}
           </Link>
+          {SHOW_DEVELOPMENT_PAGE && (
+            <Link
+              to="/development"
+              className="userMenuItem userMenuLink userMenuLink--narrowOnly"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+            >
+              {t('nav.development')}
+            </Link>
+          )}
           {/* Privacy mode toggle removed: always show full values. */}
           <div className="userMenuDivider" />
           <button

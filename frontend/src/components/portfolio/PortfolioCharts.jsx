@@ -21,7 +21,7 @@ import { useLanguage } from '../../contexts/LanguageContext.jsx';
 
 function HoldingAxisTick({ y, payload }) {
   return (
-    <text x={0} y={y} dy={5} fill="#cbd5e1" fontSize={12} textAnchor="start">
+    <text x={0} y={y} dy={5} fill="var(--label-2)" fontSize={12} textAnchor="start">
       {payload.value}
     </text>
   );
@@ -40,14 +40,14 @@ function PnlTooltip({ active, payload, hideValues, t }) {
   return (
     <div
       style={{
-        backgroundColor: '#0b1220',
-        border: '1px solid #334155',
+        backgroundColor: 'var(--bg-elevated)',
+        border: '0.5px solid var(--separator)',
         borderRadius: '10px',
-        color: '#e2e8f0',
+        color: 'var(--label)',
         padding: '8px 10px',
       }}
     >
-      <p style={{ margin: 0, color: '#f8fafc', fontWeight: 600 }}>{point.name}</p>
+      <p style={{ margin: 0, color: 'var(--label)', fontWeight: 600 }}>{point.name}</p>
       <p style={{ margin: '4px 0 0' }}>
         {t('portfolio.chartTooltipPl')}: {formatMaybeHidden(hideValues, formatMoney, Number(point.pnl) || 0, t('app.hidden'))}
       </p>
@@ -70,7 +70,7 @@ function ActiveAllocationShape(props) {
   } = props;
 
   return (
-    <g style={{ filter: 'drop-shadow(0 0 10px rgba(56,189,248,0.45))' }}>
+    <g>
       <Sector
         cx={cx}
         cy={cy}
@@ -79,7 +79,7 @@ function ActiveAllocationShape(props) {
         innerRadius={innerRadius}
         outerRadius={outerRadius + 8}
         fill={fill}
-        stroke="#67e8f9"
+        stroke="var(--accent)"
         strokeWidth={2}
       />
       <Sector
@@ -89,7 +89,7 @@ function ActiveAllocationShape(props) {
         endAngle={endAngle}
         innerRadius={outerRadius + 10}
         outerRadius={outerRadius + 13}
-        fill="#67e8f9"
+        fill="var(--accent)"
         fillOpacity={0.7}
         stroke="none"
       />
@@ -114,9 +114,8 @@ function ActivePnlBar(props) {
       height={height}
       radius={4}
       fill={fill}
-      stroke="#67e8f9"
+      stroke="var(--accent)"
       strokeWidth={2}
-      style={{ filter: 'drop-shadow(0 0 8px rgba(56,189,248,0.45))' }}
     />
   );
 }
@@ -135,7 +134,7 @@ function PnlBarLabel({ x, y, width, height, index, data, hideValues, t }) {
   const textAnchor = pnl >= 0 ? 'start' : 'end';
 
   return (
-    <text x={labelX} y={y + height / 2} dy={-2} fill="#e2e8f0" fontSize={11} textAnchor={textAnchor}>
+    <text x={labelX} y={y + height / 2} dy={-2} fill="var(--label)" fontSize={11} textAnchor={textAnchor}>
       <tspan x={labelX} dy="0">{moneyText}</tspan>
       <tspan x={labelX} dy="12">{pctText}</tspan>
     </text>
@@ -175,13 +174,17 @@ export default function PortfolioCharts({ hideValues, allocationData, chartData,
                 onMouseEnter={(_, index) => setActivePieIndex(index)}
                 onMouseLeave={() => setActivePieIndex(-1)}
                 labelLine={false}
-                label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(1)}%`}
+                label={({ x, y, textAnchor, name, percent }) => (
+                  <text x={x} y={y} textAnchor={textAnchor} dominantBaseline="central" fill="var(--label)" fontSize={12}>
+                    {`${name} ${((percent || 0) * 100).toFixed(1)}%`}
+                  </text>
+                )}
               >
                 {pieCells.map((cell) => (
                   <Cell
                     key={cell.key}
                     fill={cell.fill}
-                    stroke="#0b1220"
+                    stroke="var(--bg-cell)"
                     strokeWidth={2}
                   />
                 ))}
@@ -189,13 +192,13 @@ export default function PortfolioCharts({ hideValues, allocationData, chartData,
               <Tooltip
                 formatter={(value) => formatMaybeHidden(hideValues, formatMoney, Number(value) || 0)}
                 contentStyle={{
-                  backgroundColor: '#0b1220',
-                  border: '1px solid #334155',
+                  backgroundColor: 'var(--bg-elevated)',
+                  border: '0.5px solid var(--separator)',
                   borderRadius: '10px',
-                  color: '#e2e8f0',
+                  color: 'var(--label)',
                 }}
-                labelStyle={{ color: '#f8fafc' }}
-                itemStyle={{ color: '#e2e8f0' }}
+                labelStyle={{ color: 'var(--label)' }}
+                itemStyle={{ color: 'var(--label)' }}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -206,12 +209,12 @@ export default function PortfolioCharts({ hideValues, allocationData, chartData,
         <h2>{t('portfolio.unrealizedPlByHolding')}</h2>
         <div className="chartArea compact">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} layout="vertical" margin={{ top: 8, right: 18, left: 0, bottom: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+            <BarChart data={chartData} layout="vertical" margin={{ top: 8, right: 72, left: 0, bottom: 8 }}>
+              <CartesianGrid stroke="var(--separator)" vertical={false} />
               <XAxis
                 type="number"
                 tickFormatter={(value) => formatMaybeHidden(hideValues, formatMoney, Number(value) || 0, '')}
-                tick={{ fill: '#94a3b8', fontSize: 12 }}
+                tick={{ fill: 'var(--label-2)', fontSize: 12 }}
               />
               <YAxis
                 type="category"
@@ -225,15 +228,15 @@ export default function PortfolioCharts({ hideValues, allocationData, chartData,
                 content={<PnlTooltip hideValues={hideValues} t={t} />}
                 cursor={false}
                 contentStyle={{
-                  backgroundColor: '#0b1220',
-                  border: '1px solid #334155',
+                  backgroundColor: 'var(--bg-elevated)',
+                  border: '0.5px solid var(--separator)',
                   borderRadius: '10px',
-                  color: '#e2e8f0',
+                  color: 'var(--label)',
                 }}
-                labelStyle={{ color: '#f8fafc' }}
-                itemStyle={{ color: '#e2e8f0' }}
+                labelStyle={{ color: 'var(--label)' }}
+                itemStyle={{ color: 'var(--label)' }}
               />
-              <ReferenceLine x={0} stroke="#64748b" />
+              <ReferenceLine x={0} stroke="var(--separator-strong)" />
               <Bar dataKey="pnl" radius={[4, 4, 4, 4]} activeBar={<ActivePnlBar />}>
                 <LabelList content={(props) => (
                   <PnlBarLabel

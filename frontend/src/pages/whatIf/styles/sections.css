@@ -9,22 +9,18 @@
 /* —— Hypothetical buy vs sell: distinct shells so sections are not visually identical —— */
 .whatIfSection.whatIfSection--hypoBuy {
   padding: 18px 18px 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(45, 212, 191, 0.28);
-  background: linear-gradient(160deg, rgba(13, 148, 136, 0.14) 0%, rgba(15, 23, 42, 0.42) 48%, rgba(15, 23, 42, 0.55) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(94, 234, 212, 0.07),
-    0 12px 40px rgba(0, 0, 0, 0.18);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--separator);
+  background: var(--accent-tint);
+  box-shadow: 0 12px 40px var(--shadow-color);
 }
 
 .whatIfSection.whatIfSection--hypoSell {
   padding: 18px 18px 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(251, 146, 60, 0.3);
-  background: linear-gradient(160deg, rgba(194, 65, 12, 0.16) 0%, rgba(15, 23, 42, 0.45) 48%, rgba(15, 23, 42, 0.58) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(253, 186, 116, 0.06),
-    0 12px 40px rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, transparent);
+  background: var(--orange-tint);
+  box-shadow: 0 12px 40px var(--shadow-color);
 }
 
 .whatIfHypoSectionHead {
@@ -59,11 +55,9 @@
   min-width: 200px;
   padding: 6px;
   border-radius: 10px;
-  border: 1px solid rgba(45, 212, 191, 0.35);
-  background: rgba(15, 23, 42, 0.98);
-  box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border: 0;
+  background: var(--bg-cell);
+  box-shadow: 0 10px 28px var(--shadow-color);
 }
 
 .whatIfHypoAddMenuItem {
@@ -75,7 +69,7 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #e2e8f0;
+  color: var(--label);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -83,30 +77,28 @@
 
 .whatIfHypoAddMenuItem:hover,
 .whatIfHypoAddMenuItem:focus-visible {
-  background: rgba(45, 212, 191, 0.14);
+  background: var(--accent-tint);
   outline: none;
 }
 
 .whatIfHypoAddMenu--sell {
-  border-color: rgba(251, 146, 60, 0.42);
-  background: rgba(30, 18, 12, 0.98);
-  box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border-color: color-mix(in srgb, var(--orange) 45%, transparent);
+  background: var(--bg-cell);
+  box-shadow: 0 10px 28px var(--shadow-color);
 }
 
 .whatIfHypoAddMenu--sell .whatIfHypoAddMenuItem:hover,
 .whatIfHypoAddMenu--sell .whatIfHypoAddMenuItem:focus-visible {
-  background: rgba(249, 115, 22, 0.16);
+  background: var(--orange-tint);
 }
 
 .whatIfHypoAddMenuTrigger--sell {
-  color: #fed7aa;
-  border-color: rgba(251, 146, 60, 0.45);
-  background: rgba(67, 20, 7, 0.45);
+  color: var(--orange-text);
+  border-color: color-mix(in srgb, var(--orange) 45%, transparent);
+  background: var(--red-tint);
 }
 
 .whatIfHypoAddMenuTrigger--sell:hover,
 .whatIfHypoAddMenuTrigger--sell:focus-visible {
-  background: rgba(124, 45, 18, 0.55);
+  background: var(--orange-tint);
 }

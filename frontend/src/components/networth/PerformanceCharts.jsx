@@ -44,9 +44,8 @@ function ActivePeriodBar(props) {
       height={height}
       radius={4}
       fill={fill}
-      stroke="#67e8f9"
+      stroke="var(--accent)"
       strokeWidth={2}
-      style={{ filter: 'drop-shadow(0 0 8px rgba(56,189,248,0.45))' }}
     />
   );
 }
@@ -66,14 +65,14 @@ function PeriodReturnTooltip({ active, payload, hideValues, baseCurrency = 'USD'
   return (
     <div
       style={{
-        backgroundColor: '#0b1220',
-        border: '1px solid #334155',
+        backgroundColor: 'var(--bg-elevated)',
+        border: '0.5px solid var(--separator)',
         borderRadius: '10px',
-        color: '#e2e8f0',
+        color: 'var(--label)',
         padding: '8px 10px',
       }}
     >
-      <p style={{ margin: 0, color: '#f8fafc', fontWeight: 600 }}>
+      <p style={{ margin: 0, color: 'var(--label)', fontWeight: 600 }}>
         {formatLocalDateTime(point.recordedAtUtc || point.dateTimeLabel || point.date)}
       </p>
       <p style={{ margin: '4px 0 0' }}>
@@ -130,7 +129,7 @@ export default function PerformanceCharts({ hideValues, cashflowData, derivedSer
             hideValues={hideValues}
             formatDisplayValue={(v) => formatValue(v)}
             tooltipSeriesName={t('netWorth.tooltipNetWorth')}
-            stroke="#22d3ee"
+            stroke="var(--accent)"
             strokeWidth={2.5}
             yDomain={netWorthDomain}
             tooltipUseDateTime
@@ -143,12 +142,12 @@ export default function PerformanceCharts({ hideValues, cashflowData, derivedSer
         <div className="chartArea compact">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={derivedSeries} margin={CHART_MARGIN}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+              <CartesianGrid stroke="var(--separator)" vertical={false} />
               <XAxis
                 dataKey="date"
                 tickFormatter={isSmallScreen ? formatTrendXAxisLabelCompact : formatMonthXAxisLabel}
                 tick={{
-                  fill: '#94a3b8',
+                  fill: 'var(--label-2)',
                   fontSize: isSmallScreen ? 11 : 12,
                   angle: isSmallScreen ? -35 : 0,
                   textAnchor: isSmallScreen ? 'end' : 'middle',
@@ -158,23 +157,23 @@ export default function PerformanceCharts({ hideValues, cashflowData, derivedSer
                 interval={isSmallScreen ? 'preserveStartEnd' : derivedSeries.length <= 12 ? 0 : 'preserveStartEnd'}
                 minTickGap={isSmallScreen ? 26 : 34}
               />
-              <YAxis tickFormatter={(value) => `${value}%`} tick={{ fill: '#94a3b8', fontSize: 12 }} />
+              <YAxis tickFormatter={(value) => `${value}%`} tick={{ fill: 'var(--label-2)', fontSize: 12 }} />
               <Tooltip
                 content={<PeriodReturnTooltip hideValues={hideValues} baseCurrency={baseCurrency} t={t} />}
                 cursor={false}
                 contentStyle={{
-                  backgroundColor: '#0b1220',
-                  border: '1px solid #334155',
+                  backgroundColor: 'var(--bg-elevated)',
+                  border: '0.5px solid var(--separator)',
                   borderRadius: '10px',
-                  color: '#e2e8f0',
+                  color: 'var(--label)',
                 }}
-                labelStyle={{ color: '#f8fafc' }}
-                itemStyle={{ color: '#e2e8f0' }}
+                labelStyle={{ color: 'var(--label)' }}
+                itemStyle={{ color: 'var(--label)' }}
               />
-              <ReferenceLine y={0} stroke="#64748b" />
+              <ReferenceLine y={0} stroke="var(--separator-strong)" />
               <Bar dataKey="derivedChangePct" radius={[4, 4, 0, 0]} activeBar={<ActivePeriodBar />}>
                 {derivedSeries.map((entry, index) => (
-                  <Cell key={`${entry.date}-${index}`} fill={entry.derivedChangePct >= 0 ? '#22c55e' : '#fb7185'} />
+                  <Cell key={`${entry.date}-${index}`} fill={entry.derivedChangePct >= 0 ? 'var(--green)' : 'var(--red)'} />
                 ))}
               </Bar>
             </BarChart>

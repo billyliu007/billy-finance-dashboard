@@ -3,13 +3,5 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 export const SHOW_DEVELOPMENT_PAGE =
   import.meta.env.VITE_SHOW_DEVELOPMENT_PAGE === 'true' || import.meta.env.DEV;
 
-export const HOLDING_COLORS = [
-  '#22d3ee',
-  '#f59e0b',
-  '#a78bfa',
-  '#34d399',
-  '#f472b6',
-  '#60a5fa',
-  '#f87171',
-  '#facc15',
-];
+// Fixed-order categorical series; values live in index.css (--series-N) with light and dark steps.
+export const HOLDING_COLORS = Array.from({ length: 8 }, (_, i) => `var(--series-${i + 1})`);
