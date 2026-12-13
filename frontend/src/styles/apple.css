@@ -387,6 +387,58 @@ select.kpiBaseCurrencySelect {
   box-shadow: var(--shadow-pop);
 }
 
+.userMenuItem {
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  padding: 7px 10px;
+}
+
+.userMenuItem:hover {
+  border: 0;
+  background: var(--fill-3);
+}
+
+.userMenuItem.active {
+  border: 0;
+  background: var(--fill-2);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.userMenuItem.danger:hover {
+  border: 0;
+}
+
+.userMenuDivider {
+  border-top: 0.5px solid var(--separator);
+}
+
+.userMenuThemeItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Theme swatches use fixed colors on purpose: each previews its own theme. */
+.themeSwatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+}
+
+.themeSwatch--clear {
+  background: linear-gradient(135deg, #f2f2f7 0 50%, #007aff 50% 100%);
+}
+
+.themeSwatch--banknote {
+  background:
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 2px, rgba(23, 66, 54, 0.35) 2px 2.6px),
+    #dfe8de;
+}
+
 /* ---------- AI assistant button ---------- */
 .aiFab {
   border: 0;

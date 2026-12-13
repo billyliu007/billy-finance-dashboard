@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext.jsx';
 import { SHOW_DEVELOPMENT_PAGE } from '../constants.js';
+import { THEMES, useTheme } from '../contexts/ThemeContext.jsx';
 
 function getInitials(name, email) {
   const source = name || email || '';
@@ -13,6 +14,7 @@ function getInitials(name, email) {
 
 export default function UserMenu({ user, onLogout }) {
   const { language, setLanguage, t } = useLanguage();
+  const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -60,6 +62,22 @@ export default function UserMenu({ user, onLogout }) {
             >
               {t('userMenu.chinese')}
             </button>
+          </div>
+          <div className="userMenuDivider" />
+          <div className="userMenuSection" role="group" aria-label={t('userMenu.theme')}>
+            <div className="userMenuLabel">{t('userMenu.theme')}</div>
+            {THEMES.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`userMenuItem userMenuThemeItem${theme === id ? ' active' : ''}`}
+                aria-pressed={theme === id}
+                onClick={() => setTheme(id)}
+              >
+                <span className={`themeSwatch themeSwatch--${id}`} aria-hidden="true" />
+                <span>{t(`userMenu.themes.${id}`)}</span>
+              </button>
+            ))}
           </div>
           <div className="userMenuDivider" />
           <Link

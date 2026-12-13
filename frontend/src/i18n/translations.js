@@ -39,6 +39,11 @@ export const translations = {
       language: 'Language',
       english: 'English',
       chinese: '中文',
+      theme: 'Theme',
+      themes: {
+        clear: 'Clear',
+        banknote: 'Banknote',
+      },
       settings: 'Settings',
       logOut: 'Log out',
     },
@@ -935,6 +940,11 @@ export const translations = {
       language: '语言',
       english: 'English',
       chinese: '中文',
+      theme: '主题',
+      themes: {
+        clear: '清爽',
+        banknote: '钞票',
+      },
       settings: '设置',
       logOut: '退出登录',
     },
