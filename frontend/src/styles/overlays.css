@@ -4,3 +4,13 @@
 body:has(.modalOverlay) .aiFab {
   visibility: hidden;
 }
+
+/* While a dialog is open: hide the bottom tab bar and stop the page behind it from scrolling. */
+body:has(.modalOverlay) .sideNav {
+  visibility: hidden;
+}
+
+html:has(.modalOverlay),
+body:has(.modalOverlay) {
+  overflow: hidden;
+}

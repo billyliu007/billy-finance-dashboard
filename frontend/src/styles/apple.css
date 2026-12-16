@@ -350,10 +350,13 @@ select.kpiBaseCurrencySelect {
   /* Compact width: dialogs present as bottom sheets. */
   .modalOverlay {
     place-items: end center;
+    align-items: end;
     padding: 0;
   }
 
   .modalCard {
+    /* The older responsive rule's margin: auto centred the sheet mid-screen; dock it to the bottom. */
+    margin: 0;
     width: 100%;
     max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
