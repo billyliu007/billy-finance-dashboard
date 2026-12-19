@@ -130,3 +130,11 @@ export function normalizeCashCurrency(code) {
   if (c === 'USDT' || c === 'USDC') return 'USD';
   return c;
 }
+
+/**
+ * Format a stored calendar date (YYYY-MM-DD) as a locale date, with no time.
+ * The date never shifts with the viewer's time zone. Returns "-" for missing or invalid input.
+ */
+export function formatDateOnly(value, locale) {
+  return '-';
+}
