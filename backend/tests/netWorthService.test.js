@@ -190,3 +190,14 @@ test('maxDrawdown A8: non-positive values are skipped as peaks', () => {
   assert.strictEqual(dd.trough.netWorth, 25);
   assert.strictEqual(dd.recovered, false);
 });
+
+test('maxDrawdown A9: no fall counts as recovered', () => {
+  assert.strictEqual(maxDrawdownOf([100, 110, 120]).recovered, true);
+});
+
+test('maxDrawdown A10: all non-positive history is 0 on the first snapshot', () => {
+  const dd = maxDrawdownOf([-10, -20]);
+  assert.strictEqual(dd.pct, 0);
+  assert.strictEqual(dd.peak.date, '2024-01-01');
+  assert.strictEqual(dd.trough.date, '2024-01-01');
+});

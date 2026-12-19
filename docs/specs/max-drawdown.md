@@ -35,6 +35,10 @@ performance.summary.maxDrawdown = {
 3. If two falls tie, report the earlier one.
 4. A peak with net worth ≤ 0 cannot be a percentage base; skip it as a peak.
 5. `recovered` is true only if a snapshot after the trough is ≥ the peak.
+6. When `pct` is 0 there was nothing to recover from, so `recovered` is
+   `true`. (Added during the build: rule 5 alone left this case undefined.)
+7. If no value is positive, there is no valid peak: `pct` is 0 on the first
+   snapshot. (Added during the build.)
 
 ## Acceptance criteria
 
@@ -51,6 +55,8 @@ Each line below becomes at least one unit test in
 | A6 | `[100, 50, 60]` | `pct -50`, peak 100, trough 50, `recovered false` |
 | A7 | `[100, 80, 100, 80]` | `pct -20`, the first fall (earlier dates) |
 | A8 | `[0, -10, 50, 25]` | `pct -50`, peak 50 (non-positive peaks skipped) |
+| A9 | `[100, 110, 120]` | `recovered true` (rule 6) |
+| A10 | `[-10, -20]` | `pct 0`, peak and trough on the first snapshot (rule 7) |
 
 ## UI
 
