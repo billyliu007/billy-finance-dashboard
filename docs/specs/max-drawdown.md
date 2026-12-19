@@ -4,6 +4,11 @@ Status: draft, awaiting Billy's review
 Date: 2026-12-19
 Intent: [../intents/max-drawdown.md](../intents/max-drawdown.md)
 
+## Changelog
+
+- Rev 2 (2026-12-19): date-only subtitle, recovery status, note moved to tooltip. Issues #2, #3, #4.
+- Rev 1 (2026-12-19): first version, PR #1. Rules 6–7 added during the build.
+
 ## Where it lives
 
 - Computed in the backend, in `backend/src/services/netWorthService.js`, from
@@ -59,11 +64,6 @@ Each line below becomes at least one unit test in
 | A10 | `[-10, -20]` | `pct 0`, peak and trough on the first snapshot (rule 7) |
 
 ## UI
-
-Revision 2 (2026-12-19), from Billy's feedback on the live tile: the
-subtitle was too long, and it didn't say whether the fall had recovered.
-It also showed a false time, and could show the previous day west of UTC
-(a date-only value was read as UTC midnight and shifted to local time).
 
 - A tile in the existing KPI row: label "Max Drawdown" / "最大回撤".
 - Value: the percent, styled `neg` when below 0.
