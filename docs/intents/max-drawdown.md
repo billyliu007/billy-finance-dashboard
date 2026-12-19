@@ -27,9 +27,9 @@ Example: 100 → 120 → 90 → 130 → 110 gives a max drawdown of 120 → 90 =
 - **Series:** raw net worth snapshots in the user's display base currency.
   Deposits, withdrawals and spending are not adjusted for, so they can show
   up as drawdown. The user is told so on the page.
-- **Privacy:** the percentage, dates and recovery status stay visible when
-  values are hidden, since they reveal no amounts. Money amounts on the tile
-  (the peak and trough values, #7) are hidden like the other tiles' amounts.
+- **Privacy:** this tile ignores "hide values". The percentage, dates,
+  recovery status and the peak and trough amounts (#7) all stay visible.
+  This is a deliberate exception to the other tiles, which hide amounts.
 
 ## Success looks like
 
