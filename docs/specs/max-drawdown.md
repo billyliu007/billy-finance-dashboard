@@ -6,6 +6,7 @@ Intent: [../intents/max-drawdown.md](../intents/max-drawdown.md)
 
 ## Changelog
 
+- Rev 3 (2026-12-19): peak and trough amounts in the base currency, hidden with values. Issue #7.
 - Rev 2 (2026-12-19): date-only subtitle, recovery status, note moved to tooltip. Issues #2, #3, #4.
 - Rev 1 (2026-12-19): first version, PR #1. Rules 6–7 added during the build.
 
@@ -69,7 +70,10 @@ Each line below becomes at least one unit test in
 - Value: the percent, styled `neg` when below 0.
 - Subtitle line 1: peak date → trough date, **date only, no time**. The date
   is the snapshot's calendar date as stored, the same in every time zone.
-- Subtitle line 2 (only when `pct < 0`): "Recovered" / "已恢复" styled `pos`,
+- Subtitle line 2 (only when `pct < 0`): peak amount → trough amount in the
+  user's display base currency (the `netWorth` values, already in that
+  currency). When values are hidden, show "Hidden" instead of the amounts.
+- Subtitle line 3 (only when `pct < 0`): "Recovered" / "已恢复" styled `pos`,
   or "Not yet recovered" / "尚未恢复" styled `neg`, from `recovered`.
 - The "Not adjusted for deposits or withdrawals" / "未扣除存取款影响" note moves
   from the subtitle into a hover tooltip on the tile label, to keep it short.
@@ -84,6 +88,20 @@ Each line below becomes at least one unit test in
 | D2 | `2024-02-01` | en-US, America/New_York | `02/01/2024` (not 01/31) |
 | D3 | `2024-02-01` | en-GB, any | `01/02/2024` |
 | D4 | empty or invalid | any | `-` |
+
+### Amount display acceptance
+
+The subtitle's text lines come from one pure helper, so they can be unit
+tested without a browser. Dates in these cases are `2024-02-01` → `2024-03-01`,
+locale en-US.
+
+| # | maxDrawdown | Base / hidden | Expected amounts line |
+|---|-------------|---------------|-----------------------|
+| E1 | pct −25, peak 120000, trough 90000 | SGD, shown | `S$120,000 -> S$90,000` |
+| E2 | same | USD, shown | `$120,000.00 -> $90,000.00` |
+| E3 | same | SGD, hidden | `Hidden` (dates and status unchanged) |
+| E4 | pct 0 | any | no subtitle lines |
+| E5 | `null` | any | no subtitle lines |
 
 ## Verification
 
