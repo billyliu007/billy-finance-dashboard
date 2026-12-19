@@ -5,8 +5,11 @@ import { useLanguage } from '../../contexts/LanguageContext.jsx';
 export default function PerformanceKpis({ hideValues, summary, baseCurrency = 'USD' }) {
   const { t } = useLanguage();
   const formatValue = (v) => formatBaseCurrency(v, baseCurrency);
+  const formatDate = (point) => formatLocalDateTime(point.date, { includeSeconds: false });
+  // A percentage, so it stays visible when values are hidden (see docs/intents/max-drawdown.md).
+  const drawdown = summary.maxDrawdown;
   return (
-    <div className="kpiRow">
+    <div className="kpiRow kpiRow--items-5">
       <article className="miniKpi">
         <p>
           <KpiIcon type="latest" />
@@ -53,6 +56,19 @@ export default function PerformanceKpis({ hideValues, summary, baseCurrency = 'U
           {formatLocalDateTime(summary.bottom.dateTimeLabel || summary.bottom.recordedAtUtc || summary.bottom.date, {
             includeSeconds: false,
           })}
+        </small>
+      </article>
+      <article className="miniKpi">
+        <p>
+          <KpiIcon type="atl" />
+          <span>{t('netWorth.maxDrawdown')}</span>
+        </p>
+        <h3 className={drawdown && drawdown.pct < 0 ? 'neg' : undefined}>
+          {drawdown ? formatPercent(drawdown.pct) : '-'}
+        </h3>
+        <small>
+          {drawdown && drawdown.pct < 0 ? `${formatDate(drawdown.peak)} -> ${formatDate(drawdown.trough)} · ` : ''}
+          {t('netWorth.drawdownNotAdjusted')}
         </small>
       </article>
     </div>
