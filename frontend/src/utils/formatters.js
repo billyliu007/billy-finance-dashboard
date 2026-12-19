@@ -130,3 +130,25 @@ export function normalizeCashCurrency(code) {
   if (c === 'USDT' || c === 'USDC') return 'USD';
   return c;
 }
+
+/**
+ * Format a stored calendar date (YYYY-MM-DD) as a locale date, with no time.
+ * The date never shifts with the viewer's time zone. Returns "-" for missing or invalid input.
+ */
+export function formatDateOnly(value, locale) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? '').trim());
+  if (!match) return '-';
+  const [, year, month, day] = match.map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  // Reject dates that roll over, e.g. 2024-13-40.
+  if (utc.getUTCFullYear() !== year || utc.getUTCMonth() !== month - 1 || utc.getUTCDate() !== day) {
+    return '-';
+  }
+  // Format in UTC so the calendar date is the same in every time zone.
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'UTC',
+  }).format(utc);
+}

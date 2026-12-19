@@ -26,4 +26,9 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    // Unit tests run under Node (`npm run test:unit`), not in the browser.
+    files: ['**/*.test.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])
