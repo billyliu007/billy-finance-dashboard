@@ -1,18 +1,14 @@
 import KpiIcon from '../KpiIcon.jsx';
-import {
-  formatBaseCurrency,
-  formatDateOnly,
-  formatLocalDateTime,
-  formatMaybeHidden,
-  formatPercent,
-} from '../../utils/formatters.js';
+import { formatBaseCurrency, formatLocalDateTime, formatMaybeHidden, formatPercent } from '../../utils/formatters.js';
+import { buildDrawdownSubtitle } from './drawdownSubtitle.js';
 import { useLanguage } from '../../contexts/LanguageContext.jsx';
 
 export default function PerformanceKpis({ hideValues, summary, baseCurrency = 'USD' }) {
   const { t } = useLanguage();
   const formatValue = (v) => formatBaseCurrency(v, baseCurrency);
-  // A percentage, so it stays visible when values are hidden (see docs/intents/max-drawdown.md).
+  // Percent, dates and status stay visible when values are hidden; amounts don't (docs/intents/max-drawdown.md).
   const drawdown = summary.maxDrawdown;
+  const drawdownSubtitle = buildDrawdownSubtitle(drawdown, { baseCurrency, hideValues });
   return (
     <div className="kpiRow kpiRow--items-5">
       <article className="miniKpi">
@@ -71,12 +67,14 @@ export default function PerformanceKpis({ hideValues, summary, baseCurrency = 'U
         <h3 className={drawdown && drawdown.pct < 0 ? 'neg' : undefined}>
           {drawdown ? formatPercent(drawdown.pct) : '-'}
         </h3>
-        {drawdown && drawdown.pct < 0 ? (
+        {drawdownSubtitle ? (
           <small>
-            {formatDateOnly(drawdown.peak.date)} -&gt; {formatDateOnly(drawdown.trough.date)}
+            {drawdownSubtitle.dates}
             <br />
-            <span className={drawdown.recovered ? 'pos' : 'neg'}>
-              {t(drawdown.recovered ? 'netWorth.drawdownRecovered' : 'netWorth.drawdownNotRecovered')}
+            {drawdownSubtitle.amounts}
+            <br />
+            <span className={drawdownSubtitle.recovered ? 'pos' : 'neg'}>
+              {t(drawdownSubtitle.recovered ? 'netWorth.drawdownRecovered' : 'netWorth.drawdownNotRecovered')}
             </span>
           </small>
         ) : null}
