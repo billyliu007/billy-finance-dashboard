@@ -1,11 +1,16 @@
 import KpiIcon from '../KpiIcon.jsx';
-import { formatBaseCurrency, formatLocalDateTime, formatMaybeHidden, formatPercent } from '../../utils/formatters.js';
+import {
+  formatBaseCurrency,
+  formatDateOnly,
+  formatLocalDateTime,
+  formatMaybeHidden,
+  formatPercent,
+} from '../../utils/formatters.js';
 import { useLanguage } from '../../contexts/LanguageContext.jsx';
 
 export default function PerformanceKpis({ hideValues, summary, baseCurrency = 'USD' }) {
   const { t } = useLanguage();
   const formatValue = (v) => formatBaseCurrency(v, baseCurrency);
-  const formatDate = (point) => formatLocalDateTime(point.date, { includeSeconds: false });
   // A percentage, so it stays visible when values are hidden (see docs/intents/max-drawdown.md).
   const drawdown = summary.maxDrawdown;
   return (
@@ -59,17 +64,22 @@ export default function PerformanceKpis({ hideValues, summary, baseCurrency = 'U
         </small>
       </article>
       <article className="miniKpi">
-        <p>
+        <p title={t('netWorth.drawdownNotAdjusted')}>
           <KpiIcon type="atl" />
           <span>{t('netWorth.maxDrawdown')}</span>
         </p>
         <h3 className={drawdown && drawdown.pct < 0 ? 'neg' : undefined}>
           {drawdown ? formatPercent(drawdown.pct) : '-'}
         </h3>
-        <small>
-          {drawdown && drawdown.pct < 0 ? `${formatDate(drawdown.peak)} -> ${formatDate(drawdown.trough)} · ` : ''}
-          {t('netWorth.drawdownNotAdjusted')}
-        </small>
+        {drawdown && drawdown.pct < 0 ? (
+          <small>
+            {formatDateOnly(drawdown.peak.date)} -&gt; {formatDateOnly(drawdown.trough.date)}
+            <br />
+            <span className={drawdown.recovered ? 'pos' : 'neg'}>
+              {t(drawdown.recovered ? 'netWorth.drawdownRecovered' : 'netWorth.drawdownNotRecovered')}
+            </span>
+          </small>
+        ) : null}
       </article>
     </div>
   );
