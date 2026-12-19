@@ -60,15 +60,34 @@ Each line below becomes at least one unit test in
 
 ## UI
 
-- A new tile in the existing KPI row: label "Max Drawdown" / "最大回撤".
+Revision 2 (2026-12-19), from Billy's feedback on the live tile: the
+subtitle was too long, and it didn't say whether the fall had recovered.
+It also showed a false time, and could show the previous day west of UTC
+(a date-only value was read as UTC midnight and shifted to local time).
+
+- A tile in the existing KPI row: label "Max Drawdown" / "最大回撤".
 - Value: the percent, styled `neg` when below 0.
-- Subtitle: peak date → trough date, then "Not adjusted for deposits or
-  withdrawals" / "未扣除存取款影响".
-- With fewer than 2 snapshots, show "-".
+- Subtitle line 1: peak date → trough date, **date only, no time**. The date
+  is the snapshot's calendar date as stored, the same in every time zone.
+- Subtitle line 2 (only when `pct < 0`): "Recovered" / "已恢复" styled `pos`,
+  or "Not yet recovered" / "尚未恢复" styled `neg`, from `recovered`.
+- The "Not adjusted for deposits or withdrawals" / "未扣除存取款影响" note moves
+  from the subtitle into a hover tooltip on the tile label, to keep it short.
+- With fewer than 2 snapshots, show "-" and no subtitle lines.
 - Strings go in `frontend/src/i18n/translations.js` (en and zh).
+
+### Date display acceptance
+
+| # | Input | Locale / time zone | Expected |
+|---|-------|--------------------|----------|
+| D1 | `2024-02-01` | en-US, Asia/Singapore | `02/01/2024` |
+| D2 | `2024-02-01` | en-US, America/New_York | `02/01/2024` (not 01/31) |
+| D3 | `2024-02-01` | en-GB, any | `01/02/2024` |
+| D4 | empty or invalid | any | `-` |
 
 ## Verification
 
 - `npm test` passes (includes the new tests).
+- `npm run test:unit --prefix frontend` passes (date display, D1–D4).
 - `npm run build` passes.
 - `npm run lint --prefix frontend` shows no new errors.
