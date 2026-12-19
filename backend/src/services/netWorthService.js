@@ -296,6 +296,51 @@ function buildMonthEndSeries(cashflowData) {
     }));
 }
 
+/**
+ * Largest peak-to-trough fall across the series (oldest first), as a percent.
+ * Spec: docs/specs/max-drawdown.md. Returns null for fewer than 2 snapshots.
+ * Non-positive values can't be a percentage base, so they are never peaks.
+ * Only a strictly deeper fall replaces the current one, so ties keep the earlier fall.
+ */
+function computeMaxDrawdown(cashflowData) {
+  if (cashflowData.length < 2) return null;
+
+  const point = (item) => ({ date: item.date, netWorth: item.netWorth });
+  let runningPeakIndex = null;
+  let worst = null; // { pct, peakIndex, troughIndex }
+
+  cashflowData.forEach((item, index) => {
+    const runningPeak = runningPeakIndex == null ? null : cashflowData[runningPeakIndex];
+    if (item.netWorth > 0 && (runningPeak == null || item.netWorth > runningPeak.netWorth)) {
+      runningPeakIndex = index;
+      return;
+    }
+    if (runningPeak == null) return;
+    const pct = ((item.netWorth - runningPeak.netWorth) / runningPeak.netWorth) * 100;
+    if (worst == null || pct < worst.pct) {
+      worst = { pct, peakIndex: runningPeakIndex, troughIndex: index };
+    }
+  });
+
+  if (worst == null || worst.pct >= 0) {
+    // Never fell below a positive peak: report 0 at the first positive peak (or first snapshot).
+    const anchor = cashflowData[runningPeakIndex ?? 0];
+    return { pct: 0, peak: point(anchor), trough: point(anchor), recovered: true };
+  }
+
+  const peak = cashflowData[worst.peakIndex];
+  const recovered = cashflowData
+    .slice(worst.troughIndex + 1)
+    .some((item) => item.netWorth >= peak.netWorth);
+
+  return {
+    pct: worst.pct,
+    peak: point(peak),
+    trough: point(cashflowData[worst.troughIndex]),
+    recovered,
+  };
+}
+
 function summarizeCashflow(cashflowData) {
   if (cashflowData.length === 0) {
     return {
@@ -306,6 +351,7 @@ function summarizeCashflow(cashflowData) {
       latestPeriodStart: null,
       latestPeriodEnd: null,
       latestPeriodSubtitle: '-',
+      maxDrawdown: null,
     };
   }
 
@@ -325,6 +371,7 @@ function summarizeCashflow(cashflowData) {
     latestPeriodStart: previous ? (previous.dateTimeLabel || previous.recordedAtUtc || previous.date) : null,
     latestPeriodEnd: latest.dateTimeLabel || latest.recordedAtUtc || latest.date,
     latestPeriodSubtitle: previous ? `${previous.date} -> ${latest.date}` : latest.date,
+    maxDrawdown: computeMaxDrawdown(cashflowData),
   };
 }
 

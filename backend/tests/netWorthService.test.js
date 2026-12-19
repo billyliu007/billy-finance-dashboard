@@ -123,3 +123,81 @@ test('buildCashUsdDetailForApi maps balances and USD values', () => {
   assert.strictEqual(usdRow.valueUsd, 7000);
   assert.strictEqual(usdRow.fxComplete, true);
 });
+
+// --- Max drawdown (spec: docs/specs/max-drawdown.md, cases A1–A8) ---
+
+function historyOf(values) {
+  // Use netWorthUsd with base USD: a plain `netWorth` field is read as legacy CNY.
+  return values.map((netWorthUsd, i) => ({
+    date: `2024-01-${String(i + 1).padStart(2, '0')}`,
+    netWorthUsd,
+  }));
+}
+
+function maxDrawdownOf(values) {
+  const payload = buildNetWorthPayload({ history: historyOf(values), baseCurrency: 'USD' });
+  return payload.performance.summary.maxDrawdown;
+}
+
+test('maxDrawdown A1: empty history is null', () => {
+  assert.strictEqual(maxDrawdownOf([]), null);
+});
+
+test('maxDrawdown A2: a single snapshot is null', () => {
+  assert.strictEqual(maxDrawdownOf([100]), null);
+});
+
+test('maxDrawdown A3: flat history is 0 with peak and trough on the same snapshot', () => {
+  const dd = maxDrawdownOf([100, 100, 100]);
+  assert.strictEqual(dd.pct, 0);
+  assert.strictEqual(dd.peak.date, dd.trough.date);
+});
+
+test('maxDrawdown A4: always rising is 0', () => {
+  const dd = maxDrawdownOf([100, 110, 120]);
+  assert.strictEqual(dd.pct, 0);
+  assert.strictEqual(dd.peak.date, dd.trough.date);
+});
+
+test('maxDrawdown A5: worked example 100,120,90,130,110 is -25% and recovered', () => {
+  const dd = maxDrawdownOf([100, 120, 90, 130, 110]);
+  assert.strictEqual(dd.pct, -25);
+  assert.deepStrictEqual(dd.peak, { date: '2024-01-02', netWorth: 120 });
+  assert.deepStrictEqual(dd.trough, { date: '2024-01-03', netWorth: 90 });
+  assert.strictEqual(dd.recovered, true);
+});
+
+test('maxDrawdown A6: a bounce below the old peak is not recovered', () => {
+  const dd = maxDrawdownOf([100, 50, 60]);
+  assert.strictEqual(dd.pct, -50);
+  assert.strictEqual(dd.peak.netWorth, 100);
+  assert.strictEqual(dd.trough.netWorth, 50);
+  assert.strictEqual(dd.recovered, false);
+});
+
+test('maxDrawdown A7: ties report the earlier fall', () => {
+  const dd = maxDrawdownOf([100, 80, 100, 80]);
+  assert.strictEqual(dd.pct, -20);
+  assert.strictEqual(dd.peak.date, '2024-01-01');
+  assert.strictEqual(dd.trough.date, '2024-01-02');
+  assert.strictEqual(dd.recovered, true);
+});
+
+test('maxDrawdown A8: non-positive values are skipped as peaks', () => {
+  const dd = maxDrawdownOf([0, -10, 50, 25]);
+  assert.strictEqual(dd.pct, -50);
+  assert.strictEqual(dd.peak.netWorth, 50);
+  assert.strictEqual(dd.trough.netWorth, 25);
+  assert.strictEqual(dd.recovered, false);
+});
+
+test('maxDrawdown A9: no fall counts as recovered', () => {
+  assert.strictEqual(maxDrawdownOf([100, 110, 120]).recovered, true);
+});
+
+test('maxDrawdown A10: all non-positive history is 0 on the first snapshot', () => {
+  const dd = maxDrawdownOf([-10, -20]);
+  assert.strictEqual(dd.pct, 0);
+  assert.strictEqual(dd.peak.date, '2024-01-01');
+  assert.strictEqual(dd.trough.date, '2024-01-01');
+});
