@@ -15,6 +15,10 @@ function resolveMessage(search) {
   return message ? decodeURIComponent(message) : '';
 }
 
+// The free Render backend sleeps when idle and can take up to a minute to start.
+const SERVER_WAKE_TIMEOUT_MS = 75_000;
+const SERVER_RETRY_DELAY_MS = 3_000;
+
 function parseProviders(data) {
   const list = Array.isArray(data?.providers) ? data.providers : [];
   const map = Object.fromEntries(list.map((p) => [p.key, Boolean(p.enabled)]));
@@ -31,6 +35,9 @@ export default function LoginPage() {
   const [isLoggingInDemo, setIsLoggingInDemo] = useState(false);
   const [demoError, setDemoError] = useState('');
   const [providers, setProviders] = useState(null);
+  // loading | waking | unreachable | ready
+  const [serverStatus, setServerStatus] = useState('loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isPasskeySigningIn, setIsPasskeySigningIn] = useState(false);
   const [passkeyError, setPasskeyError] = useState('');
   const message = useMemo(() => resolveMessage(window.location.search), []);
@@ -39,18 +46,53 @@ export default function LoginPage() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    let timer;
+    let hadFailure = false;
+    const startedAt = Date.now();
+
+    async function load() {
       try {
         const data = await fetchJson('/api/auth/providers');
-        if (!cancelled) setProviders(parseProviders(data));
+        if (cancelled) return;
+        if (hadFailure) {
+          // The server was asleep: an existing session may be valid after all.
+          try {
+            const session = await fetchJson('/api/auth/session');
+            if (!cancelled && session?.authenticated) {
+              window.location.reload();
+              return;
+            }
+          } catch {
+            // fall through and show the sign-in options
+          }
+        }
+        if (!cancelled) {
+          setProviders(parseProviders(data));
+          setServerStatus('ready');
+        }
       } catch {
-        if (!cancelled) setProviders({ google: false, apple: false, microsoft: false, passkey: false });
+        if (cancelled) return;
+        hadFailure = true;
+        if (Date.now() - startedAt < SERVER_WAKE_TIMEOUT_MS) {
+          setServerStatus('waking');
+          timer = setTimeout(load, SERVER_RETRY_DELAY_MS);
+        } else {
+          setServerStatus('unreachable');
+        }
       }
-    })();
+    }
+
+    load();
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, []);
+  }, [loadAttempt]);
+
+  function retryServer() {
+    setServerStatus('loading');
+    setLoadAttempt((n) => n + 1);
+  }
 
   async function handlePasskeyLogin() {
     try {
@@ -166,7 +208,26 @@ export default function LoginPage() {
               {passkeyError ? <p className="error authPasskeyError" role="alert">{passkeyError}</p> : null}
             </section>
           ) : null}
-          {providers && !providers.google && !providers.microsoft && !providers.apple && !providers.passkey ? (
+          {serverStatus === 'waking' ? (
+            <p className="authNotice" role="status">
+              <span className="authNoticeSpinner" aria-hidden="true" />
+              {t('login.serverWaking')}
+            </p>
+          ) : null}
+          {serverStatus === 'unreachable' ? (
+            <div className="authNotice authNoticeError" role="alert">
+              <p>{t('login.serverUnreachable')}</p>
+              <button type="button" className="authBtn secondary authNoticeRetry" onClick={retryServer}>
+                {t('login.retry')}
+              </button>
+            </div>
+          ) : null}
+          {serverStatus === 'ready' &&
+          providers &&
+          !providers.google &&
+          !providers.microsoft &&
+          !providers.apple &&
+          !providers.passkey ? (
             <p className="authHint authOauthHint">{t('login.oauthNoneHint')}</p>
           ) : null}
 

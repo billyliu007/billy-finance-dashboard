@@ -308,8 +308,10 @@ export const translations = {
       loginDemo: 'Login Demo Account',
       startingDemo: 'Starting demo...',
       demoHint: 'Demo account is shared by all users and will start with onboarding the first time it is used.',
-      oauthNoneHint:
-        'Google and Apple sign-in are not enabled on this server. Use the demo below, or set GOOGLE_OAUTH_* in backend/.env (see docs/GOOGLE_OAUTH.md).',
+      oauthNoneHint: 'Account sign-in isn’t available right now. You can still explore the demo below.',
+      serverWaking: 'Waking up the server… this can take up to a minute.',
+      serverUnreachable: 'Can’t reach the server. Check your connection and try again.',
+      retry: 'Try again',
     },
     onboarding: {
       title: 'Set up your profile',
@@ -1211,8 +1213,10 @@ export const translations = {
       loginDemo: '使用演示账号登录',
       startingDemo: '正在进入演示…',
       demoHint: '演示账号为所有用户共用，首次使用时会进入引导设置。',
-      oauthNoneHint:
-        '本服务器未启用 Google / Apple 登录。请使用下方演示账号，或在 backend/.env 配置 GOOGLE_OAUTH_*（见 docs/GOOGLE_OAUTH.md）。',
+      oauthNoneHint: '账号登录暂不可用，您仍可使用下方的演示账号。',
+      serverWaking: '正在唤醒服务器…最多可能需要一分钟。',
+      serverUnreachable: '无法连接服务器，请检查网络后重试。',
+      retry: '重试',
     },
     onboarding: {
       title: '设置您的资料',
