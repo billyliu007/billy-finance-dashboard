@@ -11,12 +11,9 @@ import { listUsersForSnapshots } from '../repositories/userRepository.js';
 import {
   getCryptoQuoteMapForPositions,
   getStockQuoteMapForPositions,
-  isFxProviderFallbackEnabled,
-  resolveLiveFxRates,
 } from './marketDataService.js';
 import { applyTransactionAggregatesToPositions } from './dashboardService.js';
-import { fetchFxRatesWithFallback, mergeUsdPerUnitRates } from '../lib/fx.js';
-import { filterToSupportedCurrencyCodes } from '../lib/supportedCurrencies.js';
+import { fetchFxRatesWithFallback } from '../lib/fx.js';
 
 function todayUtcDate() {
   return new Date().toISOString().slice(0, 10);
@@ -26,20 +23,6 @@ function hasMeaningfulHoldings(cashComponents, positions) {
   const cash = (cashComponents || []).some((c) => Number(c?.balance) !== 0);
   const pos = (positions || []).some((p) => Number(p?.qty) > 0);
   return cash || pos;
-}
-
-function fxLooksUsable(fxRates) {
-  const usd = Number(fxRates?.USD);
-  return Number.isFinite(usd) && usd > 0;
-}
-
-async function fetchFxWithRetry(currenciesFromCash) {
-  let { rates: fxRates, providerLabel } = await resolveLiveFxRates(currenciesFromCash);
-  if (!fxLooksUsable(fxRates)) {
-    await new Promise((r) => setTimeout(r, 750));
-    ({ rates: fxRates, providerLabel } = await resolveLiveFxRates(currenciesFromCash));
-  }
-  return { rates: fxRates, providerLabel };
 }
 
 export async function runDailySnapshots({ dateUtc = todayUtcDate() } = {}) {
@@ -68,50 +51,20 @@ export async function runDailySnapshots({ dateUtc = todayUtcDate() } = {}) {
 
   const activeUserData = allUserData.filter(Boolean);
 
-  // 2. Collect all unique symbols and currencies across ALL users
-  const allSymbols = new Set();
-  const allCurrencies = new Set();
-
-  for (const data of activeUserData) {
-    for (const p of data.positions) {
-      if (p.symbol) allSymbols.add(p.symbol);
-    }
-    for (const c of data.cashComponents) {
-      if (c.currency) allCurrencies.add(String(c.currency).toUpperCase());
-    }
-  }
-
-  // 3. Batch fetch market data ONCE for everyone
-  const supportedCashCurrencies = filterToSupportedCurrencyCodes([...allCurrencies]);
-  const [stockQuotes, cryptoQuotes, fxBundle] = await Promise.all([
-    getStockQuoteMapForPositions([...activeUserData.flatMap(d => d.positions)]),
-    getCryptoQuoteMapForPositions([...activeUserData.flatMap(d => d.positions)]),
-    fetchFxWithRetry(supportedCashCurrencies),
+  // 2. Fetch market data once for everyone (FX covers every supported currency, incl. the CNY pivot).
+  const allPositions = activeUserData.flatMap((d) => d.positions);
+  const [stockQuotes, cryptoQuotes, { rates: fxRates, providersUsed }] = await Promise.all([
+    getStockQuoteMapForPositions(allPositions),
+    getCryptoQuoteMapForPositions(allPositions),
+    fetchFxRatesWithFallback(),
   ]);
 
-  let fxRates = fxBundle.rates;
-  let fxProvider = fxBundle.providerLabel;
+  const fxRateSetId = await upsertDailyFxRateSet({ dateUtc, provider: providersUsed.join('+'), rates: fxRates });
 
-  if (!fxLooksUsable(fxRates)) {
-    return [{ status: 'error', message: 'FX rates unavailable, aborting snapshots' }];
-  }
-
-  // Persist CNY/USD pivot in fx_daily_rates: merge a full FX fetch if the batch map is missing CNY.
-  let cnyUsdPivot = Number(fxRates.CNY);
-  if (!Number.isFinite(cnyUsdPivot) || cnyUsdPivot <= 0) {
-    const { rates: cnyPatch } = await fetchFxRatesWithFallback([], {
-      disableFallback: !isFxProviderFallbackEnabled(),
-    });
-    fxRates = mergeUsdPerUnitRates(fxRates, cnyPatch);
-    cnyUsdPivot = Number(fxRates.CNY);
-  }
-
-  const fxRateSetId = await upsertDailyFxRateSet({ dateUtc, provider: fxProvider, rates: fxRates });
-
-  // 4. Process each user using the shared market data.
+  // 3. Process each user using the shared market data.
   // Snapshots are canonical USD + CNY (same math for every user). User display base currency is ignored here.
   // Multi-currency FX used for valuation is stored once per day in fx_daily_rates (fxRateSetId).
-  const usdPerCny = Number.isFinite(cnyUsdPivot) && cnyUsdPivot > 0 ? cnyUsdPivot : null;
+  const usdPerCny = fxRates.CNY ?? null;
   const cnyFromUsd = (usdTotal) => {
     if (!Number.isFinite(usdTotal) || usdPerCny == null) return null;
     return usdTotal / usdPerCny;

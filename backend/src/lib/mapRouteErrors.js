@@ -28,8 +28,3 @@ export function rethrowAsBadRequest(error) {
   if (error instanceof ApiError) throw error;
   throw new ApiError(getErrorMessage(error), 400);
 }
-
-export function rethrowAsServerError(error) {
-  if (error instanceof ApiError) throw error;
-  throw new ApiError(getErrorMessage(error), 500);
-}

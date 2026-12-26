@@ -2,24 +2,18 @@ import { normalizeCurrencyCode } from '../lib/number.js';
 import { findCashById, transferCashBetweenAccounts } from '../repositories/financeRepository.js';
 import { getLiveFxRates } from './marketDataService.js';
 
-/**
- * Live cross rate: multiply an amount in `fromCurrency` by this to get `toCurrency`.
- * Uses Frankfurter-derived CNY legs (same as net worth FX).
- */
+/** Live cross rate: multiply an amount in `fromCurrency` by this to get `toCurrency`. */
 export async function getCrossFxRate(fromCurrency, toCurrency) {
-  const fromN = normalizeCurrencyCode(fromCurrency);
-  const toN = normalizeCurrencyCode(toCurrency);
-  if (fromN === toN) {
-    return { rate: 1, from: fromN, to: toN };
-  }
-  const fx = await getLiveFxRates([fromN, toN]);
-  const map = { CNY: 1, ...fx };
-  const rFrom = fromN === 'CNY' ? 1 : map[fromN];
-  const rTo = toN === 'CNY' ? 1 : map[toN];
-  if (!Number.isFinite(rFrom) || !Number.isFinite(rTo) || rFrom <= 0 || rTo <= 0) {
-    return { rate: null, from: fromN, to: toN };
-  }
-  return { rate: rFrom / rTo, from: fromN, to: toN };
+  const from = normalizeCurrencyCode(fromCurrency);
+  const to = normalizeCurrencyCode(toCurrency);
+  const rate = from === to ? 1 : crossRate(await getLiveFxRates([from, to]), from, to);
+  return { rate, from, to };
+}
+
+/** @param {Record<string, number>} usdPerUnit USD per 1 unit of each currency */
+export function crossRate(usdPerUnit, from, to) {
+  const rate = usdPerUnit[from] / usdPerUnit[to];
+  return Number.isFinite(rate) && rate > 0 ? rate : null;
 }
 
 function roundMoney(n, decimals = 8) {

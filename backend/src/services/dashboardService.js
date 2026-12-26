@@ -146,10 +146,11 @@ export async function resolveDashboardPayload(userId, baseCurrency = 'USD') {
 
   const currenciesFromCash = buildDashboardFxCurrencies(cashComponents, base);
 
-  const [stockQuotes, cryptoQuotes, fxRates] = await Promise.all([
+  const [stockQuotes, cryptoQuotes, fxRates, benchmarks] = await Promise.all([
     getStockQuoteMapForPositions(effectivePositions),
     getCryptoQuoteMapForPositions(effectivePositions),
     getLiveFxRates(currenciesFromCash),
+    getBenchmarkQuotes(),
   ]);
 
   const netWorth = buildNetWorthPayload({
@@ -169,8 +170,6 @@ export async function resolveDashboardPayload(userId, baseCurrency = 'USD') {
     stockQuotes,
     cryptoQuotes,
   });
-
-  const benchmarks = await getBenchmarkQuotes();
 
   return { netWorth, portfolio, fxRates, positions: effectivePositions, benchmarks };
 }

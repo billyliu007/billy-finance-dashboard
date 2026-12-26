@@ -185,7 +185,3 @@ export function redirectToFrontend(res, path, message = null, req = null) {
   const suffix = params.toString() ? `?${params.toString()}` : '';
   res.redirect(`${getFrontendRedirectBase(req)}${path}${suffix}`);
 }
-
-export function getFrontendBaseUrl() {
-  return getFrontendRedirectBase(null);
-}

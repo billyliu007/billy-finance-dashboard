@@ -1,13 +1,3 @@
-export function parseMoney(value) {
-  if (typeof value !== 'string') {
-    return 0;
-  }
-
-  const normalized = value.replace(/,/g, '').replace(/[^\d.-]/g, '');
-  const parsed = Number.parseFloat(normalized);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 /** USDT and USDC are treated as USD for aggregation. */
 export function normalizeCurrencyCode(currency) {
   const normalized = String(currency || 'USD').toUpperCase();

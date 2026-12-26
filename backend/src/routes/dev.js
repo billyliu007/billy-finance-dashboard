@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { Router } from 'express';
 import { asyncHandler } from '../lib/asyncHandler.js';
-import { fxCache, marketDataCache } from '../lib/ttlCache.js';
 import { listPortfolioPositions } from '../repositories/financeRepository.js';
-import { buildProviderDiagnosticsForPositions } from '../services/marketDataService.js';
+import { buildProviderDiagnosticsForPositions, fxCache, quoteCache } from '../services/marketDataService.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
 function resolveBackendVersion() {
@@ -24,8 +23,8 @@ router.get(
   asyncHandler(async (req, res) => {
     const positions = await listPortfolioPositions(req.auth.user.userId);
     const providerDiagnostics = await buildProviderDiagnosticsForPositions(positions);
-    const fxCacheEntries = fxCache.dump({ limit: 200 });
-    const marketDataCacheEntries = marketDataCache.dump({ limit: 200 });
+    const fxCacheEntries = fxCache.dump();
+    const marketDataCacheEntries = quoteCache.dump();
     res.json({
       backendVersion: resolveBackendVersion(),
       storage: {

@@ -16,17 +16,6 @@ export async function createUser({ email = null, displayName = null, onboardingC
   return result.rows[0] || null;
 }
 
-export async function findUserById(userId) {
-  const result = await query(
-    `SELECT id, email, display_name AS "displayName", public_id AS "publicId", onboarding_completed AS "onboardingCompleted",
-            COALESCE(UPPER(TRIM(base_currency)), 'USD') AS "baseCurrency", created_at AS "createdAt"
-     FROM users
-     WHERE id = $1`,
-    [userId],
-  );
-  return result.rows[0] || null;
-}
-
 export async function findUserByEmail(email) {
   const result = await query(
     `SELECT id, email, display_name AS "displayName", public_id AS "publicId", onboarding_completed AS "onboardingCompleted", created_at AS "createdAt"
@@ -93,7 +82,9 @@ export async function listUsersForSnapshots() {
   return result.rows;
 }
 
+/** Also clears out expired sessions, so sign-in is the only place that pays for the cleanup. */
 export async function createSession(userId, sessionToken, expiresAtIsoString) {
+  await query(`DELETE FROM user_sessions WHERE expires_at < NOW()`);
   await query(
     `INSERT INTO user_sessions (user_id, session_token, expires_at)
      VALUES ($1, $2, $3)`,
@@ -101,14 +92,15 @@ export async function createSession(userId, sessionToken, expiresAtIsoString) {
   );
 }
 
+/** Unexpired session joined with its user, or null. */
 export async function findSession(sessionToken) {
   const result = await query(
-    `SELECT s.id, s.user_id AS "userId", s.expires_at AS "expiresAt",
+    `SELECT s.id, s.user_id AS "userId",
             u.email, u.display_name AS "displayName", u.public_id AS "publicId", u.onboarding_completed AS "onboardingCompleted",
             COALESCE(UPPER(TRIM(u.base_currency)), 'USD') AS "baseCurrency"
      FROM user_sessions s
      INNER JOIN users u ON u.id = s.user_id
-     WHERE s.session_token = $1`,
+     WHERE s.session_token = $1 AND s.expires_at > NOW()`,
     [sessionToken],
   );
   return result.rows[0] || null;
@@ -116,10 +108,6 @@ export async function findSession(sessionToken) {
 
 export async function deleteSession(sessionToken) {
   await query(`DELETE FROM user_sessions WHERE session_token = $1`, [sessionToken]);
-}
-
-export async function clearExpiredSessions() {
-  await query(`DELETE FROM user_sessions WHERE expires_at < NOW()`);
 }
 
 export async function findOrCreateUserByGoogleEmail({ email, displayName }) {

@@ -21,25 +21,6 @@ export async function listNetWorthHistory(userId) {
   return result.rows;
 }
 
-export async function replaceNetWorthHistory(userId, historyRows) {
-  await withTransaction(async (client) => {
-    await client.query(`DELETE FROM networth_history WHERE user_id = $1`, [userId]);
-    for (const row of historyRows || []) {
-      const recordedAtUtc = String(row?.recordedAtUtc || '').trim();
-      const dateUtc = String(row?.date || '').trim() || (recordedAtUtc ? recordedAtUtc.slice(0, 10) : '');
-      const totalCny = Number(row?.netWorth || 0);
-      if (!dateUtc || !recordedAtUtc || !Number.isFinite(totalCny)) {
-        continue;
-      }
-      await client.query(
-        `INSERT INTO networth_history (user_id, date_utc, recorded_at_utc, source, total_cny, quality_status, computed_at)
-         VALUES ($1, $2, $3, 'imported', $4, 'full', NOW())`,
-        [userId, dateUtc, recordedAtUtc, totalCny],
-      );
-    }
-  });
-}
-
 export async function upsertNetWorthSnapshot({
   userId,
   dateUtc,

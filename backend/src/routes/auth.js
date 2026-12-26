@@ -19,6 +19,7 @@ import {
   resolveOrCreateDemoUser,
   createUserSession,
 } from '../services/authService.js';
+import { deleteSession } from '../repositories/userRepository.js';
 import passkeyRouter from './passkeys.js';
 import { getPasskeyConfig } from '../lib/passkeyConfig.js';
 import {
@@ -170,10 +171,14 @@ router.get('/session', (req, res) => {
   });
 });
 
-router.post('/logout', async (_req, res) => {
-  res.setHeader('Set-Cookie', clearSessionCookie());
-  return res.status(200).json({ ok: true });
-});
+router.post(
+  '/logout',
+  asyncHandler(async (req, res) => {
+    if (req.auth?.token) await deleteSession(req.auth.token);
+    res.setHeader('Set-Cookie', clearSessionCookie());
+    return res.status(200).json({ ok: true });
+  }),
+);
 
 router.post(
   '/demo',

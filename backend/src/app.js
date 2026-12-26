@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { asyncHandler } from './lib/asyncHandler.js';
 import { getErrorMessage } from './lib/requestHelpers.js';
 import { resolveSessionFromRequest } from './services/authService.js';
 import { mountRoutes } from './routes/index.js';
@@ -12,6 +13,11 @@ export default function createApp() {
     app.set('trust proxy', 1);
   }
 
+  // Before auth and without the database: Render polls this every few seconds.
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
   app.use(
     cors({
       origin: (origin, cb) => cb(null, origin || true),
@@ -20,18 +26,12 @@ export default function createApp() {
   );
   app.use(express.json({ limit: '1mb' }));
 
-  app.use(async (req, _res, next) => {
-    try {
+  app.use(
+    asyncHandler(async (req, _res, next) => {
       req.auth = await resolveSessionFromRequest(req);
       next();
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true });
-  });
+    }),
+  );
 
   mountRoutes(app);
 

@@ -1,7 +1,12 @@
 import { applyTransactionAggregatesToPositions } from './dashboardService.js';
 import { buildPortfolioPayload } from './portfolioService.js';
-import { getCryptoQuoteMapForPositions, getStockQuoteMapForPositions, resolveLiveFxRates } from './marketDataService.js';
-import { getCryptoQuotes, getStockQuotes } from './pricingGateway.js';
+import {
+  getCryptoQuoteMapForPositions,
+  getCryptoQuotes,
+  getLiveFxRates,
+  getStockQuoteMapForPositions,
+  getStockQuotes,
+} from './marketDataService.js';
 import {
   getWhatIfScenarioById,
   listWhatIfTargetPrices,
@@ -9,83 +14,6 @@ import {
   listWhatIfHypotheticalSales,
 } from '../repositories/whatIfScenarioRepository.js';
 import { listPortfolioPositions, listPositionTransactionAggregates } from '../repositories/financeRepository.js';
-
-const WHATIF_RESULTS_CACHE_TTL_MS = 15000;
-const whatIfResultsCache = new Map();
-const WHATIF_TIMING_LOG = ['1', 'true', 'yes', 'on'].includes(String(process.env.WHATIF_TIMING_LOG || '').trim().toLowerCase());
-
-function nowMs() {
-  return Number(process.hrtime.bigint() / 1000000n);
-}
-
-function logTiming(meta, steps) {
-  if (!WHATIF_TIMING_LOG) return;
-  // eslint-disable-next-line no-console
-  console.log(
-    JSON.stringify(
-      {
-        tag: 'whatif_timing',
-        at: new Date().toISOString(),
-        ...meta,
-        steps,
-      },
-      null,
-      0,
-    ),
-  );
-}
-
-function cacheGet(key) {
-  const hit = whatIfResultsCache.get(key);
-  if (!hit) return null;
-  if (Date.now() > hit.expiresAt) {
-    whatIfResultsCache.delete(key);
-    return null;
-  }
-  return hit.value;
-}
-
-function cacheSet(key, value) {
-  whatIfResultsCache.set(key, { value, expiresAt: Date.now() + WHATIF_RESULTS_CACHE_TTL_MS });
-}
-
-function stableInputsHash({ targetPrices = [], hypotheticalPurchases = [], hypotheticalSales = [] }) {
-  const targets = (targetPrices || [])
-    .map((r) => ({
-      symbol: toUpper(r?.symbol),
-      targetPrice: numberOrZero(r?.targetPrice),
-      targetPrice2: numberOrZero(r?.targetPrice2),
-      currency: toUpper(r?.currency || '') || null,
-    }))
-    .filter((r) => r.symbol && (r.targetPrice > 0 || r.targetPrice2 > 0))
-    .sort((a, b) => a.symbol.localeCompare(b.symbol));
-
-  const buys = (hypotheticalPurchases || [])
-    .map((r) => ({
-      symbol: toUpper(r?.symbol),
-      qty: numberOrZero(r?.qty),
-      buyPrice: numberOrZero(r?.buyPrice),
-      currency: toUpper(r?.currency || '') || null,
-      comment: String(r?.comment ?? '').trim(),
-      isFilled: Boolean(r?.isFilled),
-    }))
-    .filter((r) => r.symbol && r.qty > 0 && r.buyPrice >= 0)
-    .sort((a, b) => a.symbol.localeCompare(b.symbol));
-
-  // Order matters for sales (cumulative qty cap); preserve array order.
-  const sales = (hypotheticalSales || [])
-    .map((r) => ({
-      symbol: toUpper(r?.symbol),
-      qty: numberOrZero(r?.qty),
-      sellPrice: numberOrZero(r?.sellPrice),
-      feeFlat: r?.feeFlat == null || r?.feeFlat === '' ? null : numberOrZero(r.feeFlat),
-      currency: toUpper(r?.currency || '') || null,
-      comment: String(r?.comment ?? '').trim(),
-    }))
-    .filter((r) => r.symbol && r.qty > 0 && r.sellPrice >= 0);
-
-  return JSON.stringify({ targets, buys, sales });
-}
 
 function toUpper(value) {
   return String(value || '').trim().toUpperCase();
@@ -102,28 +30,6 @@ function isCryptoLike(category) {
 function numberOrZero(value) {
   const num = Number(value);
   return Number.isFinite(num) ? num : 0;
-}
-
-async function fetchMarketPriceCandidates(symbol) {
-  const sym = toUpper(symbol);
-  if (!sym) return null;
-
-  const stock = await getStockQuotes([sym]);
-  const stockPrice = Number(stock?.[sym]?.price);
-  if (Number.isFinite(stockPrice) && stockPrice > 0) {
-    return { price: stockPrice, source: 'market-stock' };
-  }
-
-  for (const quoteCur of ['USD', 'USDT', 'USDC']) {
-    const providerSymbol = `${sym}-${quoteCur}`;
-    const crypto = await getCryptoQuotes([{ assetSymbol: sym, providerName: 'coinbase', providerSymbol }]);
-    const price = Number(crypto?.[sym]?.price);
-    if (Number.isFinite(price) && price > 0) {
-      return { price, source: 'market-crypto' };
-    }
-  }
-
-  return null;
 }
 
 async function fetchMarketPriceCandidatesBatch(symbols = []) {
@@ -150,7 +56,6 @@ async function fetchMarketPriceCandidatesBatch(symbols = []) {
     if (!remaining || remaining.length === 0) return [];
     const targets = remaining.map((symbol) => ({
       assetSymbol: symbol,
-      providerName: 'coinbase',
       providerSymbol: `${symbol}-${quoteCur}`,
     }));
     const cryptoQuotes = await getCryptoQuotes(targets);
@@ -441,50 +346,23 @@ export function computeWhatIfFromData({
 }
 
 export async function computeWhatIfScenarioResults({ userId, scenarioId, baseCurrency = 'USD' }) {
-  const t0 = nowMs();
-  const scenario = await getWhatIfScenarioById({ userId, scenarioId });
-  if (!scenario) throw new Error('Scenario not found.');
-
-  const tScenario = nowMs();
-  const [targetPrices, hypotheticalPurchases, hypotheticalSales] = await Promise.all([
+  const [scenario, targetPrices, hypotheticalPurchases, hypotheticalSales, positions, txAggRows] = await Promise.all([
+    getWhatIfScenarioById({ userId, scenarioId }),
     listWhatIfTargetPrices({ userId, scenarioId }),
     listWhatIfHypotheticalPurchases({ userId, scenarioId }),
     listWhatIfHypotheticalSales({ userId, scenarioId }),
-  ]);
-  const tInputs = nowMs();
-
-  const base = toUpper(baseCurrency || 'USD') || 'USD';
-  const inputsHash = stableInputsHash({ targetPrices, hypotheticalPurchases, hypotheticalSales });
-  const cacheKey = `${String(userId)}:${String(scenarioId)}:${base}:${inputsHash}`;
-  const cached = cacheGet(cacheKey);
-  if (cached) {
-    logTiming(
-      { userId, scenarioId, baseCurrency: base, cached: true },
-      {
-        totalMs: nowMs() - t0,
-        getScenarioMs: tScenario - t0,
-        loadInputsMs: tInputs - tScenario,
-        cacheHitMs: nowMs() - tInputs,
-      },
-    );
-    return cached;
-  }
-
-  // What-if results don't need the full dashboard payload (cash/history/benchmarks).
-  // Load only what we need: positions + live quotes for baseline prices, and FX for base conversion.
-  const [positions, txAggRows] = await Promise.all([
     listPortfolioPositions(userId),
     listPositionTransactionAggregates(userId),
   ]);
-  const tPositions = nowMs();
+  if (!scenario) throw new Error('Scenario not found.');
+
+  const base = toUpper(baseCurrency || 'USD') || 'USD';
   const effectivePositions = applyTransactionAggregatesToPositions(positions, txAggRows);
   const [stockQuotes, cryptoQuotes] = await Promise.all([
     getStockQuoteMapForPositions(effectivePositions),
     getCryptoQuoteMapForPositions(effectivePositions),
   ]);
-  const tQuotes = nowMs();
   const portfolio = buildPortfolioPayload({ positions: effectivePositions, stockQuotes, cryptoQuotes });
-  const tPortfolio = nowMs();
 
   const baselineRows = Array.isArray(portfolio?.tableRows) ? portfolio.tableRows : [];
   const baselineTotalValue = numberOrZero(portfolio?.totals?.value);
@@ -500,10 +378,7 @@ export async function computeWhatIfScenarioResults({ userId, scenarioId, baseCur
       ].filter(Boolean),
     ),
   ];
-  const fxBundle = await resolveLiveFxRates(fxCurrencies);
-  const fxRates = fxBundle?.rates || {};
-  const fxProviderLabel = String(fxBundle?.providerLabel || '');
-  const tFx = nowMs();
+  const fxRates = await getLiveFxRates(fxCurrencies);
   const baselinePriceBySymbol = new Map(
     baselineRows.map((row) => [toUpper(row.symbol), numberOrZero(row.currentPrice)]),
   );
@@ -529,9 +404,8 @@ export async function computeWhatIfScenarioResults({ userId, scenarioId, baseCur
     ),
   );
   const fetchedPriceMap = await fetchMarketPriceCandidatesBatch(symbolsMissingBaselinePrice);
-  const tMissing = nowMs();
 
-  const computed = computeWhatIfFromData({
+  return computeWhatIfFromData({
     scenario,
     targetPrices,
     hypotheticalPurchases,
@@ -543,37 +417,4 @@ export async function computeWhatIfScenarioResults({ userId, scenarioId, baseCur
     fxRates,
     fetchedPriceMap,
   });
-  const tCompute = nowMs();
-  cacheSet(cacheKey, computed);
-  logTiming(
-    {
-      userId,
-      scenarioId,
-      baseCurrency: base,
-      cached: false,
-      fxProvider: fxProviderLabel || null,
-      counts: {
-        positions: Array.isArray(effectivePositions) ? effectivePositions.length : 0,
-        baselineRows: baselineRows.length,
-        targetPrices: Array.isArray(targetPrices) ? targetPrices.length : 0,
-        hypotheticalPurchases: Array.isArray(hypotheticalPurchases) ? hypotheticalPurchases.length : 0,
-        hypotheticalSales: Array.isArray(hypotheticalSales) ? hypotheticalSales.length : 0,
-        missingSymbols: symbolsMissingBaselinePrice.length,
-      },
-      missingSymbolsSample: symbolsMissingBaselinePrice.slice(0, 30),
-      missingSymbolsTruncated: symbolsMissingBaselinePrice.length > 30,
-    },
-    {
-      totalMs: tCompute - t0,
-      getScenarioMs: tScenario - t0,
-      loadInputsMs: tInputs - tScenario,
-      loadPositionsMs: tPositions - tInputs,
-      liveQuotesMs: tQuotes - tPositions,
-      buildPortfolioMs: tPortfolio - tQuotes,
-      fxMs: tFx - tPortfolio,
-      fetchMissingPricesMs: tMissing - tFx,
-      computeMs: tCompute - tMissing,
-    },
-  );
-  return computed;
 }

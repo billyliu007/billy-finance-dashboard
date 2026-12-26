@@ -14,11 +14,6 @@ export function normalizeCurrencyCodeStrict(input) {
   return String(input || '').trim().toUpperCase();
 }
 
-export function isSupportedCurrencyCode(input) {
-  const code = normalizeCurrencyCodeStrict(input);
-  return SUPPORTED_CURRENCY_CODES.includes(code);
-}
-
 export function assertSupportedCurrencyCode(input, { fieldName = 'currency' } = {}) {
   const code = normalizeCurrencyCodeStrict(input);
   if (!code) {

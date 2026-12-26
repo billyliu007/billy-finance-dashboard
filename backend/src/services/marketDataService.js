@@ -1,153 +1,116 @@
-import { stockProviders, cryptoProviders } from '../lib/marketDataProviders.js';
-import {
-  getCryptoQuotes,
-  getLiveFxBundle,
-  getLiveFxRates as getFxRates,
-  getStockQuotes,
-  isFxFallbackDisabled,
-} from './pricingGateway.js';
+/** Live stock, crypto and FX prices, cached in memory and shared by every request. */
 
-const CRYPTO_PROVIDER = String(process.env.CRYPTO_PROVIDER || 'coinbase').trim().toLowerCase();
+import { fetchCoinbaseQuote } from '../lib/coinbase.js';
+import { fetchFinnhubQuote } from '../lib/finnhub.js';
+import { fetchFxRatesWithFallback } from '../lib/fx.js';
+import { filterToSupportedCurrencyCodes } from '../lib/supportedCurrencies.js';
+import { SwrCache } from '../lib/swrCache.js';
+import { isCryptoAsset, isStockAsset } from '../lib/assetUtils.js';
 
-function isStock(position) {
-  return /stock/i.test(String(position?.category || ''));
+const MINUTE = 60_000;
+/**
+ * Quotes refresh after 1 minute. For 5 more minutes the last price is served instantly while the
+ * refresh runs in the background, so the dashboard's 60s poll never waits for a provider (nor for
+ * a symbol that has no price).
+ */
+export const quoteCache = new SwrCache({ ttlMs: MINUTE, staleMs: 5 * MINUTE, missStaleMs: 5 * MINUTE });
+/** FX refreshes hourly; the last known rates are always better than none. */
+export const fxCache = new SwrCache({ ttlMs: 60 * MINUTE, staleMs: Infinity });
+/** With no known rates yet, don't hold up a page load longer than this. */
+const FX_MAX_WAIT_MS = 1200;
+
+const toCode = (value) => String(value || '').trim().toUpperCase();
+
+/** Resolve [symbol, promise-of-quote] pairs into a symbol -> quote map, dropping misses. */
+async function toQuoteMap(entries) {
+  const resolved = await Promise.all(entries.map(async ([symbol, pending]) => [symbol, await pending]));
+  return Object.fromEntries(resolved.filter(([, quote]) => quote));
 }
 
-function isCrypto(position) {
-  return /crypto/i.test(String(position?.category || ''));
-}
-
-function toStockTargets(positions) {
-  const seen = new Set();
-  const targets = [];
-  for (const position of positions || []) {
-    if (!isStock(position)) continue;
-    const symbol = String(position.symbol || '').trim().toUpperCase();
-    if (!symbol || seen.has(symbol)) continue;
-    seen.add(symbol);
-    targets.push({
-      assetSymbol: symbol,
-      providerSymbol: symbol,
-    });
-  }
-  return targets;
-}
-
-export async function getStockQuoteMapForPositions(positions) {
-  const stockTargets = toStockTargets(positions);
-  return getStockQuotes(stockTargets.map((t) => t.assetSymbol));
-}
-
-export async function getCryptoQuoteMapForPositions(positions) {
-  const targetsByProvider = {};
-  
-  for (const position of positions || []) {
-    if (!isCrypto(position)) continue;
-    const symbol = String(position.symbol || '').trim().toUpperCase();
-    const providerStr = String(position.marketProvider || '').trim().toLowerCase();
-    const instrumentId = String(position.marketInstrumentId || '').trim().toUpperCase();
-    if (!symbol || !providerStr || !instrumentId) continue;
-    
-    if (!targetsByProvider[providerStr]) {
-       targetsByProvider[providerStr] = new Map();
-    }
-    targetsByProvider[providerStr].set(`${symbol}:${instrumentId}`, {
-      assetSymbol: symbol,
-      providerName: providerStr,
-      providerSymbol: instrumentId,
-    });
-  }
-
-  const flattened = Object.values(targetsByProvider).flatMap((m) => Array.from(m.values()));
-  return getCryptoQuotes(flattened);
+/** @param {string[]} symbols @returns {Promise<Record<string, object>>} symbol -> quote */
+export async function getStockQuotes(symbols = []) {
+  const unique = [...new Set(symbols.map(toCode).filter(Boolean))];
+  return toQuoteMap(
+    unique.map((symbol) => [symbol, quoteCache.getOrLoad(`stock:${symbol}`, () => fetchFinnhubQuote(symbol))]),
+  );
 }
 
 /**
- * Live FX map (USD per 1 unit). Frankfurter first; merges open.er-api when defaults + cash currencies are incomplete.
- * @returns {Promise<{ rates: Record<string, number>, providerLabel: string }>}
+ * @param {{ assetSymbol: string, providerSymbol: string }[]} targets providerSymbol is a Coinbase product id
+ * @returns {Promise<Record<string, object>>} assetSymbol -> quote
  */
-export async function resolveLiveFxRates(currenciesFromCash = []) {
-  // Keep legacy compatibility: return { rates, providerLabel }.
-  // pricingGateway already respects FX_PROVIDER and FX_PROVIDER_FALLBACK.
-  return getLiveFxBundle(currenciesFromCash);
+export async function getCryptoQuotes(targets = []) {
+  return toQuoteMap(
+    targets
+      .map((target) => [toCode(target?.assetSymbol), toCode(target?.providerSymbol)])
+      .filter(([symbol, productId]) => symbol && productId)
+      .map(([symbol, productId]) => [
+        symbol,
+        quoteCache.getOrLoad(`crypto:${symbol}:${productId}`, () => fetchCoinbaseQuote(symbol, productId)),
+      ]),
+  );
 }
 
-export async function getLiveFxRates(currenciesFromCash = []) {
-  // Expose rates-only helper for existing call sites.
-  return getFxRates(currenciesFromCash);
+export async function getStockQuoteMapForPositions(positions = []) {
+  return getStockQuotes(positions.filter(isStockAsset).map((position) => position.symbol));
 }
 
-/** Matches {@link resolveLiveFxRates} fallback toggle (for CNY patch in snapshots). */
-export function isFxProviderFallbackEnabled() {
-  return !isFxFallbackDisabled();
+export async function getCryptoQuoteMapForPositions(positions = []) {
+  return getCryptoQuotes(
+    positions
+      .filter((position) => isCryptoAsset(position) && toCode(position.marketProvider) === 'COINBASE')
+      .map((position) => ({ assetSymbol: position.symbol, providerSymbol: position.marketInstrumentId })),
+  );
+}
+
+/** USD per 1 unit for USD plus each requested currency that has a rate. */
+export async function getLiveFxRates(currencies = []) {
+  const load = fxCache.getOrLoad('usd-per-unit', async () => {
+    const { rates } = await fetchFxRatesWithFallback();
+    return Object.keys(rates).length > 1 ? rates : null;
+  });
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(resolve, FX_MAX_WAIT_MS, null);
+  });
+  const all = await Promise.race([load, timeout]);
+  clearTimeout(timer);
+
+  const rates = { USD: 1 };
+  for (const code of filterToSupportedCurrencyCodes(currencies)) {
+    if (all?.[code]) rates[code] = all[code];
+  }
+  return rates;
 }
 
 export async function getBenchmarkQuotes() {
-  const stockProvider = stockProviders['finnhub'];
-  const cryptoProvider = cryptoProviders['coinbase'];
-  
-  const [stockQuotes, cryptoQuotes] = await Promise.all([
-    stockProvider ? stockProvider.getQuotes([{ assetSymbol: 'SPY', providerSymbol: 'SPY' }]) : {},
-    cryptoProvider ? cryptoProvider.getQuotes([{ assetSymbol: 'BTC', providerSymbol: 'BTC-USD' }]) : {},
+  const [stock, crypto] = await Promise.all([
+    getStockQuotes(['SPY']),
+    getCryptoQuotes([{ assetSymbol: 'BTC', providerSymbol: 'BTC-USD' }]),
   ]);
-
-  const spyQuote = stockQuotes?.SPY;
-  const btcQuote = cryptoQuotes?.BTC;
-
-  return {
-    spy: spyQuote && Number.isFinite(spyQuote.price)
-        ? { symbol: 'SPY', price: spyQuote.price, changePct: spyQuote.changePct ?? null }
-        : null,
-    btc: btcQuote && Number.isFinite(btcQuote.price)
-        ? { symbol: 'BTC', price: btcQuote.price, changePct: btcQuote.changePct ?? null }
-        : null,
-  };
-}
-
-export async function getBenchmarkHistory({ fromDate, toDate }) {
-  const stockProvider = stockProviders['finnhub'];
-  const cryptoProvider = cryptoProviders['coinbase'];
-  
-  const [spy, btc] = await Promise.all([
-    stockProvider ? stockProvider.getDailyCloses({ target: { providerSymbol: 'SPY' }, fromDate, toDate }) : [],
-    cryptoProvider ? cryptoProvider.getDailyCloses({ target: { providerSymbol: 'BTC-USD' }, fromDate, toDate }) : [],
-  ]);
-  
-  return { spy, btc };
+  const toBenchmark = (quote) =>
+    quote ? { symbol: quote.symbol, price: quote.price, changePct: quote.changePct ?? null } : null;
+  return { spy: toBenchmark(stock.SPY), btc: toBenchmark(crypto.BTC) };
 }
 
 export async function buildProviderDiagnosticsForPositions(positions) {
-  // Fetch a stable baseline set so diagnostics don't false-fail when called with no cash currencies.
-  const fxDiagnosticsCurrencies = ['CNY', 'SGD', 'EUR', 'GBP', 'JPY', 'HKD'];
-  const [stockQuotes, cryptoQuotes, { rates: fxRates, providerLabel: fxProviderLabel }] = await Promise.all([
+  const [stock, crypto, fx] = await Promise.all([
     getStockQuoteMapForPositions(positions),
     getCryptoQuoteMapForPositions(positions),
-    resolveLiveFxRates(fxDiagnosticsCurrencies),
+    getLiveFxRates(['SGD']),
   ]);
+  const checkedAt = new Date().toISOString();
+  const row = (provider, ok, okMessage, errorMessage) => ({
+    provider,
+    status: ok ? 'ok' : 'error',
+    message: ok ? okMessage : errorMessage,
+    checkedAt,
+  });
+  const stockCount = Object.keys(stock).length;
+  const cryptoCount = Object.keys(crypto).length;
   return [
-    {
-      provider: 'finnhub',
-      status: Object.keys(stockQuotes).length > 0 ? 'ok' : 'error',
-      message: Object.keys(stockQuotes).length > 0
-          ? `Live stock quotes received (${Object.keys(stockQuotes).length}).`
-          : 'No live stock quotes received from Finnhub.',
-      checkedAt: new Date().toISOString(),
-    },
-    {
-      provider: CRYPTO_PROVIDER,
-      status: Object.keys(cryptoQuotes).length > 0 ? 'ok' : 'error',
-      message: Object.keys(cryptoQuotes).length > 0
-          ? `Live crypto quotes received (${Object.keys(cryptoQuotes).length}).`
-          : 'No live crypto quotes received.',
-      checkedAt: new Date().toISOString(),
-    },
-    {
-      provider: fxProviderLabel,
-      status: Number.isFinite(fxRates.USD) && Number.isFinite(fxRates.SGD) ? 'ok' : 'error',
-      message: Number.isFinite(fxRates.USD) && Number.isFinite(fxRates.SGD)
-          ? `Live FX rates received (${fxProviderLabel}).`
-          : 'Live FX rates unavailable.',
-      checkedAt: new Date().toISOString(),
-    },
+    row('finnhub', stockCount > 0, `Live stock quotes received (${stockCount}).`, 'No live stock quotes received from Finnhub.'),
+    row('coinbase', cryptoCount > 0, `Live crypto quotes received (${cryptoCount}).`, 'No live crypto quotes received.'),
+    row('fx', Boolean(fx.SGD), 'Live FX rates received.', 'Live FX rates unavailable.'),
   ];
 }

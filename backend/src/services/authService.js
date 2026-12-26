@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { serialize } from 'cookie';
 import {
-  clearExpiredSessions,
   createSession,
   deleteSession,
   findIdentity,
@@ -121,50 +120,19 @@ function sessionRowToAuthUser(sessionRow) {
 }
 
 export async function resolveSessionFromRequest(req) {
-  await clearExpiredSessions();
-
   const cookieToken = readSessionTokenFromCookie(req.headers.cookie);
-  if (cookieToken) {
-    const session = await findSession(cookieToken);
-    if (session) {
-      const expiresMs = new Date(session.expiresAt).getTime();
-      if (Number.isFinite(expiresMs) && expiresMs > Date.now()) {
-        return { token: cookieToken, user: sessionRowToAuthUser(session) };
-      }
-      await deleteSession(cookieToken);
-    }
-  }
-
   const bearer = readBearerToken(req.headers.authorization);
-  if (!bearer) {
-    return null;
+  const isApiToken = Boolean(bearer?.startsWith(API_TOKEN_PREFIX));
+
+  for (const token of [cookieToken, isApiToken ? null : bearer]) {
+    const session = token ? await findSession(token) : null;
+    if (session) return { token, user: sessionRowToAuthUser(session) };
   }
 
-  if (bearer.startsWith(API_TOKEN_PREFIX)) {
-    const user = await resolveUserFromApiTokenPlain(bearer);
-    if (!user) {
-      return null;
-    }
-    const { apiTokenId, ...rest } = user;
-    return { token: null, user: rest, apiTokenId };
-  }
-
-  const sessionFromBearer = await findSession(bearer);
-  if (sessionFromBearer) {
-    const expiresMs = new Date(sessionFromBearer.expiresAt).getTime();
-    if (!Number.isFinite(expiresMs) || expiresMs <= Date.now()) {
-      await deleteSession(bearer);
-      return null;
-    }
-    return { token: bearer, user: sessionRowToAuthUser(sessionFromBearer) };
-  }
-
-  const patUser = await resolveUserFromApiTokenPlain(bearer);
-  if (!patUser) {
-    return null;
-  }
-  const { apiTokenId, ...rest } = patUser;
-  return { token: null, user: rest, apiTokenId };
+  const apiUser = isApiToken ? await resolveUserFromApiTokenPlain(bearer) : null;
+  if (!apiUser) return null;
+  const { apiTokenId, ...user } = apiUser;
+  return { token: null, user, apiTokenId };
 }
 
 export function buildGoogleAuthUrl(req, state) {
