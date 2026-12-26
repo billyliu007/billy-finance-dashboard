@@ -92,7 +92,7 @@ Use Neon's **serverless** driver when the runtime **cannot hold a TCP connection
 ### API response time (backend)
 
 - Dashboard already loads positions **once** and shares quotes between net worth and portfolio (see optimization doc).
-- External calls (Finnhub, Coinbase, Frankfurter) dominate latency; consider **short TTL in-memory cache** per process for quotes/FX if rate limits and freshness allow.
+- External calls (Finnhub, Coinbase, Frankfurter) go through `marketDataService.js`, cached per process with stale-while-revalidate (`lib/swrCache.js`): quotes are fresh for 1 minute and served stale for 5 more while refreshing; FX is fresh for 1 hour and falls back to the last known rates.
 
 ---
 

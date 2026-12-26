@@ -23,7 +23,7 @@ Code: `backend/src/scripts/runDailySnapshot.js` → `backend/src/services/snapsh
 2. **Canonical snapshot currency is USD** — `buildNetWorthPayload` is called with **`baseCurrency: 'USD'`** for every user. **User display base currency (`users.base_currency`) is not used** for the snapshot total.
 3. **Persist both USD and CNY columns** — `networth_history.total_usd` is the USD net worth; `total_cny` is derived as `total_usd / (USD per 1 CNY)` using the same FX map as valuation, when that rate exists.
 4. **No fabricated CNY fallback** — if the CNY/USD pivot is unavailable, **`total_cny` is stored as `NULL`** (column is nullable; see migrations). `quality_status` is **`partial`** when CNY cannot be derived or when net-worth inputs are incomplete.
-5. **Shared FX for the run** — one map per UTC date is upserted into **`fx_daily_rates`** (Frankfurter first; **`open.er-api`** fills gaps if Frankfurter is incomplete). Set **`FX_PROVIDER_FALLBACK=none`** to disable the secondary. If the batch map is still missing **`CNY`**, the job runs another **full FX fetch** (same fallback rules) and merges before writing `fx_daily_rates`.
+5. **Shared FX for the run** — one map per UTC date is upserted into **`fx_daily_rates`** (Frankfurter first; **`open.er-api`** fills gaps if Frankfurter is incomplete). Set **`FX_PROVIDER_FALLBACK=none`** to disable the secondary. The map always covers every supported currency, including the CNY pivot.
 
 ---
 
@@ -31,10 +31,9 @@ Code: `backend/src/scripts/runDailySnapshot.js` → `backend/src/services/snapsh
 
 1. **Load users** — `listUsersForSnapshots()` (onboarding completed).
 2. **Per user (parallel)** — cash, raw positions, history, transaction aggregates → **effective positions**.
-3. **Batch once** — stock quotes, crypto quotes, and FX for the union of cash currencies across all users.
-4. **Abort if unusable FX** — if the USD anchor in the FX map is not usable after retry, return a single error result (no per-user writes).
-5. **Merge CNY into FX map** if missing, then **`upsertDailyFxRateSet`** → `fx_rate_set_id`.
-6. **Per user** — `buildNetWorthPayload(..., baseCurrency: 'USD')` → `total_usd`; derive `total_cny`; apply skip rule; **`upsertNetWorthSnapshot`** (`source = 'daily'`, replaces same user + `date_utc` + `daily`).
+3. **Batch once** — stock and crypto quotes for all users, and one FX map for every supported currency.
+4. **`upsertDailyFxRateSet`** → `fx_rate_set_id`.
+5. **Per user** — `buildNetWorthPayload(..., baseCurrency: 'USD')` → `total_usd`; derive `total_cny`; apply skip rule; **`upsertNetWorthSnapshot`** (`source = 'daily'`, replaces same user + `date_utc` + `daily`).
 
 ---
 

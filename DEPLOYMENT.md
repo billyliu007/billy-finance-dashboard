@@ -13,7 +13,7 @@ This creates:
 
 | Service               | Type   | Role                          |
 |-----------------------|--------|-------------------------------|
-| `netpulse-backend`    | web    | API (Node), health at `/api/health` |
+| `netpulse-backend-sg` | web    | API (Node), health at `/api/health` |
 | `netpulse-frontend`   | static | SPA (Vite build)              |
 | `netpulse-daily-snapshot` | cron | Runs at UTC midnight          |
 
@@ -32,10 +32,10 @@ When you add or change schema (e.g. new migration in the repo):
 
 ## 3. Environment variables
 
-`render.yaml` declares every variable; each secret lives in exactly one place:
+`render.yaml` declares every variable that has no usable default in the code; each secret lives in exactly one place:
 
 - **`netpulse-secrets` env group** (defined under `envVarGroups` in `render.yaml`, attached to the backend and cron): `DATABASE_URL`, `FINNHUB_API_KEY`, `FRONTEND_BASE_URL`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_CALLBACK_URL`.
-- **`netpulse-backend` service**: secrets only the API needs (`MICROSOFT_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_SECRET`, `APPLE_*`), the generated `SNAPSHOT_CRON_TOKEN`, and non-secret fixed values.
+- **`netpulse-backend-sg` service**: secrets only the API needs (`MICROSOFT_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_SECRET`, `APPLE_*`), the generated `SNAPSHOT_CRON_TOKEN`, and non-secret fixed values.
 
 Secrets are `sync: false`: they are never stored in git. On a **new** Render account, creating the Blueprint creates the group and asks you for each `sync: false` value once; afterwards you change values in the Render dashboard (a Blueprint sync does not prompt again). Values written in `render.yaml` (`value:`) are re-applied on every Blueprint sync, so change those in the file, not the dashboard.
 
@@ -43,7 +43,7 @@ Not covered by the Blueprint: the custom domains (e.g. `api.myworthtrack.com`, a
 
 Configure the following.
 
-### Backend (`netpulse-backend`)
+### Backend (`netpulse-backend-sg`)
 
 | Variable | Required | Description |
 |----------|----------|-------------|
@@ -52,7 +52,6 @@ Configure the following.
 | `DATABASE_SSL` | No | `true` (default) or `false`. Use `true` for Neon/cloud Postgres. |
 | `PGPOOL_MAX` | No | Max clients per process in the `pg` pool (default `10`). Lower on Neon free tier or when running many instances—see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). |
 | **App & auth** | | |
-| `DATA_SOURCE` | No | `db` (default). Leave as in `render.yaml`. |
 | `FRONTEND_BASE_URL` | Yes | Frontend origin for CORS and redirects, e.g. `https://app.myworthtrack.com` (no trailing slash). |
 | `AUTH_SESSION_TTL_MS` | No | Session lifetime in ms; default in blueprint is 14 days. |
 | `MIGRATION_BIND_ENABLED` | No | `true` if you use migration bind in auth; default in blueprint. |
@@ -72,9 +71,7 @@ Configure the following.
 | `APPLE_CALLBACK_URL` | If using Apple | `https://api.myworthtrack.com/api/auth/apple/callback`. |
 | **Market data** | | |
 | `FINNHUB_API_KEY` | Yes (for stocks) | From Finnhub. |
-| `FX_PROVIDER` | No | `frankfurter` (default in blueprint). |
 | `FX_PROVIDER_FALLBACK` | No | `open.er-api` when unset; set `none` / `off` / `false` to disable secondary FX. |
-| `CRYPTO_PROVIDER` | No | `coinbase` (default in blueprint). |
 
 Optional: `PORTFOLIO_CONFIG_JSON` (JSON string) for portfolio config overrides.
 
@@ -91,8 +88,8 @@ Defined in `render.yaml`; override in Render only if needed:
 
 Uses same DB and market-data env; no OAuth or frontend URL. From group or service:
 
-- `DATABASE_URL`, `DATABASE_SSL`, `DATA_SOURCE`
-- `FINNHUB_API_KEY`, `FX_PROVIDER`, `FX_PROVIDER_FALLBACK` (optional), `CRYPTO_PROVIDER`
+- `DATABASE_URL`, `DATABASE_SSL` (optional)
+- `FINNHUB_API_KEY`, `FX_PROVIDER_FALLBACK` (optional)
 
 ## 4. OAuth callback URLs
 
@@ -104,7 +101,7 @@ In each provider’s console, set the callback URL to your **backend** domain:
 ## 5. Custom domains (optional)
 
 - **Frontend:** e.g. `app.myworthtrack.com` → point to `netpulse-frontend` on Render.
-- **Backend:** e.g. `api.myworthtrack.com` → point to `netpulse-backend` on Render.
+- **Backend:** e.g. `api.myworthtrack.com` → point to `netpulse-backend-sg` on Render.
 
 Ensure `FRONTEND_BASE_URL` and `VITE_API_BASE_URL` match the URLs you use (see `render.yaml` and frontend env above).
 
@@ -133,7 +130,10 @@ No pre-deploy command is configured; the database is shared with local dev and i
 To keep app load fast and reliable in production:
 
 - **Single dashboard request** – The frontend calls `GET /api/dashboard` once after login. That endpoint returns both `netWorth` and `portfolio` in one response. Net Worth and Portfolio pages share this data, so switching tabs does not trigger another heavy request.
-- **One FX request** – The backend fetches all FX rates (e.g. USD, EUR, SGD → CNY) in a single Frankfurter API call instead of one call per currency.
+- **Quotes never block the 60s poll** – Prices refresh after 1 minute; for 5 more minutes the last price is served instantly while the refresh runs in the background (`SwrCache` in `backend/src/lib/swrCache.js`). A displayed price can therefore be about 2 minutes old.
+- **One FX request** – All supported currencies are fetched in a single call, cached for an hour, and the last known rates are kept if the providers fail.
+- **Health checks skip the database** – `/api/health` runs no query, so Render's constant polling does not keep Neon awake.
+- **Only changed parts redeploy** – `buildFilter` in `render.yaml`: a docs or frontend change does not restart the API.
 - **Timeouts on external APIs** – Outbound requests to Frankfurter, Finnhub, and crypto providers (Coinbase, etc.) use a 10s timeout. If a provider is slow or down, the request fails that part instead of hanging the whole dashboard.
 - **Cold starts** – On Render’s free tier the backend can spin down when idle; the first request after that may be slow. Use a paid plan or a keep-alive ping to reduce cold starts.
 

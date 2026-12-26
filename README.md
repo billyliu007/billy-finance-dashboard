@@ -13,7 +13,7 @@ A personal finance dashboard with multi-user support (net worth, portfolio holdi
 - First-login onboarding (initial cash/debt/assets)
 - Live market data:
   - Stocks: Finnhub
-  - Crypto: Coinbase -> CoinGecko -> Binance fallback
+  - Crypto: Coinbase (tries the USDT, USDC and USD pairs)
   - FX: Frankfurter
 - Daily net-worth snapshot job (UTC 00:00)
 
@@ -49,8 +49,6 @@ Set required backend values in `backend/.env`:
   - `APPLE_*`
 - market data keys/settings:
   - `FINNHUB_API_KEY`
-  - `FX_PROVIDER`
-  - `CRYPTO_PROVIDER`
 
 ### 3) Run DB schema migration
 

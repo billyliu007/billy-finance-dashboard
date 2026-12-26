@@ -56,13 +56,14 @@ React 19 + React Router 7 + Recharts, Vite build. In dev, Vite proxies `/api` �
 - **`contexts/LanguageContext.jsx`** — i18n with `t(key, vars)`; supported languages are `en` and `zh` (strings in `i18n/translations.js`).
 - **`contexts/ToastContext.jsx`** — surface mutation/delete errors via toasts.
 - **`utils/api.js`** — `fetchJson` / `postJson` wrappers; always send `credentials: 'include'` and parse `{ message }` error bodies.
-- Pages live in `pages/`; the **Trading Performance / Profitability** page uses only `GET /api/trading-performance` and does **not** use `DashboardContext`.
+- Pages live in `pages/` and load on demand (`pageLoaders` in `App.jsx`; the Net Worth landing page is in the entry bundle). Import page-level CSS in `App.jsx`, before `App.css`, so the cascade order does not depend on load order. The **Trading Performance / Profitability** page uses only `GET /api/trading-performance` and does **not** use `DashboardContext`.
 
 ## Key data-flow conventions
 
 - **USD is the canonical aggregation/storage currency.** Net worth and portfolio aggregates are USD-normalized (`pnlUsd`, `total_usd`); a user's display `base_currency` is for presentation, **not** snapshot math. The daily snapshot also stores `total_cny` (derived from the FX map, `NULL` if the CNY pivot is unavailable — never fabricated).
 - **One dashboard payload:** `GET /api/dashboard` returns net worth + portfolio + benchmarks together; positions/quotes are loaded once and shared. The legacy `/api/dashboard/net-worth`, `/api/dashboard/portfolio`, and `/api/profitability` routes were **intentionally removed** — use `/api/dashboard` and `/api/trading-performance`.
-- **Market data fallback chains:** stocks via Finnhub; crypto Coinbase → CoinGecko → Binance; FX Frankfurter → `open.er-api` (disable secondary with `FX_PROVIDER_FALLBACK=none`).
+- **Market data fallback chains:** stocks via Finnhub; crypto via Coinbase (USDT/USDC/USD pairs); FX Frankfurter → `open.er-api` (disable secondary with `FX_PROVIDER_FALLBACK=none`). All go through `services/marketDataService.js`, which caches with `lib/swrCache.js` (stale-while-revalidate) — never call the providers directly from request code.
+- **FX rates are USD per 1 unit** (`{ USD: 1, CNY: ~0.14 }`). Convert with `rates[from] / rates[to]`.
 - **Daily snapshot cron** (`scripts/runDailySnapshot.js` → `snapshotService.js`) runs 00:00 UTC, must use the **same holdings math as the dashboard** (`applyTransactionAggregatesToPositions`), and writes `networth_history` + `fx_daily_rates`. Trigger manually with `npm run cron:daily-snapshot --prefix backend` (optional `SNAPSHOT_DATE_UTC`) or `POST /api/internal/snapshot/daily` with header `x-cron-token`.
 
 ## Documentation map
