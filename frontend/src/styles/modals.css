@@ -256,11 +256,6 @@ textarea.modalInput {
   color: var(--label);
 }
 
-.modalProductItem.isSelected {
-  border-color: var(--accent);
-  background: var(--accent-tint);
-}
-
 .modalProductMain {
   font-size: 0.86rem;
   font-weight: 600;

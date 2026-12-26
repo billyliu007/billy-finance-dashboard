@@ -1,16 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CashTableCard from '../components/networth/CashTableCard.jsx';
 import NetWorthSummaryCard from '../components/networth/NetWorthSummaryCard.jsx';
 import AddCashModal from '../components/networth/AddCashModal.jsx';
 import TransferCashModal from '../components/networth/TransferCashModal.jsx';
 import EditCashModal from '../components/networth/EditCashModal.jsx';
 import DeleteCashConfirmModal from '../components/networth/DeleteCashConfirmModal.jsx';
-import PerformanceCharts from '../components/networth/PerformanceCharts.jsx';
 import PerformanceKpis from '../components/networth/PerformanceKpis.jsx';
 import { useDashboard } from '../contexts/DashboardContext.jsx';
 import { useLanguage } from '../contexts/LanguageContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { putJson } from '../utils/api.js';
+
+// The chart library is the largest download: start it right away, but show the numbers without waiting.
+// Plain state rather than lazy(): React would hold the Suspense fallback ~300ms even when the code is here.
+const chartsModule = import('../components/networth/PerformanceCharts.jsx');
+chartsModule.catch(() => {});
 
 function OverviewPanel({ hideValues, overview, isLoading, error, refresh, mutate }) {
   const { t } = useLanguage();
@@ -142,6 +146,12 @@ function OverviewPanel({ hideValues, overview, isLoading, error, refresh, mutate
 
 function PerformancePanel({ hideValues, performance, isLoading, error, baseCurrency = 'USD' }) {
   const { t } = useLanguage();
+  const [PerformanceCharts, setPerformanceCharts] = useState(null);
+
+  useEffect(() => {
+    chartsModule.then((module) => setPerformanceCharts(() => module.default), () => {});
+  }, []);
+
   return (
     <section className="contentWrap">
       <div className="dashboardPanel">
@@ -152,13 +162,16 @@ function PerformancePanel({ hideValues, performance, isLoading, error, baseCurre
         {!isLoading && !error && performance?.hasData && (
           <>
             <PerformanceKpis hideValues={hideValues} summary={performance.summary} baseCurrency={baseCurrency} />
-            <PerformanceCharts
-              hideValues={hideValues}
-              cashflowData={performance.cashflowData || []}
-              derivedSeries={performance.derivedSeries || []}
-              netWorthDomain={performance.netWorthDomain || ['auto', 'auto']}
-              baseCurrency={baseCurrency}
-            />
+            {!PerformanceCharts && <p>{t('app.loading')}</p>}
+            {PerformanceCharts && (
+              <PerformanceCharts
+                hideValues={hideValues}
+                cashflowData={performance.cashflowData || []}
+                derivedSeries={performance.derivedSeries || []}
+                netWorthDomain={performance.netWorthDomain || ['auto', 'auto']}
+                baseCurrency={baseCurrency}
+              />
+            )}
           </>
         )}
       </div>

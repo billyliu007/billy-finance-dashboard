@@ -29,7 +29,6 @@ import SimulatedSellsTab from './whatIf/SimulatedSellsTab.jsx';
 import StockBuyModal from './whatIf/StockBuyModal.jsx';
 import StockSellModal from './whatIf/StockSellModal.jsx';
 import TargetPricesTab from './whatIf/TargetPricesTab.jsx';
-import './WhatIfScenariosPage.css';
 import { useScenarioResults } from './whatIf/hooks/useScenarioResults.js';
 import { useSimulatedTradeEditing } from './whatIf/hooks/useSimulatedTradeEditing.js';
 import { useTargetPriceSaving } from './whatIf/hooks/useTargetPriceSaving.js';

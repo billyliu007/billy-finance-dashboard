@@ -46,22 +46,6 @@ tbody tr.cashSubtotalRow:hover td {
   padding: 10px 12px;
 }
 
-.buildFooter {
-  position: fixed;
-  right: 10px;
-  bottom: 8px;
-  font-size: 10px;
-  color: var(--label);
-  background: var(--fill-3);
-  border: 0;
-  border-radius: 999px;
-  padding: 2px 7px;
-  letter-spacing: 0.03em;
-  pointer-events: none;
-  user-select: none;
-  z-index: 2;
-}
-
 .recharts-legend-item-text {
   color: var(--label) !important;
 }

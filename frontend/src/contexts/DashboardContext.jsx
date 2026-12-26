@@ -4,6 +4,19 @@ import { fetchJson, getSheetLoadErrorMessage, isAbortError } from '../utils/api.
 
 const DashboardContext = createContext(null);
 
+let prefetched = null;
+
+/** Start loading the dashboard before the provider mounts; its first load picks the result up. */
+export function prefetchDashboard() {
+  prefetched = fetchJson('/api/dashboard').catch(() => null);
+}
+
+function takePrefetched() {
+  const pending = prefetched;
+  prefetched = null;
+  return pending;
+}
+
 function normalizeRefreshOptions(opts) {
   const mode = opts?.mode === 'blocking' ? 'blocking' : 'silent';
   return { mode };
@@ -50,7 +63,8 @@ export function DashboardProvider({ children }) {
           setIsRefreshing(true);
         }
         setError('');
-        const response = await fetchJson('/api/dashboard', { signal: controller.signal });
+        const response = (await takePrefetched())
+          ?? (await fetchJson('/api/dashboard', { signal: controller.signal }));
         if (isMounted) {
           dataRef.current = response;
           setData(response);

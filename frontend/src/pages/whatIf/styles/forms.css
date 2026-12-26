@@ -1,67 +1,5 @@
 /* Scenario planning: Buy forms, CSV import and shared icon buttons. */
 
-.whatIfBuyForms {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(280px, 1fr));
-  gap: 12px;
-}
-
-.whatIfBuyCard--csvImport {
-  grid-column: 1 / -1;
-}
-
-.whatIfCsvImportHeader {
-  align-items: center;
-}
-
-.whatIfCsvFoldTrigger {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  text-align: left;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--label);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  border-radius: 8px;
-}
-
-.whatIfCsvFoldTrigger:hover {
-  color: var(--text);
-}
-
-.whatIfCsvFoldTrigger:focus-visible {
-  outline: 2px solid var(--separator);
-  outline-offset: 2px;
-}
-
-.whatIfCsvFoldTriggerTitle {
-  flex: 1;
-  min-width: 0;
-}
-
-.whatIfCsvDisclosureChevron {
-  flex-shrink: 0;
-  width: 1.1em;
-  color: var(--text-dim);
-  font-size: 0.65rem;
-  line-height: 1;
-}
-
-.whatIfCsvImportPanel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 4px;
-}
-
 .whatIfBuyCard--csvImport:not(.whatIfBuyCard--csvImportOpen) {
   padding-top: 10px;
   padding-bottom: 10px;
@@ -100,68 +38,9 @@
   opacity: 0.55;
 }
 
-.whatIfCsvClearBtn {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-dim);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
-}
-
 .whatIfCsvClearBtn:hover:not(:disabled) {
   color: var(--text);
   background: var(--fill-3);
-}
-
-.whatIfCsvClearBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.whatIfBuyCard {
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  background: var(--fill-3);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.whatIfBuyCardHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.whatIfBuyCardHeader h3 {
-  margin: 0;
-}
-
-.whatIfBuyCard .modalLabel {
-  font-size: 0.82rem;
-}
-
-.whatIfBuyCard .profitabilityInput {
-  width: 100%;
-  min-width: 0;
-  height: 36px;
-  font-size: 0.9rem;
-}
-
-.whatIfBuyCard .modalGrid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.whatIfAddHypotheticalToListBtn {
-  width: 100%;
-  margin-top: 12px;
-  box-sizing: border-box;
 }
 
 .whatIfStickyProgressTrack {
@@ -202,11 +81,6 @@
     opacity: 0.55;
     transform: none;
   }
-}
-
-.whatIfBuyCard .modalProductList {
-  margin: 0;
-  max-height: 170px;
 }
 
 .whatIfIconBtn {

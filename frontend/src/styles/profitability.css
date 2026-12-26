@@ -27,19 +27,6 @@
   margin: 0 0 12px;
 }
 
-.profitabilityRebalanceMode {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-  margin: 0 0 8px;
-}
-
-.profitabilityRebalanceMode .profitabilityLabel {
-  width: 100%;
-  margin-bottom: 2px;
-}
-
 .profitabilityRadioLabel {
   display: inline-flex;
   align-items: center;
@@ -51,12 +38,6 @@
 
 .profitabilityRadioLabel input {
   margin: 0;
-}
-
-.profitabilityRebalanceHint {
-  margin: 0 0 14px;
-  font-size: 0.8rem;
-  line-height: 1.45;
 }
 
 .profitabilityCard {
@@ -279,16 +260,8 @@
   min-width: 0;
 }
 
-.profitabilityChartArea--lg {
-  height: 260px;
-}
-
 .profitabilityChartArea--md {
   height: 220px;
-}
-
-.profitabilityChartArea--sm {
-  height: 200px;
 }
 
 .profitabilityTwoCol {
@@ -300,16 +273,6 @@
 
 /* Rebalance page — card rows (aligns with main “compact” breakpoint @ 980px) */
 @media (max-width: 980px) {
-  .rebalancePage .profitabilityRebalanceMode {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .rebalancePage .profitabilityRebalanceMode .profitabilityLabel {
-    width: auto;
-    margin-bottom: 0;
-  }
 
   .rebalancePage .profitabilityRadioLabel {
     width: 100%;

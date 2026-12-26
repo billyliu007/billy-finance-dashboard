@@ -8,6 +8,14 @@ import { LanguageProvider } from './contexts/LanguageContext.jsx';
 import { ToastProvider } from './contexts/ToastContext.jsx';
 import { ThemeProvider } from './contexts/ThemeContext.jsx';
 
+// A deploy replaces the hashed page files. A tab opened before it can no longer load them: reload once.
+window.addEventListener('vite:preloadError', () => {
+  const key = 'mwt.chunkReloadAt';
+  if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 60_000) return;
+  sessionStorage.setItem(key, String(Date.now()));
+  window.location.reload();
+});
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppErrorBoundary>

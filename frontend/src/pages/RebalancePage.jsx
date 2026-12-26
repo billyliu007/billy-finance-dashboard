@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useDashboard } from '../contexts/DashboardContext.jsx';
 import { useLanguage } from '../contexts/LanguageContext.jsx';
 import { formatCurrencyValue, formatMoney, formatPercent } from '../utils/formatters.js';
-import './RebalancePage.css';
 
 function assetCurrency(row) {
   return String(row?.currency || 'USD').trim().toUpperCase() || 'USD';

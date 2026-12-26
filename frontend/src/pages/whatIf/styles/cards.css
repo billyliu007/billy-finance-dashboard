@@ -21,24 +21,6 @@
   box-shadow: 0 12px 40px var(--shadow-color);
 }
 
-.whatIfBuyCard--hypoBuy {
-  border-color: var(--separator);
-  background: var(--accent-tint);
-}
-
-.whatIfBuyCard--hypoSell {
-  border-color: color-mix(in srgb, var(--orange) 45%, transparent);
-  background: var(--red-tint);
-}
-
-.whatIfBuyCard--hypoBuy .whatIfBuyCardHeader h3 {
-  color: var(--green-text);
-}
-
-.whatIfBuyCard--hypoSell .whatIfBuyCardHeader h3 {
-  color: var(--orange-text);
-}
-
 .whatIfHypotheticalAggregateWrap--buyCards {
   width: 100%;
   max-width: 100%;
@@ -297,44 +279,9 @@
   color: var(--orange-text);
 }
 
-.whatIfHypoBuyAssetCell.positionAssetCell {
-  gap: 6px;
-}
-
-.whatIfHypoSellAssetCell.positionAssetCell {
-  gap: 6px;
-}
-
-.whatIfHypoAggregateActionsTh {
-  text-align: right;
-  width: 3.25rem;
-  white-space: nowrap;
-}
-
-.whatIfHypoAggregateDeleteCell {
-  text-align: right;
-  vertical-align: middle;
-}
-
-.whatIfHypoAggregateBatchDeleteBtn {
-  flex-shrink: 0;
-}
-
 .whatIfHypoNestedPanel.positionTxPanel--mobile {
   box-sizing: border-box;
   width: 100%;
-}
-
-.whatIfAddHypotheticalToListBtn--hypoBuy {
-  box-shadow: none;
-}
-
-.whatIfAddHypotheticalToListBtn--hypoSell {
-  box-shadow: none;
-}
-
-.whatIfBuyCard--hypoSell .modalRange {
-  accent-color: var(--accent);
 }
 
 @media (max-width: 640px) {

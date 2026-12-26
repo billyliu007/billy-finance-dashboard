@@ -1,24 +1,55 @@
-import { useEffect, useState } from 'react';
+import { lazy, startTransition, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import SideNav from './components/SideNav.jsx';
 import UserMenu from './components/UserMenu.jsx';
-import AiAnalysisFab from './components/AiAnalysisFab.jsx';
 import { useLanguage } from './contexts/LanguageContext.jsx';
 import LogoWordmark from './components/LogoWordmark.jsx';
-import { DashboardProvider } from './contexts/DashboardContext.jsx';
+import { DashboardProvider, prefetchDashboard } from './contexts/DashboardContext.jsx';
 import { SHOW_DEVELOPMENT_PAGE } from './constants.js';
 import NetWorthPage from './pages/NetWorthPage.jsx';
-import PortfolioPage from './pages/PortfolioPage.jsx';
-import ProfitabilityPage from './pages/ProfitabilityPage.jsx';
-import RebalancePage from './pages/RebalancePage.jsx';
-import WhatIfScenariosPage from './pages/WhatIfScenariosPage.jsx';
-import DevelopmentPage from './pages/DevelopmentPage.jsx';
-import SettingsPage from './pages/SettingsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
-import OnboardingPage from './pages/OnboardingPage.jsx';
 import { fetchJson, postJson } from './utils/api.js';
 import { resolveFrontendBuildVersion } from './utils/version.js';
+// Page styles stay in the entry bundle: their order relative to App.css decides which rules win.
+import './pages/RebalancePage.css';
+import './pages/WhatIfScenariosPage.css';
 import './App.css';
+
+// The landing page ships in the entry bundle; the others load on demand.
+const pageLoaders = {
+  '/portfolio': () => import('./pages/PortfolioPage.jsx'),
+  '/trading-performance': () => import('./pages/ProfitabilityPage.jsx'),
+  '/rebalance': () => import('./pages/RebalancePage.jsx'),
+  '/scenario-planning': () => import('./pages/WhatIfScenariosPage.jsx'),
+  '/settings': () => import('./pages/SettingsPage.jsx'),
+};
+const PortfolioPage = lazy(pageLoaders['/portfolio']);
+const ProfitabilityPage = lazy(pageLoaders['/trading-performance']);
+const RebalancePage = lazy(pageLoaders['/rebalance']);
+const WhatIfScenariosPage = lazy(pageLoaders['/scenario-planning']);
+const SettingsPage = lazy(pageLoaders['/settings']);
+const DevelopmentPage = lazy(() => import('./pages/DevelopmentPage.jsx'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage.jsx'));
+const AiAnalysisFab = lazy(() => import('./components/AiAnalysisFab.jsx'));
+
+const preloadPage = (path) => pageLoaders[path]?.().catch(() => {});
+// Opened directly on another page: download it while the session check is still running.
+preloadPage(window.location.pathname);
+
+/** Fetch the remaining pages once the first one has settled, so switching pages stays instant. */
+const PRELOAD_PAGES_DELAY_MS = 3000;
+
+async function fetchSession() {
+  // Start both requests together; if the visitor turns out to be signed out, the dashboard one just gets a 401.
+  prefetchDashboard();
+  try {
+    const response = await fetchJson('/api/auth/session');
+    const authenticated = Boolean(response?.authenticated);
+    return { isLoading: false, authenticated, user: authenticated ? response.user : null, error: '' };
+  } catch (error) {
+    return { isLoading: false, authenticated: false, user: null, error: error?.message || 'Auth check failed.' };
+  }
+}
 
 function LoadingScreen() {
   const { t } = useLanguage();
@@ -39,33 +70,17 @@ export default function App() {
   const [buildVersion] = useState(() => resolveFrontendBuildVersion());
 
   async function refreshSession() {
-    try {
-      setSession((prev) => ({ ...prev, isLoading: true, error: '' }));
-      const response = await fetchJson('/api/auth/session');
-      if (!response?.authenticated) {
-        setSession({ isLoading: false, authenticated: false, user: null, error: '' });
-        return;
-      }
-      setSession({ isLoading: false, authenticated: true, user: response.user, error: '' });
-    } catch (error) {
-      setSession({ isLoading: false, authenticated: false, user: null, error: error?.message || 'Auth check failed.' });
-    }
+    setSession((prev) => ({ ...prev, isLoading: true, error: '' }));
+    setSession(await fetchSession());
   }
 
   useEffect(() => {
-    // Initial session state is already loading; avoid synchronous setState inside the effect body.
-    (async () => {
-      try {
-        const response = await fetchJson('/api/auth/session');
-        if (!response?.authenticated) {
-          setSession({ isLoading: false, authenticated: false, user: null, error: '' });
-          return;
-        }
-        setSession({ isLoading: false, authenticated: true, user: response.user, error: '' });
-      } catch (error) {
-        setSession({ isLoading: false, authenticated: false, user: null, error: error?.message || 'Auth check failed.' });
-      }
-    })();
+    // A transition lets React skip the loading flash when the page's code is already here.
+    fetchSession().then((next) => startTransition(() => setSession(next)));
+    const timer = setTimeout(() => {
+      Object.keys(pageLoaders).forEach(preloadPage);
+    }, PRELOAD_PAGES_DELAY_MS);
+    return () => clearTimeout(timer);
   }, []);
 
   async function handleLogout() {
@@ -88,7 +103,11 @@ export default function App() {
   }
 
   if (!session.user?.onboardingCompleted) {
-    return <OnboardingPage onCompleted={refreshSession} />;
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <OnboardingPage onCompleted={refreshSession} />
+      </Suspense>
+    );
   }
 
   return (
@@ -107,28 +126,32 @@ export default function App() {
           <SideNav />
           <main className="mainContent">
             {session.error && <p className="error">{session.error}</p>}
-            <Routes>
-            <Route path="/login" element={<Navigate to="/net-worth" replace />} />
-            <Route path="/onboarding" element={<Navigate to="/net-worth" replace />} />
-            <Route path="/net-worth" element={<NetWorthPage hideValues={hideValues} />} />
-            <Route path="/overview" element={<Navigate to="/net-worth" replace />} />
-            <Route path="/portfolio" element={<PortfolioPage hideValues={hideValues} />} />
-            <Route path="/trading-performance" element={<ProfitabilityPage hideValues={hideValues} />} />
-            <Route path="/rebalance" element={<RebalancePage hideValues={hideValues} />} />
-            <Route path="/rebalance-sell-down" element={<Navigate to="/rebalance" replace />} />
-            <Route path="/strategy-simulator" element={<Navigate to="/rebalance" replace />} />
-            <Route path="/scenario-planning" element={<WhatIfScenariosPage hideValues={hideValues} />} />
-            <Route path="/what-if-scenarios" element={<Navigate to="/scenario-planning" replace />} />
-            <Route path="/profitability" element={<Navigate to="/trading-performance" replace />} />
-            {SHOW_DEVELOPMENT_PAGE && (
-              <Route path="/development" element={<DevelopmentPage frontendVersion={buildVersion} />} />
-            )}
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="*" element={<Navigate to="/net-worth" replace />} />
-            </Routes>
+            <Suspense fallback={<p>{t('app.loading')}</p>}>
+              <Routes>
+                <Route path="/login" element={<Navigate to="/net-worth" replace />} />
+                <Route path="/onboarding" element={<Navigate to="/net-worth" replace />} />
+                <Route path="/net-worth" element={<NetWorthPage hideValues={hideValues} />} />
+                <Route path="/overview" element={<Navigate to="/net-worth" replace />} />
+                <Route path="/portfolio" element={<PortfolioPage hideValues={hideValues} />} />
+                <Route path="/trading-performance" element={<ProfitabilityPage hideValues={hideValues} />} />
+                <Route path="/rebalance" element={<RebalancePage hideValues={hideValues} />} />
+                <Route path="/rebalance-sell-down" element={<Navigate to="/rebalance" replace />} />
+                <Route path="/strategy-simulator" element={<Navigate to="/rebalance" replace />} />
+                <Route path="/scenario-planning" element={<WhatIfScenariosPage hideValues={hideValues} />} />
+                <Route path="/what-if-scenarios" element={<Navigate to="/scenario-planning" replace />} />
+                <Route path="/profitability" element={<Navigate to="/trading-performance" replace />} />
+                {SHOW_DEVELOPMENT_PAGE && (
+                  <Route path="/development" element={<DevelopmentPage frontendVersion={buildVersion} />} />
+                )}
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="*" element={<Navigate to="/net-worth" replace />} />
+              </Routes>
+            </Suspense>
           </main>
         </div>
-        <AiAnalysisFab />
+        <Suspense fallback={null}>
+          <AiAnalysisFab />
+        </Suspense>
       </div>
     </DashboardProvider>
   );

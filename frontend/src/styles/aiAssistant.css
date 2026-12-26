@@ -316,12 +316,6 @@
   word-break: break-word;
 }
 
-.aiPromptActions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 
 .userMenu {
   position: relative;

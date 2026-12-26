@@ -357,45 +357,8 @@
   background: var(--bg-cell);
 }
 
-.positionTxHeaderBtn {
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 0;
-  background: var(--fill-3);
-  color: var(--label);
-  font-weight: 650;
-  font-size: 0.82rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.positionTxHeaderBtn:hover {
-  border-color: var(--accent);
-  background: var(--bg-cell);
-}
-
 .positionTxPanel th {
   position: static;
-}
-
-.positionTxSummaryGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.positionTxSummaryGrid span {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--label-2);
-  margin-bottom: 2px;
-}
-
-.positionTxSummaryGrid strong {
-  display: block;
-  font-size: 0.92rem;
-  color: var(--label);
-  font-variant-numeric: tabular-nums;
 }
 
 .positionTxTable {
@@ -410,10 +373,6 @@
   padding: 8px 10px;
   font-size: 0.82rem;
   border-bottom: 1px solid var(--separator);
-}
-
-.positionTxSpacerCol {
-  width: 110px;
 }
 
 .positionTxAlignedTable {

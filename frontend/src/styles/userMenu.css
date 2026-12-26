@@ -73,27 +73,6 @@ a.userMenuLink.userMenuItem {
   border-top: 1px solid var(--accent);
 }
 
-.userMenuPrivacyItem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  margin: 2px 0;
-  color: var(--label);
-  font-size: 0.85rem;
-  cursor: pointer;
-  border-radius: 9px;
-  border: 1px solid transparent;
-}
-
-.userMenuPrivacyItem:hover {
-  background: var(--bg-cell);
-}
-
-.userMenuPrivacyItem input {
-  accent-color: var(--accent);
-}
-
 .contentWrap {
   width: 100%;
   min-width: 0;

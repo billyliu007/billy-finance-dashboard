@@ -77,46 +77,6 @@
   position: relative;
 }
 
-.detailsAddBtn {
-  border: 0;
-  background: var(--accent-tint);
-  color: var(--accent-text);
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.detailsToggleBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 0;
-  background: var(--fill-3);
-  color: var(--label);
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.detailsToggleBtn:hover {
-  background: var(--accent-tint);
-  border-color: var(--separator);
-}
-
-.detailsChevron {
-  display: inline-flex;
-  transition: transform 120ms ease;
-}
-
-.detailsChevron.isOpen {
-  transform: rotate(180deg);
-}
-
 @keyframes livePriceBlink {
   0%,
   100% {
@@ -197,16 +157,11 @@
   color: var(--label);
 }
 
-.positionMarketPrice,
 .positionMarketMeta {
   font-size: 0.72rem;
   color: var(--accent-text);
   white-space: nowrap;
   text-shadow: none;
-}
-
-.positionMarketPrice {
-  animation: livePriceBlink 1.2s ease-in-out infinite;
 }
 
 .positionPnlDock {

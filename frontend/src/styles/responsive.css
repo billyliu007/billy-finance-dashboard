@@ -73,12 +73,7 @@
     box-sizing: border-box;
   }
 
-  .profitabilityChartArea--lg {
-    height: 230px;
-  }
-
-  .profitabilityChartArea--md,
-  .profitabilityChartArea--sm {
+  .profitabilityChartArea--md {
     height: 200px;
   }
 
@@ -351,16 +346,6 @@
   .authCard.wide h1 {
     font-size: 1.35rem;
   }
-
-  .onboardingRow {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .onboardingForm input,
-  .onboardingForm select {
-    min-width: 0;
-  }
 }
 
 @media (max-width: 480px) {
@@ -384,9 +369,7 @@
     font-size: 1rem;
   }
 
-  .profitabilityChartArea--lg,
-  .profitabilityChartArea--md,
-  .profitabilityChartArea--sm {
+  .profitabilityChartArea--md {
     height: 180px;
   }
 
@@ -413,10 +396,6 @@
   .modalCard {
     max-height: calc(100vh - 12px);
     max-height: calc(100dvh - 12px);
-  }
-
-  .onboardingRow {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -449,9 +428,7 @@
     font-size: 0.92rem;
   }
 
-  .profitabilityChartArea--lg,
-  .profitabilityChartArea--md,
-  .profitabilityChartArea--sm {
+  .profitabilityChartArea--md {
     height: 140px;
   }
 

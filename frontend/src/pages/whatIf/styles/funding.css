@@ -149,20 +149,3 @@
 .whatIfHypoFundingCallout--short .whatIfHypoFundingVerdict {
   color: var(--red-text);
 }
-
-.whatIfHypotheticalAggregateTitle {
-  margin: 1.25rem 0 0.65rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--label);
-}
-
-.whatIfAggregateSubtotalRow td {
-  font-weight: 700;
-  border-top: 1px solid var(--separator);
-  padding-top: 10px;
-}
-
-.whatIfTablePurchasesAggregate .whatIfAggregateSubtotalRow td {
-  color: var(--label);
-}

@@ -30,7 +30,6 @@
   }
 
   .whatIfSection h2,
-  .whatIfSection h3.whatIfHypotheticalAggregateTitle,
   .whatIfSection .profitabilitySectionDesc {
     white-space: normal;
     overflow-wrap: anywhere;
@@ -77,11 +76,6 @@
     flex-wrap: nowrap;
   }
 
-  .whatIfScenarioTextBtn {
-    flex: 1 1 140px;
-    justify-content: center;
-  }
-
   .whatIfWorkspaceTabs {
     display: flex;
     flex-wrap: wrap;
@@ -114,10 +108,6 @@
     max-width: 100%;
   }
 
-  .whatIfBuyForms {
-    grid-template-columns: 1fr;
-  }
-
   .whatIfTargetToolbar {
     flex-direction: column;
     align-items: stretch;
@@ -135,10 +125,6 @@
     min-width: 0;
     min-height: 44px;
     touch-action: manipulation;
-  }
-
-  .whatIfBuyCard .modalGrid {
-    grid-template-columns: 1fr;
   }
 
   .whatIfTable {
