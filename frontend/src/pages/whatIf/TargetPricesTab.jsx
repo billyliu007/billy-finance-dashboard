@@ -109,7 +109,7 @@ export default function TargetPricesTab({
     />
     </td>
     <td data-label={t('whatif.targetPrice')}>
-    <span className="rebalanceTargetWrap whatIfTargetPriceFieldRow">
+    <span className="whatIfTargetWrap whatIfTargetPriceFieldRow">
     {!hideValues && (
     <span
     className="whatIfPricePrefix whatIfTargetPriceInputPrefix"
@@ -172,7 +172,7 @@ export default function TargetPricesTab({
     />
     </td>
     <td data-label={t('whatif.targetPrice2')}>
-    <span className="rebalanceTargetWrap whatIfTargetPriceFieldRow">
+    <span className="whatIfTargetWrap whatIfTargetPriceFieldRow">
     {!hideValues && (
     <span
     className="whatIfPricePrefix whatIfTargetPriceInputPrefix"
@@ -309,7 +309,7 @@ export default function TargetPricesTab({
     </div>
     <div className="positionQuickItem whatIfTargetPriceTargetBlock">
     <span>{t('whatif.targetPrice')}</span>
-    <span className="rebalanceTargetWrap whatIfTargetPriceFieldRow">
+    <span className="whatIfTargetWrap whatIfTargetPriceFieldRow">
     {!hideValues && (
     <span
     className="whatIfPricePrefix whatIfTargetPriceInputPrefix"
@@ -364,7 +364,7 @@ export default function TargetPricesTab({
     </div>
     <div className="positionQuickItem whatIfTargetPriceTargetBlock">
     <span>{t('whatif.targetPrice2')}</span>
-    <span className="rebalanceTargetWrap whatIfTargetPriceFieldRow">
+    <span className="whatIfTargetWrap whatIfTargetPriceFieldRow">
     {!hideValues && (
     <span
     className="whatIfPricePrefix whatIfTargetPriceInputPrefix"

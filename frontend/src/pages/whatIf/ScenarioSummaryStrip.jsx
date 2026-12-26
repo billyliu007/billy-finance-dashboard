@@ -18,7 +18,7 @@ export default function ScenarioSummaryStrip({
   return (
     <section className="whatIfScenarioSummaryStrip" aria-label={t('whatif.resultsTitle')}>
       <div
-        className={`profitabilitySellDownResult rebalanceKpiRow${
+        className={`profitabilitySellDownResult whatIfKpiRow${
           hasSecondaryTargetPrices ? ' whatIfKpiRow--five' : ''
         }`}
       >

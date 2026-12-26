@@ -7,7 +7,6 @@ import {
   HoldingsIcon,
   NetWorthIcon,
   PerformanceIcon,
-  RebalanceIcon,
   ScenarioIcon,
 } from './NavIcons.jsx';
 
@@ -16,7 +15,6 @@ const NAV_ITEMS = [
   { to: '/portfolio', labelKey: 'nav.portfolioHoldings', shortKey: 'nav.short.holdings', icon: <HoldingsIcon /> },
   { to: '/trading-performance', labelKey: 'nav.tradingPerformance', shortKey: 'nav.short.performance', icon: <PerformanceIcon /> },
   { to: '/scenario-planning', labelKey: 'nav.scenarioPlanning', shortKey: 'nav.short.scenarios', icon: <ScenarioIcon /> },
-  { to: '/rebalance', labelKey: 'nav.rebalance', shortKey: 'nav.short.rebalance', icon: <RebalanceIcon /> },
 ];
 
 /**

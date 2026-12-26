@@ -2,8 +2,8 @@
 
 /* Below laptop width, five KPI cards wrap instead of squeezing into one row. */
 @media (max-width: 1280px) {
-  .whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five,
-  .whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five {
+  .whatIfResultsKpiStack .whatIfKpiRow.whatIfKpiRow--five,
+  .whatIfScenarioSummaryStrip .whatIfKpiRow.whatIfKpiRow--five {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr));
   }
 }
@@ -188,7 +188,7 @@
   }
 
   .whatIfTargetPriceCard .profitabilityInput,
-  .whatIfTargetPriceCard .rebalanceTargetWrap {
+  .whatIfTargetPriceCard .whatIfTargetWrap {
     width: 100%;
     max-width: 100%;
     justify-self: stretch;
@@ -206,14 +206,14 @@
     min-width: 0;
   }
 
-  .whatIfTable .rebalanceTargetWrap {
+  .whatIfTable .whatIfTargetWrap {
     width: 100%;
     max-width: 100%;
     min-width: 0;
     display: block;
   }
 
-  .whatIfTable .rebalanceTargetWrap.whatIfTargetPriceFieldRow {
+  .whatIfTable .whatIfTargetWrap.whatIfTargetPriceFieldRow {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -235,7 +235,7 @@
     touch-action: manipulation;
   }
 
-  .whatIfPanel .rebalanceKpiRow .profitabilityCardValue {
+  .whatIfPanel .whatIfKpiRow .profitabilityCardValue {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -243,15 +243,15 @@
     word-break: break-word;
   }
 
-  .whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five {
+  .whatIfResultsKpiStack .whatIfKpiRow.whatIfKpiRow--five {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
   }
 
-  .whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five {
+  .whatIfScenarioSummaryStrip .whatIfKpiRow.whatIfKpiRow--five {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
   }
 
-  .whatIfPanel .rebalanceKpiRow:not(.whatIfKpiRow--five) {
+  .whatIfPanel .whatIfKpiRow:not(.whatIfKpiRow--five) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
   }
 

@@ -32,7 +32,7 @@ export default function AllocationTab({
     <section className="whatIfSection">
     <div className="whatIfResultsKpiStack">
     <div
-    className={`profitabilitySellDownResult rebalanceKpiRow${
+    className={`profitabilitySellDownResult whatIfKpiRow${
     hasSecondaryTargetPrices ? ' whatIfKpiRow--five' : ''
     }`}
     >
@@ -109,7 +109,7 @@ export default function AllocationTab({
     </div>
 
     <div
-    className={`profitabilitySellDownResult rebalanceKpiRow${
+    className={`profitabilitySellDownResult whatIfKpiRow${
     hasSecondaryTargetPrices ? ' whatIfKpiRow--five' : ''
     }`}
     >
@@ -157,7 +157,7 @@ export default function AllocationTab({
     </div>
 
     <div
-    className={`profitabilitySellDownResult rebalanceKpiRow${
+    className={`profitabilitySellDownResult whatIfKpiRow${
     hasSecondaryTargetPrices ? ' whatIfKpiRow--five' : ''
     }`}
     >

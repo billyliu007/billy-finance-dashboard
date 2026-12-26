@@ -11,7 +11,6 @@ import LoginPage from './pages/LoginPage.jsx';
 import { fetchJson, postJson } from './utils/api.js';
 import { resolveFrontendBuildVersion } from './utils/version.js';
 // Page styles stay in the entry bundle: their order relative to App.css decides which rules win.
-import './pages/RebalancePage.css';
 import './pages/WhatIfScenariosPage.css';
 import './App.css';
 
@@ -19,13 +18,11 @@ import './App.css';
 const pageLoaders = {
   '/portfolio': () => import('./pages/PortfolioPage.jsx'),
   '/trading-performance': () => import('./pages/ProfitabilityPage.jsx'),
-  '/rebalance': () => import('./pages/RebalancePage.jsx'),
   '/scenario-planning': () => import('./pages/WhatIfScenariosPage.jsx'),
   '/settings': () => import('./pages/SettingsPage.jsx'),
 };
 const PortfolioPage = lazy(pageLoaders['/portfolio']);
 const ProfitabilityPage = lazy(pageLoaders['/trading-performance']);
-const RebalancePage = lazy(pageLoaders['/rebalance']);
 const WhatIfScenariosPage = lazy(pageLoaders['/scenario-planning']);
 const SettingsPage = lazy(pageLoaders['/settings']);
 const DevelopmentPage = lazy(() => import('./pages/DevelopmentPage.jsx'));
@@ -134,9 +131,6 @@ export default function App() {
                 <Route path="/overview" element={<Navigate to="/net-worth" replace />} />
                 <Route path="/portfolio" element={<PortfolioPage hideValues={hideValues} />} />
                 <Route path="/trading-performance" element={<ProfitabilityPage hideValues={hideValues} />} />
-                <Route path="/rebalance" element={<RebalancePage hideValues={hideValues} />} />
-                <Route path="/rebalance-sell-down" element={<Navigate to="/rebalance" replace />} />
-                <Route path="/strategy-simulator" element={<Navigate to="/rebalance" replace />} />
                 <Route path="/scenario-planning" element={<WhatIfScenariosPage hideValues={hideValues} />} />
                 <Route path="/what-if-scenarios" element={<Navigate to="/scenario-planning" replace />} />
                 <Route path="/profitability" element={<Navigate to="/trading-performance" replace />} />

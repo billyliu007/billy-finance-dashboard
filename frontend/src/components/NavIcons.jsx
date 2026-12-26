@@ -63,18 +63,6 @@ export function ScenarioIcon() {
   );
 }
 
-export function RebalanceIcon() {
-  return (
-    <Icon>
-      <path d="M12 4v16" />
-      <path d="M8 20h8" />
-      <path d="M4.5 7h15" />
-      <path d="m4.5 7-2.5 6a3 3 0 0 0 5 0z" />
-      <path d="m19.5 7-2.5 6a3 3 0 0 0 5 0z" />
-    </Icon>
-  );
-}
-
 export function DevelopmentIcon() {
   return (
     <Icon>

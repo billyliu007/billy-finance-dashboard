@@ -341,9 +341,9 @@
     padding: 12px 12px;
   }
 
-  .whatIfPanel .rebalanceKpiRow,
-  .whatIfResultsKpiStack .rebalanceKpiRow.whatIfKpiRow--five,
-  .whatIfScenarioSummaryStrip .rebalanceKpiRow.whatIfKpiRow--five {
+  .whatIfPanel .whatIfKpiRow,
+  .whatIfResultsKpiStack .whatIfKpiRow.whatIfKpiRow--five,
+  .whatIfScenarioSummaryStrip .whatIfKpiRow.whatIfKpiRow--five {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
   }
 }
