@@ -13,6 +13,7 @@ import whatIfRouter from './whatif.js';
 import externalV1Router from './externalV1.js';
 import userDataTransferRouter from './userDataTransfer.js';
 import exchangeRouter from './exchange.js';
+import benCowenRouter from './benCowen.js';
 
 export function mountRoutes(app) {
   app.use('/api/auth', authRouter);
@@ -26,6 +27,7 @@ export function mountRoutes(app) {
   app.use('/api/user/data-transfer', userDataTransferRouter);
   app.use('/api/cash', cashRouter);
   app.use('/api/exchange', exchangeRouter);
+  app.use('/api/ben-cowen', benCowenRouter);
   app.use('/api/currencies', currenciesRouter);
   app.use('/api/internal', internalRouter);
   app.use('/api/dev', devRouter);
