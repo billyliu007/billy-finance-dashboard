@@ -19,13 +19,11 @@ const pageLoaders = {
   '/portfolio': () => import('./pages/PortfolioPage.jsx'),
   '/trading-performance': () => import('./pages/ProfitabilityPage.jsx'),
   '/scenario-planning': () => import('./pages/WhatIfScenariosPage.jsx'),
-  '/viewpoints': () => import('./pages/ViewpointsPage.jsx'),
   '/settings': () => import('./pages/SettingsPage.jsx'),
 };
 const PortfolioPage = lazy(pageLoaders['/portfolio']);
 const ProfitabilityPage = lazy(pageLoaders['/trading-performance']);
 const WhatIfScenariosPage = lazy(pageLoaders['/scenario-planning']);
-const ViewpointsPage = lazy(pageLoaders['/viewpoints']);
 const SettingsPage = lazy(pageLoaders['/settings']);
 const DevelopmentPage = lazy(() => import('./pages/DevelopmentPage.jsx'));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage.jsx'));
@@ -134,7 +132,6 @@ export default function App() {
                 <Route path="/portfolio" element={<PortfolioPage hideValues={hideValues} />} />
                 <Route path="/trading-performance" element={<ProfitabilityPage hideValues={hideValues} />} />
                 <Route path="/scenario-planning" element={<WhatIfScenariosPage hideValues={hideValues} />} />
-                <Route path="/viewpoints" element={<ViewpointsPage />} />
                 <Route path="/what-if-scenarios" element={<Navigate to="/scenario-planning" replace />} />
                 <Route path="/profitability" element={<Navigate to="/trading-performance" replace />} />
                 {SHOW_DEVELOPMENT_PAGE && (

@@ -63,17 +63,6 @@ export function ScenarioIcon() {
   );
 }
 
-export function ViewpointsIcon() {
-  return (
-    <Icon>
-      <path d="M3 20h18" />
-      <path d="M5 16v-3M9 16v-5M19 16v-4" />
-      <path d="M14 16V9" />
-      <path d="m14 3 3 3-3 3-3-3z" />
-    </Icon>
-  );
-}
-
 export function DevelopmentIcon() {
   return (
     <Icon>
