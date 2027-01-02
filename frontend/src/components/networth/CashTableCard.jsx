@@ -89,7 +89,7 @@ export default function CashTableCard({
               <th>{t('netWorth.name')}</th>
               <th>{t('netWorth.currency')}</th>
               <th>{t('netWorth.balanceLocal')}</th>
-              <th>{t('netWorth.fxRateToCny')}</th>
+              <th>{t('netWorth.fxRateToBase', { currency: baseCurrency })}</th>
               <th>{t('netWorth.balanceBase')} ({baseCurrency})</th>
               {hasActions && <th className="positionActionsHeader">{t('netWorth.actions')}</th>}
             </tr>
@@ -103,7 +103,7 @@ export default function CashTableCard({
                 <td data-label={t('netWorth.balanceLocal')} className={item.amountClass}>
                   {formatMaybeHidden(hideValues, (v) => formatCurrencyValue(v, item.currency), item.amountLocal)}
                 </td>
-                <td data-label={t('netWorth.fxRateToCny')}>
+                <td data-label={t('netWorth.fxRateToBase', { currency: baseCurrency })}>
                   {item.fxRate == null
                     ? t('netWorth.rateMissing')
                     : formatMaybeHidden(hideValues, formatFxRate, item.fxRate)}
@@ -149,7 +149,7 @@ export default function CashTableCard({
                 <td data-label={t('netWorth.name')}>{t('netWorth.cashSubtotal')}</td>
                 <td data-label={t('netWorth.currency')}>—</td>
                 <td data-label={t('netWorth.balanceLocal')}>—</td>
-                <td data-label={t('netWorth.fxRateToCny')}>—</td>
+                <td data-label={t('netWorth.fxRateToBase', { currency: baseCurrency })}>—</td>
                 <td
                   data-label={`${t('netWorth.balanceBase')} (${baseCurrency})`}
                   className={cashSubtotalBase == null ? '' : cashSubtotalBase >= 0 ? 'pos' : 'neg'}

@@ -201,3 +201,17 @@ test('maxDrawdown A10: all non-positive history is 0 on the first snapshot', () 
   assert.strictEqual(dd.peak.date, '2024-01-01');
   assert.strictEqual(dd.trough.date, '2024-01-01');
 });
+
+test('cash row fxRate is quoted in the display base currency', () => {
+  const payload = buildNetWorthPayload({
+    cashComponents: [
+      { id: 'a', name: 'CNY', currency: 'CNY', balance: 100 },
+      { id: 'b', name: 'SGD', currency: 'SGD', balance: 100 },
+      { id: 'c', name: 'USDC', currency: 'USDC', balance: 100 },
+    ],
+    fxRatesOverride: { CNY: 0.15, SGD: 0.75 },
+    baseCurrency: 'CNY',
+  });
+  const rates = payload.overview.cashRows.map((row) => Number(row.fxRate.toFixed(6)));
+  assert.deepEqual(rates, [1, 5, 6.666667]);
+});

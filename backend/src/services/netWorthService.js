@@ -130,9 +130,8 @@ function mapCashDetailRowsToTableRows(visibleDetailRows, baseCurrency = 'USD', t
     .filter((item) => !shouldHideCashRow(item.value))
     .map((item) => {
       // USD is the pivot: amountBase = usdValue * (units of base per 1 USD)
-      const amountBase = item.usdValue != null && Number.isFinite(targetBasePerUsd) && targetBasePerUsd > 0
-        ? item.usdValue * targetBasePerUsd
-        : null;
+      const hasBaseRate = Number.isFinite(targetBasePerUsd) && targetBasePerUsd > 0;
+      const amountBase = item.usdValue != null && hasBaseRate ? item.usdValue * targetBasePerUsd : null;
       return {
         id: item.key,
         key: `cash_${item.key}`,
@@ -140,7 +139,8 @@ function mapCashDetailRowsToTableRows(visibleDetailRows, baseCurrency = 'USD', t
         instrument: item.name,
         currency: item.currency,
         amountLocal: item.value,
-        fxRate: item.fxRate,
+        // Units of base currency per 1 unit of the row's currency (item.fxRate is USD per unit).
+        fxRate: item.fxRate != null && hasBaseRate ? item.fxRate * targetBasePerUsd : null,
         amountCny: amountBase,      // field name kept for frontend compatibility; holds base-currency amount
         amountClass: item.value >= 0 ? 'pos' : 'neg',
         amountCnyClass: amountBase == null ? '' : amountBase >= 0 ? 'pos' : 'neg',
