@@ -222,10 +222,15 @@ export function createExchangeSyncService({
     if (!/^[A-Za-z0-9]{20,128}$/.test(apiKey) || !/^[A-Za-z0-9]{20,128}$/.test(apiSecret)) {
       throw new ApiError('Paste the API key and secret key exactly as Binance shows them.', 400, { code: 'invalid_input' });
     }
+    // Testing a key calls Binance, which would lengthen a ban that is still running.
+    const nowMs = now();
+    const retryAt = backoff.retryAt(exchange, nowMs);
+    if (retryAt) throw new ApiError(waitMessage(retryAt, nowMs), 503, { code: 'backoff' });
     try {
       const client = makeBinanceClient({ apiKey, apiSecret });
       assertReadOnlyBinanceKey(await client.getApiRestrictions());
     } catch (error) {
+      backoff.record(exchange, error, nowMs);
       throw toApiError(error);
     }
     return repo.upsertExchangeConnection({
@@ -235,6 +240,19 @@ export function createExchangeSyncService({
       apiSecretEnc: encrypt(apiSecret),
       keyLast4: lastFour(apiKey),
     });
+  }
+
+  /** The saved API key, so its owner can check which key is in use. The secret is never returned. */
+  async function getApiKey(userId, exchange) {
+    const ex = requireExchange(exchange);
+    const connections = await repo.listExchangeConnectionsWithSecrets(userId);
+    const conn = connections.find((c) => c.exchange === ex);
+    if (!conn) throw new ApiError('No key saved for this exchange.', 404);
+    try {
+      return { exchange: ex, apiKey: decrypt(conn.apiKeyEnc) };
+    } catch {
+      throw new ApiError('The saved key can\'t be read. Enter a new one.', 500, { code: 'unreadable_key' });
+    }
   }
 
   async function disconnect(userId, exchange) {
@@ -519,6 +537,7 @@ export function createExchangeSyncService({
 
   return {
     connect,
+    getApiKey,
     disconnect,
     sync,
     listTrades,

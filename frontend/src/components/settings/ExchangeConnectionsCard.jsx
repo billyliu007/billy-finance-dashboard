@@ -11,7 +11,7 @@ const EXCHANGES = [
   { id: 'coinbase', name: 'Coinbase', available: false },
 ];
 
-/** Settings → Exchange connections: add, check and remove read-only exchange API keys. */
+/** Settings → Exchange connections: add, view, update, check and remove read-only exchange API keys. */
 export default function ExchangeConnectionsCard() {
   const { language, t } = useLanguage();
   const { showToast } = useToast();
@@ -27,6 +27,9 @@ export default function ExchangeConnectionsCard() {
   const [formError, setFormError] = useState('');
   const [confirmRemove, setConfirmRemove] = useState(null);
   const [busy, setBusy] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [currentKey, setCurrentKey] = useState('');
+  const [currentKeyError, setCurrentKeyError] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -44,12 +47,25 @@ export default function ExchangeConnectionsCard() {
     load();
   }, [load]);
 
-  function openConnect() {
-    setExchange('binance');
+  function openForm(id, isEdit) {
+    setExchange(id);
+    setEditing(isEdit);
     setApiKey('');
     setApiSecret('');
     setFormError('');
+    setCurrentKey('');
+    setCurrentKeyError('');
     setConnectOpen(true);
+  }
+
+  async function openEdit(id) {
+    openForm(id, true);
+    try {
+      const data = await fetchJson(`/api/exchange/connections/${id}/key`);
+      setCurrentKey(data?.apiKey || '');
+    } catch (error) {
+      setCurrentKeyError(error?.message || t('exchange.loadKeyFailed'));
+    }
   }
 
   async function handleConnect(e) {
@@ -61,7 +77,7 @@ export default function ExchangeConnectionsCard() {
       setConnectOpen(false);
       setApiKey('');
       setApiSecret('');
-      showToast(t('exchange.connected'), { variant: 'success' });
+      showToast(t(editing ? 'exchange.keyUpdated' : 'exchange.connected'), { variant: 'success' });
       await load();
     } catch (error) {
       setFormError(error?.message || t('exchange.connectFailed'));
@@ -110,7 +126,7 @@ export default function ExchangeConnectionsCard() {
           <p className="settingsCardDesc">{t('exchange.desc')}</p>
         </div>
         {canAddMore && (
-          <button type="button" className="settingsPrimaryBtn" onClick={openConnect}>
+          <button type="button" className="settingsPrimaryBtn" onClick={() => openForm('binance', false)}>
             {t('exchange.connect')}
           </button>
         )}
@@ -161,6 +177,15 @@ export default function ExchangeConnectionsCard() {
                       </button>
                       <button
                         type="button"
+                        className="headerIconBtn positionActionBtn"
+                        onClick={() => openEdit(c.exchange)}
+                        aria-label={t('exchange.editKey')}
+                        title={t('exchange.editKey')}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
                         className="headerIconBtn positionActionBtn positionActionBtnDanger"
                         onClick={() => setConfirmRemove(c.exchange)}
                         aria-label={t('exchange.remove')}
@@ -182,35 +207,52 @@ export default function ExchangeConnectionsCard() {
         <div className="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="exchange-connect-title">
           <section className="modalCard">
             <header className="modalHeader">
-              <h2 id="exchange-connect-title">{t('exchange.connectTitle')}</h2>
+              <h2 id="exchange-connect-title">{t(editing ? 'exchange.editKey' : 'exchange.connectTitle')}</h2>
               <button type="button" className="modalCloseBtn" onClick={() => !saving && setConnectOpen(false)} aria-label={t('modals.close')}>
                 ✕
               </button>
             </header>
             <form onSubmit={handleConnect}>
               <div className="modalBody">
-                <div className="exchangeSeg" role="radiogroup" aria-label={t('exchange.exchange')}>
-                  {EXCHANGES.map((x) => (
-                    <button
-                      key={x.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={exchange === x.id}
-                      className={exchange === x.id ? 'on' : ''}
-                      disabled={!x.available || connectedIds.has(x.id)}
-                      onClick={() => setExchange(x.id)}
-                    >
-                      {x.name}
-                      {!x.available ? ` · ${t('exchange.comingSoon')}` : ''}
-                    </button>
-                  ))}
-                </div>
+                {editing ? (
+                  <>
+                    <label className="modalLabel">
+                      {t('exchange.currentKey')}
+                      <input
+                        className="settingsInput"
+                        value={currentKey}
+                        placeholder={currentKeyError ? '' : t('app.loading')}
+                        onFocus={(e) => e.target.select()}
+                        readOnly
+                      />
+                    </label>
+                    {currentKeyError && <p className="error" role="alert">{currentKeyError}</p>}
+                    <p className="settingsFieldHint">{t('exchange.replaceHint')}</p>
+                  </>
+                ) : (
+                  <div className="exchangeSeg" role="radiogroup" aria-label={t('exchange.exchange')}>
+                    {EXCHANGES.map((x) => (
+                      <button
+                        key={x.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={exchange === x.id}
+                        className={exchange === x.id ? 'on' : ''}
+                        disabled={!x.available || connectedIds.has(x.id)}
+                        onClick={() => setExchange(x.id)}
+                      >
+                        {x.name}
+                        {!x.available ? ` · ${t('exchange.comingSoon')}` : ''}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <label className="modalLabel">
-                  {t('exchange.apiKey')}
+                  {t(editing ? 'exchange.newApiKey' : 'exchange.apiKey')}
                   <input className="settingsInput" value={apiKey} onChange={(e) => setApiKey(e.target.value)} autoComplete="off" spellCheck={false} required />
                 </label>
                 <label className="modalLabel">
-                  {t('exchange.secretKey')}
+                  {t(editing ? 'exchange.newSecretKey' : 'exchange.secretKey')}
                   <input type="password" className="settingsInput" value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} autoComplete="off" spellCheck={false} required />
                 </label>
                 <p className="settingsFieldHint">{t('exchange.binanceHowTo')}</p>

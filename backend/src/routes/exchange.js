@@ -9,7 +9,7 @@ const router = Router();
 router.use(requireAuth);
 const service = createExchangeSyncService();
 
-/** Exchange keys can only be added or removed from a signed-in browser session, not with an API token. */
+/** Exchange keys can only be viewed, changed or removed from a signed-in browser session, not with an API token. */
 function requireBrowserSession(req, _res, next) {
   if (req.auth?.apiTokenId || !req.auth?.token) {
     return next(new ApiError('Manage exchange keys from the website while signed in.', 403));
@@ -21,6 +21,15 @@ router.get(
   '/connections',
   asyncHandler(async (req, res) => {
     res.json({ connections: await service.listConnections(req.auth.user.userId) });
+  }),
+);
+
+router.get(
+  '/connections/:exchange/key',
+  requireBrowserSession,
+  asyncHandler(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(await service.getApiKey(req.auth.user.userId, req.params.exchange));
   }),
 );
 

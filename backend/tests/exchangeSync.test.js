@@ -245,6 +245,29 @@ test('connect refuses keys that can trade and stores read-only keys encrypted', 
   await assert.rejects(svc.connect(USER, { exchange: 'kraken', apiKey: key, apiSecret: key }), { code: 'unsupported_exchange' });
 });
 
+test('getApiKey returns only the API key of a saved connection', async () => {
+  const repo = fakeRepo();
+  const svc = createExchangeSyncService({ repo, decrypt: unwrap });
+  await assert.rejects(svc.getApiKey(USER, 'binance'), { statusCode: 404 });
+  repo.conns.push({ exchange: 'binance', apiKeyEnc: 'enc:my-key', apiSecretEnc: 'enc:my-secret' });
+  assert.deepEqual(await svc.getApiKey(USER, 'binance'), { exchange: 'binance', apiKey: 'my-key' });
+});
+
+test('connect does not call Binance while a ban is running', async () => {
+  let calls = 0;
+  const makeClient = () => ({
+    getApiRestrictions: async () => {
+      calls += 1;
+      throw Object.assign(new ExchangeError('banned', 'ip_banned', 503), { retryAfterSec: 7200 });
+    },
+  });
+  const svc = createExchangeSyncService({ repo: fakeRepo(), makeBinanceClient: makeClient, backoff: createExchangeBackoff(), now: () => NOW });
+  const body = { exchange: 'binance', apiKey: 'a'.repeat(40), apiSecret: 'b'.repeat(40) };
+  await assert.rejects(svc.connect(USER, body), { code: 'ip_banned' });
+  await assert.rejects(svc.connect(USER, body), { code: 'backoff' });
+  assert.equal(calls, 1);
+});
+
 test('sync stores new trades and auto-matches ones already recorded', async () => {
   const repo = fakeRepo();
   repo.conns.push({ exchange: 'binance', apiKeyEnc: 'enc:k', apiSecretEnc: 'enc:s' });
