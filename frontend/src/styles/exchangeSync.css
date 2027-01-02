@@ -36,6 +36,20 @@
   margin-top: 3px;
 }
 
+.exchangeKeyValue {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.exchangeKeyCopy {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
 .exchangeSeg {
   display: flex;
   border: 1px solid var(--line);

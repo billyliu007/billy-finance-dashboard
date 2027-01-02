@@ -28,8 +28,9 @@ export default function ExchangeConnectionsCard() {
   const [confirmRemove, setConfirmRemove] = useState(null);
   const [busy, setBusy] = useState(null);
   const [editing, setEditing] = useState(false);
-  const [currentKey, setCurrentKey] = useState('');
-  const [currentKeyError, setCurrentKeyError] = useState('');
+  const [saved, setSaved] = useState(null);
+  const [savedError, setSavedError] = useState('');
+  const [replacing, setReplacing] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -53,18 +54,27 @@ export default function ExchangeConnectionsCard() {
     setApiKey('');
     setApiSecret('');
     setFormError('');
-    setCurrentKey('');
-    setCurrentKeyError('');
+    setSaved(null);
+    setSavedError('');
+    setReplacing(false);
     setConnectOpen(true);
   }
 
   async function openEdit(id) {
     openForm(id, true);
     try {
-      const data = await fetchJson(`/api/exchange/connections/${id}/key`);
-      setCurrentKey(data?.apiKey || '');
+      setSaved(await fetchJson(`/api/exchange/connections/${id}/credentials`));
     } catch (error) {
-      setCurrentKeyError(error?.message || t('exchange.loadKeyFailed'));
+      setSavedError(error?.message || t('exchange.loadKeyFailed'));
+    }
+  }
+
+  async function copyValue(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast(t('exchange.copied'), { variant: 'success' });
+    } catch {
+      showToast(t('exchange.copyFailed'), { variant: 'error' });
     }
   }
 
@@ -114,6 +124,10 @@ export default function ExchangeConnectionsCard() {
       setBusy(null);
     }
   }
+
+  // An existing key opens as view-only; the form appears once the user chooses to replace it.
+  const viewing = editing && !replacing;
+  const exchangeName = EXCHANGES.find((x) => x.id === exchange)?.name || exchange;
 
   const connectedIds = new Set(connections.map((c) => c.exchange));
   const canAddMore = EXCHANGES.some((x) => x.available && !connectedIds.has(x.id));
@@ -207,64 +221,80 @@ export default function ExchangeConnectionsCard() {
         <div className="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="exchange-connect-title">
           <section className="modalCard">
             <header className="modalHeader">
-              <h2 id="exchange-connect-title">{t(editing ? 'exchange.editKey' : 'exchange.connectTitle')}</h2>
+              <h2 id="exchange-connect-title">
+                {editing
+                  ? t(replacing ? 'exchange.replaceTitle' : 'exchange.keyTitle', { exchange: exchangeName })
+                  : t('exchange.connectTitle')}
+              </h2>
               <button type="button" className="modalCloseBtn" onClick={() => !saving && setConnectOpen(false)} aria-label={t('modals.close')}>
                 ✕
               </button>
             </header>
             <form onSubmit={handleConnect}>
               <div className="modalBody">
-                {editing ? (
+                {viewing ? (
                   <>
-                    <label className="modalLabel">
-                      {t('exchange.currentKey')}
-                      <input
-                        className="settingsInput"
-                        value={currentKey}
-                        placeholder={currentKeyError ? '' : t('app.loading')}
-                        onFocus={(e) => e.target.select()}
-                        readOnly
-                      />
-                    </label>
-                    {currentKeyError && <p className="error" role="alert">{currentKeyError}</p>}
-                    <p className="settingsFieldHint">{t('exchange.replaceHint')}</p>
+                    {savedError && <p className="error" role="alert">{savedError}</p>}
+                    {!savedError && !saved && <p className="settingsMuted">{t('app.loading')}</p>}
+                    {saved && [
+                      ['apiKey', 'copyKey'],
+                      ['apiSecret', 'copySecret'],
+                    ].map(([field, copyLabel]) => (
+                      <div key={field} className="modalLabel">
+                        {t(field === 'apiKey' ? 'exchange.apiKey' : 'exchange.secretKey')}
+                        <code className="exchangeKeyValue">{saved[field]}</code>
+                        <button type="button" className="settingsPrimaryBtn exchangeKeyCopy" onClick={() => copyValue(saved[field])}>
+                          {t(`exchange.${copyLabel}`)}
+                        </button>
+                      </div>
+                    ))}
                   </>
                 ) : (
-                  <div className="exchangeSeg" role="radiogroup" aria-label={t('exchange.exchange')}>
-                    {EXCHANGES.map((x) => (
-                      <button
-                        key={x.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={exchange === x.id}
-                        className={exchange === x.id ? 'on' : ''}
-                        disabled={!x.available || connectedIds.has(x.id)}
-                        onClick={() => setExchange(x.id)}
-                      >
-                        {x.name}
-                        {!x.available ? ` · ${t('exchange.comingSoon')}` : ''}
-                      </button>
-                    ))}
-                  </div>
+                  <>
+                    {!editing && (
+                      <div className="exchangeSeg" role="radiogroup" aria-label={t('exchange.exchange')}>
+                        {EXCHANGES.map((x) => (
+                          <button
+                            key={x.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={exchange === x.id}
+                            className={exchange === x.id ? 'on' : ''}
+                            disabled={!x.available || connectedIds.has(x.id)}
+                            onClick={() => setExchange(x.id)}
+                          >
+                            {x.name}
+                            {!x.available ? ` · ${t('exchange.comingSoon')}` : ''}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <label className="modalLabel">
+                      {t(editing ? 'exchange.newApiKey' : 'exchange.apiKey')}
+                      <input className="settingsInput" value={apiKey} onChange={(e) => setApiKey(e.target.value)} autoComplete="off" spellCheck={false} required />
+                    </label>
+                    <label className="modalLabel">
+                      {t(editing ? 'exchange.newSecretKey' : 'exchange.secretKey')}
+                      <input type="password" className="settingsInput" value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} autoComplete="off" spellCheck={false} required />
+                    </label>
+                    <p className="settingsFieldHint">{t('exchange.binanceHowTo')}</p>
+                    {formError && <p className="error" role="alert">{formError}</p>}
+                  </>
                 )}
-                <label className="modalLabel">
-                  {t(editing ? 'exchange.newApiKey' : 'exchange.apiKey')}
-                  <input className="settingsInput" value={apiKey} onChange={(e) => setApiKey(e.target.value)} autoComplete="off" spellCheck={false} required />
-                </label>
-                <label className="modalLabel">
-                  {t(editing ? 'exchange.newSecretKey' : 'exchange.secretKey')}
-                  <input type="password" className="settingsInput" value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} autoComplete="off" spellCheck={false} required />
-                </label>
-                <p className="settingsFieldHint">{t('exchange.binanceHowTo')}</p>
-                {formError && <p className="error" role="alert">{formError}</p>}
               </div>
               <footer className="modalFooter">
-                <button type="button" className="modalBtn secondary" onClick={() => setConnectOpen(false)} disabled={saving}>
-                  {t('modals.cancel')}
+                <button key="cancel" type="button" className="modalBtn secondary" onClick={() => setConnectOpen(false)} disabled={saving}>
+                  {t(viewing ? 'modals.close' : 'modals.cancel')}
                 </button>
-                <button type="submit" className="modalBtn" disabled={saving}>
-                  {saving ? t('exchange.testing') : t('exchange.testAndSave')}
-                </button>
+                {viewing ? (
+                  <button key="replace" type="button" className="modalBtn" onClick={() => setReplacing(true)}>
+                    {t('exchange.replaceKey')}
+                  </button>
+                ) : (
+                  <button key="save" type="submit" className="modalBtn" disabled={saving}>
+                    {saving ? t('exchange.testing') : t('exchange.testAndSave')}
+                  </button>
+                )}
               </footer>
             </form>
           </section>

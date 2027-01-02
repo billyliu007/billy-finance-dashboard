@@ -242,14 +242,14 @@ export function createExchangeSyncService({
     });
   }
 
-  /** The saved API key, so its owner can check which key is in use. The secret is never returned. */
-  async function getApiKey(userId, exchange) {
+  /** The saved API key and secret, decrypted, for their owner to view. */
+  async function getCredentials(userId, exchange) {
     const ex = requireExchange(exchange);
     const connections = await repo.listExchangeConnectionsWithSecrets(userId);
     const conn = connections.find((c) => c.exchange === ex);
     if (!conn) throw new ApiError('No key saved for this exchange.', 404);
     try {
-      return { exchange: ex, apiKey: decrypt(conn.apiKeyEnc) };
+      return { exchange: ex, apiKey: decrypt(conn.apiKeyEnc), apiSecret: decrypt(conn.apiSecretEnc) };
     } catch {
       throw new ApiError('The saved key can\'t be read. Enter a new one.', 500, { code: 'unreadable_key' });
     }
@@ -537,7 +537,7 @@ export function createExchangeSyncService({
 
   return {
     connect,
-    getApiKey,
+    getCredentials,
     disconnect,
     sync,
     listTrades,

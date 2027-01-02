@@ -25,11 +25,11 @@ router.get(
 );
 
 router.get(
-  '/connections/:exchange/key',
+  '/connections/:exchange/credentials',
   requireBrowserSession,
   asyncHandler(async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json(await service.getApiKey(req.auth.user.userId, req.params.exchange));
+    res.json(await service.getCredentials(req.auth.user.userId, req.params.exchange));
   }),
 );
 

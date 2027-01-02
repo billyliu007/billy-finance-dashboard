@@ -245,12 +245,12 @@ test('connect refuses keys that can trade and stores read-only keys encrypted', 
   await assert.rejects(svc.connect(USER, { exchange: 'kraken', apiKey: key, apiSecret: key }), { code: 'unsupported_exchange' });
 });
 
-test('getApiKey returns only the API key of a saved connection', async () => {
+test('getCredentials returns the key and secret of a saved connection', async () => {
   const repo = fakeRepo();
   const svc = createExchangeSyncService({ repo, decrypt: unwrap });
-  await assert.rejects(svc.getApiKey(USER, 'binance'), { statusCode: 404 });
+  await assert.rejects(svc.getCredentials(USER, 'binance'), { statusCode: 404 });
   repo.conns.push({ exchange: 'binance', apiKeyEnc: 'enc:my-key', apiSecretEnc: 'enc:my-secret' });
-  assert.deepEqual(await svc.getApiKey(USER, 'binance'), { exchange: 'binance', apiKey: 'my-key' });
+  assert.deepEqual(await svc.getCredentials(USER, 'binance'), { exchange: 'binance', apiKey: 'my-key', apiSecret: 'my-secret' });
 });
 
 test('connect does not call Binance while a ban is running', async () => {
